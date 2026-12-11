@@ -1,38 +1,46 @@
-# Pixel-Studios
+# 🎨 Pixel-Studios
 
-**Editor Android de pixel art 2.5D, texturas, personajes y animaciones.**
+**Crea pixel art 2.5D, texturas, personajes y animaciones desde Android.**
 
-[![DESCARGAR APK](https://img.shields.io/badge/Descargar-APK-7c3aed?style=for-the-badge&logo=android)](https://github.com/SergioOficial/Pixel-Studios/releases/latest/download/Pixel-Studios.apk)
-[![Release](https://img.shields.io/github/v/release/SergioOficial/Pixel-Studios?style=for-the-badge)](https://github.com/SergioOficial/Pixel-Studios/releases/latest)
-[![Actions](https://github.com/SergioOficial/Pixel-Studios/actions/workflows/android.yml/badge.svg)](https://github.com/SergioOficial/Pixel-Studios/actions)
+<p align="center">
+  <a href="https://github.com/SergioOficial/Pixel-Studios/releases/latest/download/Pixel-Studios.apk">
+    <img src="https://img.shields.io/badge/⬇️_DESCARGAR-PIXEL_STUDIOS-7c3aed?style=for-the-badge&logo=android&logoColor=white" alt="Descargar Pixel-Studios">
+  </a>
+</p>
 
-Pixel-Studios permite crear sprites y texturas para juegos con dibujo pixel a pixel, guía isométrica 2.5D, capas y animación por fotogramas. Guarda tus proyectos editables como **.a25d**.
+<p align="center">**Tamaño:** 15,9 KB · **Plataforma:** Android</p>
 
-## Características
-- Lienzo configurable de 8 a 128 píxeles por lado.
-- Lápiz, borrador, relleno, cuentagotas y línea.
-- Cuadrícula y guía isométrica 2.5D activables.
-- Paleta de colores y selector hexadecimal.
-- Capas: añadir, seleccionar, ocultar y eliminar.
-- Animaciones con fotogramas, duplicado, reproducción y FPS.
-- Exportar PNG y spritesheet horizontal.
-- Guardado local automático y proyectos .a25d importables/exportables.
+Pixel-Studios es un editor para dibujar sprites y texturas de estilo pixel art con guía isométrica 2.5D. También permite organizar capas, crear animaciones y guardar proyectos para continuar editándolos.
 
-## Descargar
-Usa el botón **Descargar APK** o visita [GitHub Releases](https://github.com/SergioOficial/Pixel-Studios/releases/latest). El archivo publicado se llama `Pixel-Studios.apk`.
+## 🖌️ ¿Qué puedes hacer?
 
-## Firma y compilación del APK
-Aplicación Android nativa Java con editor HTML/CSS/JavaScript en WebView. El APK de distribución se firma con una clave permanente. En GitHub abre **Settings → Secrets and variables → Actions** y crea estos secretos:
+- Crear lienzos de diferentes dimensiones.
+- Dibujar píxel a píxel con lápiz y borrador.
+- Rellenar zonas de color, trazar líneas y tomar colores del dibujo.
+- Usar una cuadrícula y una guía isométrica 2.5D.
+- Elegir colores desde una paleta o mediante código hexadecimal.
+- Crear y organizar capas.
+- Ocultar, seleccionar y eliminar capas.
+- Crear animaciones con varios fotogramas.
+- Duplicar fotogramas, reproducir animaciones y ajustar los FPS.
+- Exportar imágenes PNG y spritesheets.
+- Guardar proyectos editables en formato `.a25d` y volver a abrirlos.
 
-- `PIXEL_KEYSTORE_BASE64`: contenido completo del archivo `PIXEL_STUDIOS_KEYSTORE_BASE64.txt`.
-- `PIXEL_KEYSTORE_PASSWORD`: contenido de `PIXEL_STUDIOS_KEYSTORE_PASSWORD.txt`.
-- `PIXEL_KEY_ALIAS`: `pixel-studios-release`.
-- `PIXEL_KEY_PASSWORD`: el mismo valor de `PIXEL_KEYSTORE_PASSWORD`.
+## 📲 Descargar e instalar
 
-Después ejecuta **Actions → Android APK → Run workflow**. El flujo compila `assembleRelease`, verifica la firma y publica el APK como artefacto. Para crear una Release estable, publica una etiqueta `v1.0.0` después de configurar los secretos.
+1. Pulsa **DESCARGAR PIXEL-STUDIOS**.
+2. Abre `Pixel-Studios.apk`.
+3. Si Android lo solicita, permite la instalación desde esa fuente.
+4. Pulsa **Instalar** y comienza a crear.
 
-## Proyecto .a25d
-Archivo JSON versionado que conserva dimensiones, fotogramas, capas, visibilidad, píxeles y FPS. Se puede abrir de nuevo para continuar trabajando.
+## ℹ️ Información
 
-## Licencia
-MIT.
+| Dato | Detalle |
+|---|---|
+| Plataforma | Android |
+| Tamaño del APK | 15,9 KB |
+| Formato de proyecto | .a25d |
+| Exportación | PNG y spritesheet |
+| Orientación | Adaptada a la pantalla |
+
+[Ver todas las versiones](https://github.com/SergioOficial/Pixel-Studios/releases)
