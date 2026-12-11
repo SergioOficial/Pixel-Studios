@@ -1,29 +1,31 @@
 # Pixel-Studios
 
-Editor Android de pixel art 2.5D para crear texturas, personajes y animaciones para videojuegos.
+**Editor Android de pixel art 2.5D, texturas, personajes y animaciones.**
 
-[![Descargar APK](https://img.shields.io/badge/Descargar-APK-7c3aed?style=for-the-badge&logo=android)](https://github.com/SergioOficial/Pixel-Studios/releases/latest/download/Pixel-Studios.apk)
+[![DESCARGAR APK](https://img.shields.io/badge/Descargar-APK-7c3aed?style=for-the-badge&logo=android)](https://github.com/SergioOficial/Pixel-Studios/releases/latest/download/Pixel-Studios.apk)
+[![Release](https://img.shields.io/github/v/release/SergioOficial/Pixel-Studios?style=for-the-badge)](https://github.com/SergioOficial/Pixel-Studios/releases/latest)
+[![Actions](https://github.com/SergioOficial/Pixel-Studios/actions/workflows/android.yml/badge.svg)](https://github.com/SergioOficial/Pixel-Studios/actions)
 
-> La descarga estará disponible cuando la primera compilación y publicación de GitHub Actions termine correctamente.
+Pixel-Studios permite crear sprites y texturas para juegos con dibujo pixel a pixel, guía isométrica 2.5D, capas y animación por fotogramas. Guarda tus proyectos editables como **.a25d**.
 
-## Funciones
-- Lienzo pixel-art con cuadrícula, zoom y desplazamiento.
-- Pincel, borrador, cubo de pintura, cuentagotas y formas.
-- Paleta editable y selector de color.
-- Capas con visibilidad y opacidad.
-- Fotogramas, FPS y reproducción de animaciones.
-- Plantillas isométricas y dimensiones personalizadas.
-- Guardado y apertura de proyectos **.a25d**.
-- Exportación PNG y spritesheet.
-- Interfaz adaptable para móvil y escritorio.
+## Características
+- Lienzo configurable de 8 a 128 píxeles por lado.
+- Lápiz, borrador, relleno, cuentagotas y línea.
+- Cuadrícula y guía isométrica 2.5D activables.
+- Paleta de colores y selector hexadecimal.
+- Capas: añadir, seleccionar, ocultar y eliminar.
+- Animaciones con fotogramas, duplicado, reproducción y FPS.
+- Exportar PNG y spritesheet horizontal.
+- Guardado local automático y proyectos .a25d importables/exportables.
+
+## Descargar
+Usa el botón **Descargar APK** o visita [GitHub Releases](https://github.com/SergioOficial/Pixel-Studios/releases/latest). El archivo publicado se llama `Pixel-Studios.apk`.
 
 ## Compilar
-El APK se construye automáticamente con GitHub Actions al enviar cambios a `main` o publicar una etiqueta `v*`. La versión Android se firma con la clave debug de CI; no es una firma de distribución privada.
+Aplicación Android nativa Kotlin con editor HTML/CSS/JavaScript en WebView. GitHub Actions compila el APK en cada push a `main` y publica una Release al subir una etiqueta `v*`.
 
-## Proyecto
-- Android: Kotlin + WebView.
-- Editor: HTML, CSS, JavaScript y Canvas 2D.
-- Formato: JSON empaquetado con extensión `.a25d`.
+## Proyecto .a25d
+Archivo JSON versionado que conserva dimensiones, fotogramas, capas, visibilidad, píxeles y FPS. Se puede abrir de nuevo para continuar trabajando.
 
 ## Licencia
-MIT
+MIT.
