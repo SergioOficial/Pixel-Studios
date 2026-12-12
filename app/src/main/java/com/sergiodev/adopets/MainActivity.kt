@@ -104,6 +104,9 @@ class MainActivity : Activity() {
             discovery = null
             status.text = "Búsqueda detenida."
         }, matchWrap())
+        content.addView(actionButton("Dormir juntos 😴") { PetVisitManager.setAction("SLEEP"); status.text = "Las mascotas están descansando juntas." }, matchWrap())
+        content.addView(actionButton("Saludarse 💕") { PetVisitManager.setAction("GREET"); status.text = "¡Las mascotas se están saludando!" }, matchWrap())
+        content.addView(actionButton("Terminar visita y volver a casa") { PetVisitManager.endVisit(); status.text = "La visita terminó." }, matchWrap())
         val note = TextView(this).apply {
             text = "Encuentra mascotas en la misma Wi-Fi. Al recibir una invitación puedes aceptar ✓ o rechazar ✕ desde la notificación."
             textSize = 12f
