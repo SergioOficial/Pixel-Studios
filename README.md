@@ -5,8 +5,8 @@
 </p>
 
 <p align="center">
-  <b>Pequeños compañeros pixel art para Android.</b><br>
-  <sub>Android · Kotlin · Mascotas virtuales animadas</sub>
+  <b>Pequeños compañeros virtuales para Android.</b><br>
+  <sub>Android · Kotlin · Mascotas animadas 2.5D</sub>
 </p>
 
 <p align="center">
@@ -15,34 +15,28 @@
   </a>
 </p>
 
-## ADO Pets 0.8.0
+## ADO Pets 0.9.0
 
-- Gatito, zorrito y conejito rediseñados en 2.5D, con sombras, volumen, brillos y expresiones.
-- Mascotas que pasean solas por la pantalla y reaccionan al tocarlas.
-- Las peticiones aparecen en una burbuja separada sobre la mascota, sin taparle la cara.
-- Toca la burbuja para cumplir la petición: darle comida, jugar, acariciar, dormir, ver un truco, acompañar o pasear.
+- Gatito, zorrito y conejito rediseñados con volumen 2.5D, luces, sombras y formas redondeadas.
+- Animaciones más vivas: parpadeo, cola, orejas, patas y pequeños movimientos de cabeza.
+- Las mascotas eligen por sí mismas a dónde ir y caminan con movimiento fluido por la pantalla.
+- Toman decisiones autónomas: pasear, jugar, acicalarse y dormir.
+- Tienen energía: la actividad la reduce y el descanso la recupera.
+- Al dormir se acurrucan, recogen las patas, bajan las orejas y cierran los ojos.
+- La mascota deja de caminar mientras duerme y despierta por sí sola.
+- Las peticiones aparecen en una burbuja separada que no tapa su cara.
+- Toca una petición para darle comida, jugar, acariciar, dormir, ver un truco, acompañar o pasear.
 - Elige entre gatito, zorrito y conejito.
-- Personaliza el tamaño: pequeño, mediano o grande.
-- Ajusta la animación: tranquila, normal o rápida.
+- Personaliza tamaño y velocidad.
 - Coloca la mascota sobre otras aplicaciones y arrástrala por la pantalla.
-- Busca otros dispositivos ADO Pets conectados a tu misma red Wi-Fi y envía invitaciones de visita.
-- Recibe invitaciones con botones ✓ Aceptar y ✕ Rechazar.
-- Sincroniza el estado de juego y devuelve la mascota a casa al finalizar la visita.
-- Las mascotas generan pensamientos y peticiones en burbujas 💭: comida, juegos, caricias, descanso y compañía.
-- Toca una burbuja para responder a tu mascota y ver su reacción.
-- La mascota también muestra pensamientos al tocarla y vuelve a pedir atención después de un rato.
-- Los pensamientos aparecen con pausas más largas para no interrumpir.
-- El botón «Buscar / descargar e instalar» permite consultar, descargar el APK y abrir el instalador oficial de Android.
-
-## Estado de conexión entre mascotas
-
-La app anuncia su presencia en la red local y descubre otras mascotas ADO Pets. Puedes enviar una invitación; el otro teléfono recibe una notificación con ✓ Aceptar y ✕ Rechazar. Si acepta, ambas mascotas muestran el estado de juego compartido y vuelven a casa al terminar la visita. Ambos teléfonos deben tener ADO Pets abierto al menos una vez y estar conectados a la misma Wi-Fi.
+- Descubre otros dispositivos ADO Pets conectados a la misma red Wi-Fi e invita a sus mascotas.
+- Actualizador integrado: descarga el APK y abre el instalador oficial de Android.
 
 ## Descargar
 
 Descarga directa: [**ADO-Pets.apk**](https://github.com/SergioOficial/Pixel-Studios/releases/latest/download/ADO-Pets.apk).
 
-El APK se publica firmado y el flujo de GitHub Actions comprueba su firma con `apksigner`. Las actualizaciones se descargan desde el lanzamiento oficial y se instalan mediante el instalador de Android. Por seguridad, Android siempre solicita la confirmación del usuario; ADO Pets no puede instalarse silenciosamente como una app normal.
+El APK se publica firmado y GitHub Actions verifica su firma con `apksigner`. Android siempre solicita confirmación antes de instalar una actualización; las apps normales no pueden instalarse silenciosamente.
 
 ## Compilar
 
@@ -54,19 +48,17 @@ gradle --no-daemon assembleDebug
 
 ## Firma automática
 
-El flujo de GitHub Actions utiliza estos secretos:
+GitHub Actions utiliza estos secretos:
 
 - `PIXEL_KEYSTORE_BASE64`
 - `PIXEL_KEYSTORE_PASSWORD`
 - `PIXEL_KEY_ALIAS`
 - `PIXEL_KEY_PASSWORD`
 
-No se guarda ninguna clave privada en el código fuente.
-
 ## Datos
 
 - **Paquete:** `com.sergiodev.adopets`
-- **Versión:** `0.8.0`
+- **Versión:** `0.9.0`
 - **Android mínimo:** 8.0 (API 26)
 - **Licencia:** MIT
 
