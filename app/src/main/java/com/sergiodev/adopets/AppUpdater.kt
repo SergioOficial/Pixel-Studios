@@ -82,6 +82,13 @@ object AppUpdater {
     private fun installCachedUpdate(activity: Activity, status: TextView?): Boolean {
         val apk = updateFile(activity)
         if (!apk.exists() || apk.length() < 100_000L) return false
+        val archiveInfo = activity.packageManager.getPackageArchiveInfo(apk.absolutePath, 0)
+        val currentVersion = activity.packageManager.getPackageInfo(activity.packageName, 0).versionName ?: "0.0.0"
+        val cachedVersion = archiveInfo?.versionName ?: run { apk.delete(); return false }
+        if (compareVersions(cachedVersion.removePrefix("v"), currentVersion) <= 0) {
+            apk.delete()
+            return false
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !activity.packageManager.canRequestPackageInstalls()) {
             status?.text = "La actualización ya está descargada. Autoriza la instalación y vuelve a pulsar «Descargar e instalar»."
             activity.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${activity.packageName}")))
