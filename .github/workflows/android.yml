@@ -64,10 +64,10 @@ jobs:
       - name: Publish current ADO Pets release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.5.0
-          name: ADO Pets v0.5.0
+          tag_name: v0.6.0
+          name: ADO Pets v0.6.0
           body: |
-            ## ADO Pets v0.5.0
+            ## ADO Pets v0.6.0
             Mascotas pixel art animadas y nuevas opciones de personalización.
 
             - Gatito pixel art animado con movimiento y parpadeo.
@@ -80,7 +80,7 @@ jobs:
             - Descarga del APK y apertura del instalador oficial de Android.
             - Android solicita confirmación antes de instalar; las apps normales no pueden instalarse silenciosamente.
 
-            La transferencia de mascotas entre teléfonos sigue en desarrollo.
+            Incluye invitaciones entre teléfonos en la misma Wi-Fi, aceptación o rechazo desde notificaciones y estados de visita sincronizados.
           draft: false
           prerelease: false
           make_latest: true
