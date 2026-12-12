@@ -64,13 +64,16 @@ jobs:
       - name: Publish current ADO Pets release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.6.0
-          name: ADO Pets v0.6.0
+          tag_name: v0.7.0
+          name: ADO Pets v0.7.0
           body: |
-            ## ADO Pets v0.6.0
-            Mascotas pixel art animadas y nuevas opciones de personalización.
+            ## ADO Pets v0.7.0
+            Mascotas 2.5D más expresivas, movimiento autónomo y peticiones que se pueden cumplir.
 
-            - Gatito pixel art animado con movimiento y parpadeo.
+            - Gatito, zorrito y conejito con sombreado 2.5D, volumen, brillo, mejillas y expresiones animadas.
+            - Mascotas que caminan solas por la pantalla y reaccionan al tocarlas.
+            - Peticiones en una burbuja separada encima de la mascota, sin cubrir su cara.
+            - Toca la petición para darle comida, jugar, acariciarla, dormir, ver un truco, acompañarla o pasear.
             - Opciones para elegir gatito, zorrito o conejito.
             - Tamaño pequeño, mediano y grande.
             - Velocidad de animación tranquila, normal o rápida.
