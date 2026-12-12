@@ -69,10 +69,10 @@ jobs:
       - name: Publish current ADO Pets release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.4.0
-          name: ADO Pets v0.4.0
+          tag_name: v0.5.0
+          name: ADO Pets v0.5.0
           body: |
-            ## ADO Pets v0.4.0
+            ## ADO Pets v0.5.0
             Mascotas pixel art animadas y nuevas opciones de personalización.
 
             - Gatito pixel art animado con movimiento y parpadeo.
