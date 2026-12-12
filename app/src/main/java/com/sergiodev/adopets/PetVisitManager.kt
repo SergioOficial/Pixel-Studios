@@ -177,7 +177,7 @@ object PetVisitManager {
     private fun readSession(socket: Socket, input: BufferedReader) {
         try {
             while (true) {
-                when (input.readLine() ?: break) {
+                when (val line = input.readLine() ?: break) {
                     "PLAY", "SLEEP", "GREET" -> state(line)
                     "END" -> break
                 }
