@@ -62,7 +62,7 @@ jobs:
           if-no-files-found: error
           retention-days: 90
       - name: Publish current ADO Pets release
-        if: startsWith(github.ref, 'refs/tags/')
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v0.8.0
