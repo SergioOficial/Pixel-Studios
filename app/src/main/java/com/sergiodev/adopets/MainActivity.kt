@@ -116,7 +116,7 @@ class MainActivity : Activity() {
         }
         content.addView(note, matchWrap())
         addSection(content, "ACTUALIZACIONES")
-        content.addView(actionButton("Buscar actualizaciones") {
+        content.addView(actionButton("Buscar / descargar e instalar") {
             AppUpdater.check(this, status, silentIfCurrent = false)
         }, matchWrap())
         scroll.addView(content)
