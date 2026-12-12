@@ -195,14 +195,15 @@ class PetOverlayService : Service() {
     private val walkBurst = object : Runnable {
         private var steps = 0
         override fun run() {
-            val params = root?.layoutParams as? WindowManager.LayoutParams ?: return
+            val view = root ?: return
+            val params = view.layoutParams as? WindowManager.LayoutParams ?: return
             params.x += movingDirection * (18 * resources.displayMetrics.density).toInt()
             val maxX = (resources.displayMetrics.widthPixels - overlayWidth).coerceAtLeast(0)
             if (params.x < 0 || params.x > maxX) {
                 movingDirection *= -1
                 params.x = params.x.coerceIn(0, maxX)
             }
-            windowManager?.updateViewLayout(root, params)
+            windowManager?.updateViewLayout(view, params)
             steps++
             if (steps < 14) handler.postDelayed(this, 120L) else steps = 0
         }
@@ -216,7 +217,8 @@ class PetOverlayService : Service() {
     }
 
     private fun wander() {
-        val params = root?.layoutParams as? WindowManager.LayoutParams ?: return
+        val view = root ?: return
+        val params = view.layoutParams as? WindowManager.LayoutParams ?: return
         if (petMood == "sleep" || bubbleVisible) return
         val maxX = (resources.displayMetrics.widthPixels - overlayWidth).coerceAtLeast(0)
         val maxY = (resources.displayMetrics.heightPixels - overlayHeight).coerceAtLeast(0)
@@ -227,7 +229,7 @@ class PetOverlayService : Service() {
         if (Random.nextInt(5) == 0) params.y = (params.y + Random.nextInt(-step, step + 1)).coerceIn(0, maxY)
         petMood = "walk"
         petView?.mood = "walk"
-        windowManager?.updateViewLayout(root, params)
+        windowManager?.updateViewLayout(view, params)
         handler.postDelayed({ if (petMood == "walk") { petMood = "idle"; petView?.mood = "idle" } }, 1_000L)
     }
 
@@ -238,7 +240,8 @@ class PetOverlayService : Service() {
         private var touchY = 0f
         private var dragged = false
         override fun onTouch(view: View, event: MotionEvent): Boolean {
-            val params = root?.layoutParams as? WindowManager.LayoutParams ?: return false
+            val overlay = root ?: return false
+            val params = overlay.layoutParams as? WindowManager.LayoutParams ?: return false
             when (event.action) {
                 MotionEvent.ACTION_DOWN -> {
                     downX = params.x; downY = params.y
@@ -252,7 +255,7 @@ class PetOverlayService : Service() {
                     if (abs(dx) > 7 || abs(dy) > 7) dragged = true
                     params.x = downX + dx.toInt()
                     params.y = downY + dy.toInt()
-                    windowManager?.updateViewLayout(root, params)
+                    windowManager?.updateViewLayout(overlay, params)
                     return true
                 }
                 MotionEvent.ACTION_UP -> {
