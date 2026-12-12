@@ -4,9 +4,9 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
-import android.content.Intent
 import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Color
 import android.graphics.PixelFormat
@@ -22,6 +22,7 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.TextView
+import kotlin.math.abs
 import kotlin.random.Random
 
 class PetOverlayService : Service() {
@@ -32,38 +33,54 @@ class PetOverlayService : Service() {
     private val handler = Handler(Looper.getMainLooper())
     private var bubbleVisible = false
     private var requestIndex = 0
+    private var currentRequest = 0
     private var visitReceiverRegistered = false
-    private val visitReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) {
-            val state = intent.getStringExtra(PetVisitManager.EXTRA_STATE) ?: return
-            val message = when (state) {
-                "PLAY" -> "¡Estamos jugando juntos! 🎾💜"
-                "SLEEP" -> "Shhh… las dos mascotas descansan 😴"
-                "GREET" -> "¡Hola, nuevo amiguito! 💕"
-                else -> "¡Ya estoy de vuelta en casa! 🏡"
-            }
-            bubble?.text = message
-            bubble?.visibility = View.VISIBLE
-            bubbleVisible = true
-            handler.removeCallbacks(hideBubble)
-            handler.postDelayed(hideBubble, 5_000L)
-        }
-    }
+    private var movingDirection = 1
+    private var petMood = "idle"
+    private var overlayWidth = 0
+    private var overlayHeight = 0
 
+    private data class PetRequest(val text: String, val completed: String, val mood: String)
     private val requests = listOf(
-        "Tengo hambre… ¿me das algo? 🍖" to "¡Ñam, ñam! ¡Gracias! 💖",
-        "¿Jugamos un ratito? 🎾" to "¡Eso estuvo divertido! ✨",
-        "Necesito una caricia 🥺" to "¡Qué bonito! Ronroneo feliz 💗",
-        "Tengo un poquito de sueño… 😴" to "Zzz… qué descanso 💤",
-        "¡Mírame! ¡Aprendí un truco! ⭐" to "¡Lo hice! ¿Viste? 😸",
-        "¿Me haces compañía? 💕" to "Me encanta estar contigo 🥰",
-        "Quiero salir a pasear 🚶" to "¡Qué paseo tan genial! 🌈"
+        PetRequest("Tengo hambre… ¿me das comida? 🍓", "¡Qué rico! Pancita feliz 💗", "idle"),
+        PetRequest("¿Jugamos un ratito? 🎾", "¡Yupi! ¡Ganaste tú esta vez! ✨", "play"),
+        PetRequest("Necesito una caricia 🥺", "Prrrr… ¡me encanta! 💞", "idle"),
+        PetRequest("Tengo sueñito… ¿dormimos? 😴", "Zzz… dulces sueños 💤", "sleep"),
+        PetRequest("¡Quiero enseñarte un truco! ⭐", "¡Ta-dá! ¡Lo conseguí! 🌟", "play"),
+        PetRequest("¿Te quedas conmigo un ratito? 💕", "Me haces muy feliz 🥰", "idle"),
+        PetRequest("¡Vamos a pasear por la pantalla! 🐾", "¡Qué paseo tan divertido! 🌈", "walk")
     )
 
     private val thinkLoop = object : Runnable {
         override fun run() {
-            if (!bubbleVisible && root != null) showThought()
-            handler.postDelayed(this, 24_000L + Random.nextLong(0, 18_000L))
+            if (!bubbleVisible && root != null && petMood != "sleep") showThought()
+            handler.postDelayed(this, 25_000L + Random.nextLong(0, 15_000L))
+        }
+    }
+
+    private val wanderLoop = object : Runnable {
+        override fun run() {
+            wander()
+            handler.postDelayed(this, 3_200L)
+        }
+    }
+
+    private val hideBubble = Runnable {
+        bubble?.visibility = View.GONE
+        bubbleVisible = false
+    }
+
+    private val visitReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            val state = intent.getStringExtra(PetVisitManager.EXTRA_STATE) ?: return
+            when (state) {
+                "PLAY" -> { petMood = "play"; bubble?.text = "¡Estamos jugando juntos! 🎾💜" }
+                "SLEEP" -> { petMood = "sleep"; bubble?.text = "Shhh… ¡hora de dormir! 😴" }
+                "GREET" -> { petMood = "idle"; bubble?.text = "¡Hola, nuevo amiguito! 💕" }
+                else -> { petMood = "idle"; bubble?.text = "¡Ya estoy de vuelta en casa! 🏡" }
+            }
+            petView?.mood = petMood
+            showBubbleFor(5_000L)
         }
     }
 
@@ -71,21 +88,18 @@ class PetOverlayService : Service() {
         super.onCreate()
         val channelId = "adopets_overlay"
         if (Build.VERSION.SDK_INT >= 26) {
-            val channel = NotificationChannel(channelId, "ADO Pets", NotificationManager.IMPORTANCE_LOW)
-            getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+            getSystemService(NotificationManager::class.java).createNotificationChannel(
+                NotificationChannel(channelId, "ADO Pets", NotificationManager.IMPORTANCE_LOW)
+            )
         }
-        val notification: Notification = if (Build.VERSION.SDK_INT >= 26) {
-            Notification.Builder(this, channelId)
-                .setContentTitle("ADO Pets está activo")
-                .setContentText("Tu mascota piensa y quiere pasar tiempo contigo.")
-                .setSmallIcon(android.R.drawable.ic_menu_compass)
-                .build()
+        val notification = if (Build.VERSION.SDK_INT >= 26) {
+            Notification.Builder(this, channelId).setContentTitle("ADO Pets está activo")
+                .setContentText("Tu mascota pasea, juega y te pide mimos.")
+                .setSmallIcon(android.R.drawable.ic_menu_compass).build()
         } else {
             @Suppress("DEPRECATION")
-            Notification.Builder(this)
-                .setContentTitle("ADO Pets está activo")
-                .setSmallIcon(android.R.drawable.ic_menu_compass)
-                .build()
+            Notification.Builder(this).setContentTitle("ADO Pets está activo")
+                .setSmallIcon(android.R.drawable.ic_menu_compass).build()
         }
         startForeground(42, notification)
         val filter = IntentFilter(PetVisitManager.ACTION_STATE)
@@ -94,6 +108,7 @@ class PetOverlayService : Service() {
         visitReceiverRegistered = true
         showPet()
         handler.postDelayed(thinkLoop, 7_000L)
+        handler.postDelayed(wanderLoop, 2_500L)
     }
 
     private fun showPet() {
@@ -102,46 +117,53 @@ class PetOverlayService : Service() {
         val pet = prefs.getString("pet", "cat") ?: "cat"
         val size = prefs.getInt("size", 1).coerceIn(0, 2)
         val speed = prefs.getInt("speed", 1).coerceIn(0, 2)
-        val dimensions = listOf(76, 104, 140)[size]
         val density = resources.displayMetrics.density
+        val dimension = (listOf(88, 116, 148)[size] * density).toInt()
+        val bubbleHeight = (58 * density).toInt()
+        overlayWidth = dimension
+        overlayHeight = dimension + bubbleHeight
 
         val container = FrameLayout(this)
         val sprite = PixelPetView(this).apply {
             petType = pet
             this.speed = speed
+            mood = petMood
+            setOnTouchListener(PetTouchListener())
         }
         val thought = TextView(this).apply {
-            text = "¡Hola! 💭"
+            text = "¡Hola! Toca aquí para atenderme 💭"
             textSize = 12f
             setTextColor(Color.rgb(54, 39, 67))
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             gravity = Gravity.CENTER
-            setPadding((10 * density).toInt(), (7 * density).toInt(), (10 * density).toInt(), (7 * density).toInt())
+            maxLines = 2
+            setPadding((11 * density).toInt(), (7 * density).toInt(), (11 * density).toInt(), (7 * density).toInt())
             background = GradientDrawable().apply {
                 setColor(Color.WHITE)
                 cornerRadius = 18 * density
                 setStroke((1.5f * density).toInt(), Color.rgb(205, 177, 239))
             }
             visibility = View.GONE
-            elevation = 8 * density
-            setOnClickListener { answerRequest() }
+            elevation = 12 * density
+            setOnClickListener { fulfilRequest() }
         }
-        container.addView(sprite, FrameLayout.LayoutParams(-1, -1, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL))
-        val bubbleParams = FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
-            bottomMargin = (dimensions * density * 0.62f).toInt()
-            topMargin = 0
+        container.addView(sprite, FrameLayout.LayoutParams(dimension, dimension, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL))
+        val bubbleParams = FrameLayout.LayoutParams(-1, -2, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
+            setMargins((2 * density).toInt(), 0, (2 * density).toInt(), 0)
         }
         container.addView(thought, bubbleParams)
-        container.setOnTouchListener(DragTouchListener())
+
         val type = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
                    else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
         val params = WindowManager.LayoutParams(
-            (dimensions * density).toInt(),
-            (dimensions * density + 64 * density).toInt(),
-            type,
+            dimension, overlayHeight, type,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT
-        ).apply { gravity = Gravity.TOP or Gravity.START; x = 60; y = 160 }
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            x = (resources.displayMetrics.widthPixels * .62f).toInt()
+            y = (resources.displayMetrics.heightPixels * .55f).toInt()
+        }
         windowManager?.addView(container, params)
         root = container
         petView = sprite
@@ -149,56 +171,98 @@ class PetOverlayService : Service() {
     }
 
     private fun showThought() {
-        val item = requests[requestIndex++ % requests.size]
-        bubble?.text = "💭 " + item.first
+        currentRequest = requestIndex++ % requests.size
+        bubble?.text = "💭 " + requests[currentRequest].text + "\nTócame para cumplirlo"
+        showBubbleFor(11_000L)
+    }
+
+    private fun fulfilRequest() {
+        val request = requests[currentRequest]
+        petMood = request.mood
+        petView?.mood = petMood
+        bubble?.text = request.completed
+        bubbleVisible = true
+        handler.removeCallbacks(hideBubble)
+        when (request.mood) {
+            "walk" -> { movingDirection = if (Random.nextBoolean()) 1 else -1; handler.post(walkBurst) }
+            "sleep" -> handler.postDelayed({ if (petMood == "sleep") { petMood = "idle"; petView?.mood = "idle" } }, 12_000L)
+            "play" -> handler.postDelayed({ if (petMood == "play") { petMood = "idle"; petView?.mood = "idle" } }, 7_000L)
+            else -> handler.postDelayed({ petMood = "idle"; petView?.mood = "idle" }, 4_000L)
+        }
+        handler.postDelayed(hideBubble, 4_500L)
+    }
+
+    private val walkBurst = object : Runnable {
+        private var steps = 0
+        override fun run() {
+            val params = root?.layoutParams as? WindowManager.LayoutParams ?: return
+            params.x += movingDirection * (18 * resources.displayMetrics.density).toInt()
+            val maxX = (resources.displayMetrics.widthPixels - overlayWidth).coerceAtLeast(0)
+            if (params.x < 0 || params.x > maxX) {
+                movingDirection *= -1
+                params.x = params.x.coerceIn(0, maxX)
+            }
+            windowManager?.updateViewLayout(root, params)
+            steps++
+            if (steps < 14) handler.postDelayed(this, 120L) else steps = 0
+        }
+    }
+
+    private fun showBubbleFor(duration: Long) {
         bubble?.visibility = View.VISIBLE
         bubbleVisible = true
-        handler.postDelayed({
-            if (bubbleVisible) {
-                bubble?.visibility = View.GONE
-                bubbleVisible = false
-            }
-        }, 9_000L)
-    }
-
-    private fun answerRequest() {
-        val index = (requestIndex - 1).coerceAtLeast(0) % requests.size
-        bubble?.text = requests[index].second
         handler.removeCallbacks(hideBubble)
-        handler.postDelayed(hideBubble, 4_000L)
+        handler.postDelayed(hideBubble, duration)
     }
 
-    private val hideBubble = Runnable {
-        bubble?.visibility = View.GONE
-        bubbleVisible = false
+    private fun wander() {
+        val params = root?.layoutParams as? WindowManager.LayoutParams ?: return
+        if (petMood == "sleep" || bubbleVisible) return
+        val maxX = (resources.displayMetrics.widthPixels - overlayWidth).coerceAtLeast(0)
+        val maxY = (resources.displayMetrics.heightPixels - overlayHeight).coerceAtLeast(0)
+        val step = (12 * resources.displayMetrics.density).toInt()
+        if (Random.nextInt(4) == 0) movingDirection *= -1
+        params.x = (params.x + movingDirection * step).coerceIn(0, maxX)
+        if (params.x == 0 || params.x == maxX) movingDirection *= -1
+        if (Random.nextInt(5) == 0) params.y = (params.y + Random.nextInt(-step, step + 1)).coerceIn(0, maxY)
+        petMood = "walk"
+        petView?.mood = "walk"
+        windowManager?.updateViewLayout(root, params)
+        handler.postDelayed({ if (petMood == "walk") { petMood = "idle"; petView?.mood = "idle" } }, 1_000L)
     }
 
-    private inner class DragTouchListener : View.OnTouchListener {
-        private var startX = 0
-        private var startY = 0
+    private inner class PetTouchListener : View.OnTouchListener {
+        private var downX = 0
+        private var downY = 0
         private var touchX = 0f
         private var touchY = 0f
-        private var moved = false
-        override fun onTouch(v: View, event: MotionEvent): Boolean {
-            val params = v.layoutParams as? WindowManager.LayoutParams ?: return false
+        private var dragged = false
+        override fun onTouch(view: View, event: MotionEvent): Boolean {
+            val params = root?.layoutParams as? WindowManager.LayoutParams ?: return false
             when (event.action) {
                 MotionEvent.ACTION_DOWN -> {
-                    startX = params.x; startY = params.y
+                    downX = params.x; downY = params.y
                     touchX = event.rawX; touchY = event.rawY
-                    moved = false
+                    dragged = false
                     return true
                 }
                 MotionEvent.ACTION_MOVE -> {
                     val dx = event.rawX - touchX
                     val dy = event.rawY - touchY
-                    if (kotlin.math.abs(dx) > 5 || kotlin.math.abs(dy) > 5) moved = true
-                    params.x = startX + dx.toInt()
-                    params.y = startY + dy.toInt()
-                    windowManager?.updateViewLayout(v, params)
+                    if (abs(dx) > 7 || abs(dy) > 7) dragged = true
+                    params.x = downX + dx.toInt()
+                    params.y = downY + dy.toInt()
+                    windowManager?.updateViewLayout(root, params)
                     return true
                 }
                 MotionEvent.ACTION_UP -> {
-                    if (!moved) showThought()
+                    if (!dragged) {
+                        petMood = "play"
+                        petView?.mood = "play"
+                        bubble?.text = "¡Jeje! ¿Qué hacemos ahora? 💜"
+                        showBubbleFor(4_000L)
+                        handler.postDelayed({ if (petMood == "play") { petMood = "idle"; petView?.mood = "idle" } }, 3_000L)
+                    }
                     return true
                 }
             }
