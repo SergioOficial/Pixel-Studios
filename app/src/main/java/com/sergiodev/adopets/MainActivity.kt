@@ -25,6 +25,7 @@ class MainActivity : Activity() {
     private var selectedPet = "cat"
     private var selectedSize = 1
     private var selectedSpeed = 1
+    private var soundEnabled = true
 
     private val purple = Color.rgb(174, 119, 255)
     private val panel = Color.rgb(42, 34, 61)
@@ -36,6 +37,7 @@ class MainActivity : Activity() {
         selectedPet = prefs.getString("pet", "cat") ?: "cat"
         selectedSize = prefs.getInt("size", 1).coerceIn(0, 2)
         selectedSpeed = prefs.getInt("speed", 1).coerceIn(0, 2)
+        soundEnabled = prefs.getBoolean("sound_enabled", true)
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -91,6 +93,20 @@ class MainActivity : Activity() {
             }, weighted())
         }
         content.addView(speeds, matchWrap())
+        addSection(content, "SONIDO Y FÍSICA")
+        content.addView(actionButton(if (soundEnabled) "Sonidos: activados 🔊" else "Sonidos: desactivados 🔇") {
+            soundEnabled = !soundEnabled
+            prefs.edit().putBoolean("sound_enabled", soundEnabled).apply()
+            status.text = if (soundEnabled) "Sonidos activados." else "Sonidos desactivados."
+            recreate()
+        }, matchWrap())
+        val physicsNote = TextView(this).apply {
+            text = "La mascota cae por gravedad, aterriza con un pequeño rebote y puede dar saltitos al jugar. Al dormir se queda quietecita en el suelo."
+            textSize = 12f
+            setTextColor(0xFFAAA0B8.toInt())
+            setPadding(8, 4, 8, 10)
+        }
+        content.addView(physicsNote, matchWrap())
         addSection(content, "TU MASCOTA EN ANDROID")
         content.addView(actionButton("Mostrar mascota sobre otras apps") { enablePetOverlay() }, matchWrap())
         content.addView(actionButton("Ocultar mascota flotante") {
@@ -135,7 +151,7 @@ class MainActivity : Activity() {
     }
 
     private fun saveSettings() {
-        prefs.edit().putString("pet", selectedPet).putInt("size", selectedSize).putInt("speed", selectedSpeed).apply()
+        prefs.edit().putString("pet", selectedPet).putInt("size", selectedSize).putInt("speed", selectedSpeed).putBoolean("sound_enabled", soundEnabled).apply()
     }
 
     private fun enablePetOverlay() {
