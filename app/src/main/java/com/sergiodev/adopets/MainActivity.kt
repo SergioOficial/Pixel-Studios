@@ -105,7 +105,7 @@ class MainActivity : Activity() {
             status.text = "Búsqueda detenida."
         }, matchWrap())
         val note = TextView(this).apply {
-            text = "La búsqueda detecta otros ADO Pets en tu red. El viaje de mascotas entre teléfonos llegará en una actualización."
+            text = "Encuentra mascotas en la misma Wi-Fi. Al recibir una invitación puedes aceptar ✓ o rechazar ✕ desde la notificación."
             textSize = 12f
             setTextColor(0xFFAAA0B8.toInt())
             gravity = Gravity.CENTER
@@ -119,6 +119,7 @@ class MainActivity : Activity() {
         scroll.addView(content)
         root.addView(scroll)
         setContentView(root)
+        PetVisitManager.start(this) { message -> if (::status.isInitialized) status.text = message }
         // Comprueba automáticamente si existe una versión más reciente al abrir la app.
         AppUpdater.check(this, status)
     }
@@ -146,25 +147,20 @@ class MainActivity : Activity() {
     }
 
     private fun discoverPets() {
-        if (discovery != null) return
-        status.text = "Buscando otros ADO Pets en la red local…"
-        val listener = object : NsdManager.DiscoveryListener {
-            override fun onDiscoveryStarted(type: String) { runOnUiThread { status.text = "Buscando ADO Pets por Wi-Fi…" } }
-            override fun onServiceFound(info: NsdServiceInfo) {
-                runOnUiThread { status.text = "Dispositivo encontrado: ${info.serviceName}" }
+        status.text = "Buscando mascotas ADO Pets en tu Wi-Fi…"
+        PetVisitManager.discover(this) { device ->
+            runOnUiThread {
+                android.app.AlertDialog.Builder(this)
+                    .setTitle("¡Mascota encontrada!")
+                    .setMessage(device.name + " está cerca. ¿Quieres invitarla a tu pantalla para jugar?")
+                    .setPositiveButton("Enviar invitación") { _, _ ->
+                        PetVisitManager.invite(device)
+                        status.text = "Invitación enviada a " + device.name + ". Esperando ✓ o ✕…"
+                    }
+                    .setNegativeButton("Ahora no", null)
+                    .show()
             }
-            override fun onServiceLost(info: NsdServiceInfo) {
-                runOnUiThread { status.text = "Dispositivo desconectado: ${info.serviceName}" }
-            }
-            override fun onDiscoveryStopped(type: String) { discovery = null }
-            override fun onStartDiscoveryFailed(type: String, errorCode: Int) {
-                discovery = null
-                status.text = "No se pudo iniciar la búsqueda (código $errorCode)."
-            }
-            override fun onStopDiscoveryFailed(type: String, errorCode: Int) { discovery = null }
         }
-        discovery = listener
-        nsd?.discoverServices("_adopets._tcp.", NsdManager.PROTOCOL_DNS_SD, listener)
     }
 
     private fun addSection(parent: LinearLayout, text: String) {
