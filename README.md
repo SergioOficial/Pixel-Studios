@@ -5,37 +5,38 @@
 </p>
 
 <p align="center">
-  <b>Mascotas virtuales para Android, con estilo propio.</b><br>
-  <sub>Desarrollado por Sergio-Dev · Android · Kotlin</sub>
+  <b>Pequeños compañeros pixel art para Android.</b><br>
+  <sub>Android · Kotlin · Mascotas virtuales animadas</sub>
 </p>
 
 <p align="center">
-  <a href="https://github.com/SergioOficial/Pixel-Studios/releases/latest">
+  <a href="https://github.com/SergioOficial/Pixel-Studios/releases/latest/download/ADO-Pets.apk">
     <img src="https://img.shields.io/badge/Descargar-ADO--Pets.apk-8B35FF?style=for-the-badge&logo=android&logoColor=white" alt="Descargar ADO Pets">
   </a>
 </p>
 
-## Qué incluye esta versión
+## ADO Pets 0.3.0
 
-- Mascota animada dentro de la aplicación.
-- Mascota flotante sobre otras aplicaciones, con permiso explícito del usuario.
-- Mascota flotante arrastrable por la pantalla.
-- Búsqueda de dispositivos ADO Pets conectados a la misma red Wi-Fi.
-- Icono propio y diseño visual morado.
+- Gatito pixel art animado con movimiento y parpadeo.
+- Elige entre gatito, zorrito y conejito.
+- Personaliza el tamaño: pequeño, mediano o grande.
+- Ajusta la animación: tranquila, normal o rápida.
+- Coloca la mascota sobre otras aplicaciones y arrástrala por la pantalla.
+- Busca otros dispositivos ADO Pets conectados a tu misma red Wi-Fi.
 
-## Estado del proyecto
+## Estado de conexión entre mascotas
 
-**Versión 0.2.0 — prototipo en desarrollo.**
-
-La búsqueda Wi-Fi permite detectar servicios ADO Pets anunciados en la red local. La transferencia real de una mascota de un teléfono a otro todavía no está implementada; no se presenta como una función terminada.
+La búsqueda Wi-Fi detecta servicios ADO Pets anunciados en la red local. La transferencia real de una mascota de un teléfono a otro todavía está en desarrollo.
 
 ## Descargar
 
-La descarga oficial está en [Releases](https://github.com/SergioOficial/Pixel-Studios/releases/latest). El archivo se publica como **ADO-Pets.apk** y el flujo de GitHub Actions comprueba su firma con `apksigner` antes de publicarlo.
+Descarga directa: [**ADO-Pets.apk**](https://github.com/SergioOficial/Pixel-Studios/releases/latest/download/ADO-Pets.apk).
+
+El APK se publica firmado y el flujo de GitHub Actions comprueba su firma con `apksigner`.
 
 ## Compilar
 
-Requisitos: Android Studio o JDK 17 y Gradle 8.9.
+Requisitos: JDK 17 y Gradle 8.9.
 
 ```bash
 gradle --no-daemon assembleDebug
@@ -43,7 +44,7 @@ gradle --no-daemon assembleDebug
 
 ## Firma automática
 
-El flujo de GitHub Actions utiliza estos secretos del repositorio:
+El flujo de GitHub Actions utiliza estos secretos:
 
 - `PIXEL_KEYSTORE_BASE64`
 - `PIXEL_KEYSTORE_PASSWORD`
@@ -55,7 +56,7 @@ No se guarda ninguna clave privada en el código fuente.
 ## Datos
 
 - **Paquete:** `com.sergiodev.adopets`
-- **Versión:** `0.2.0`
+- **Versión:** `0.3.0`
 - **Android mínimo:** 8.0 (API 26)
 - **Licencia:** MIT
 
