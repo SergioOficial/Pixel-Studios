@@ -3,14 +3,19 @@ package com.sergiodev.adopets
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.RectF
 import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.RadialGradient
+import android.graphics.RectF
 import android.graphics.Shader
 import android.view.View
+import kotlin.math.abs
 import kotlin.math.sin
-import kotlin.math.cos
 
+/**
+ * Mascota dibujada por capas: sombras, luces especulares y formas redondeadas
+ * para conseguir un aspecto de peluche 2.5D sin depender de recursos externos.
+ */
 class PixelPetView(context: Context) : View(context) {
     var petType: String = "cat"
         set(value) { field = value; invalidate() }
@@ -19,126 +24,203 @@ class PixelPetView(context: Context) : View(context) {
     var mood: String = "idle"
         set(value) { field = value; invalidate() }
 
-    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var frame = 0
-    private val dark = Color.rgb(65, 45, 69)
-    private fun color(hex: Long) = (0xFF000000L or hex).toInt()
+    private val outline = Color.rgb(91, 62, 76)
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         frame++
-        val unit = (width.coerceAtMost(height) / 19f).coerceAtLeast(1f)
-        val bob = when (mood) {
-            "sleep" -> sin(frame / 18f) * unit * .8f
-            "play" -> absSin(frame / 3.5f) * unit * 2.2f
-            "walk" -> sin(frame / 3f) * unit * .6f
-            else -> sin(frame / 10f) * unit * .45f
+        val u = (width.coerceAtMost(height) / 20f).coerceAtLeast(1f)
+        val sleeping = mood == "sleep"
+        val bounce = when (mood) {
+            "sleep" -> sin(frame / 18f) * u * .25f
+            "play" -> abs(sin(frame / 3.2f)) * u * 1.3f
+            "walk" -> abs(sin(frame / 2.8f)) * u * .65f
+            else -> sin(frame / 9f) * u * .25f
         }
-        val x = (width - unit * 17f) / 2f
-        val y = (height - unit * 17f) / 2f + bob
+        val originX = (width - 18f * u) / 2f
+        val originY = (height - 18f * u) / 2f + bounce
         canvas.save()
-        canvas.translate(x, y)
-        // Sombra suave para separar el personaje del fondo.
-        p.color = 0x55301D43
-        canvas.drawOval(RectF(3*unit, 15.1f*unit, 14.5f*unit, 16.4f*unit), p)
-        drawTail(canvas, unit)
-        drawBody(canvas, unit, bob)
-        drawEars(canvas, unit)
-        drawFace(canvas, unit)
-        drawAccessories(canvas, unit)
+        canvas.translate(originX, originY)
+
+        // Sombra de contacto, más ancha cuando se acurruca.
+        paint.shader = RadialGradient(9f*u, 16.7f*u, 6.4f*u,
+            intArrayOf(0x66301D35, 0x22301D35, Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
+        canvas.drawOval(RectF(2f*u, 15.5f*u, 16f*u, 18f*u), paint)
+        paint.shader = null
+
+        drawTail(canvas, u, sleeping)
+        drawBody(canvas, u, sleeping)
+        drawEars(canvas, u, sleeping)
+        drawHead(canvas, u, sleeping)
+        drawFace(canvas, u, sleeping)
+        drawDetails(canvas, u)
         canvas.restore()
-        postInvalidateDelayed(when (speed) { 0 -> 130L; 2 -> 35L; else -> 70L })
+
+        postInvalidateDelayed(when (speed) { 0 -> 100L; 2 -> 32L; else -> 55L })
     }
 
-    private fun drawBody(c: Canvas, u: Float, bob: Float) {
-        val body = if (petType == "fox") 0xFFE58A42.toInt() else if (petType == "bunny") 0xFFF2E7F5.toInt() else 0xFFF3CDA9.toInt()
-        val light = if (petType == "fox") 0xFFFFB76C.toInt() else if (petType == "bunny") 0xFFFFFFFF.toInt() else 0xFFFFE8C9.toInt()
-        p.shader = LinearGradient(4*u, 5*u, 14*u, 15*u, light, body, Shader.TileMode.CLAMP)
-        c.drawOval(RectF(3.7f*u, 7.1f*u, 14.1f*u, 15.8f*u), p)
-        p.shader = null
-        // Barriguita iluminada y patitas con volumen.
-        p.color = if (petType == "fox") 0xFFFFD7A8.toInt() else 0xFFFFF3E2.toInt()
-        c.drawOval(RectF(6.1f*u, 10.1f*u, 12.2f*u, 14.7f*u), p)
-        val legShift = if (mood == "walk" || mood == "play") sin(frame/3f)*u*.8f else 0f
-        p.color = body
-        c.drawRoundRect(RectF(4.5f*u, 13.1f*u, 7.1f*u, 16.1f*u), .9f*u, .9f*u, p)
-        c.drawRoundRect(RectF((10.5f+legShift/u)*u, 13.1f*u, (13.1f+legShift/u)*u, 16.1f*u), .9f*u, .9f*u, p)
-        p.color = 0xFFFFE9D5.toInt()
-        c.drawOval(RectF(4.4f*u, 15.1f*u, 7.2f*u, 16.1f*u), p)
-        c.drawOval(RectF((10.4f+legShift/u)*u, 15.1f*u, (13.2f+legShift/u)*u, 16.1f*u), p)
+    private fun coat(): Int = when (petType) {
+        "fox" -> 0xFFE9853D.toInt()
+        "bunny" -> 0xFFF3EAF5.toInt()
+        else -> 0xFFD9A77F.toInt()
     }
+    private fun lightCoat(): Int = when (petType) {
+        "fox" -> 0xFFFFC078.toInt()
+        "bunny" -> 0xFFFFFFFF.toInt()
+        else -> 0xFFFFDDB7.toInt()
+    }
+    private fun belly(): Int = if (petType == "fox") 0xFFFFD9AF.toInt() else 0xFFFFF0DF.toInt()
 
-    private fun drawTail(c: Canvas, u: Float) {
+    private fun drawTail(c: Canvas, u: Float, sleeping: Boolean) {
+        val wag = if (sleeping) 0f else sin(frame / 5f) * .65f*u
         val fox = petType == "fox"
-        val sway = sin(frame / 5f) * u * .9f
-        p.color = if (fox) 0xFFE17B35.toInt() else if (petType == "bunny") 0xFFFDF7FF.toInt() else 0xFFE8BFA0.toInt()
-        c.drawOval(RectF(12.2f*u, 9.2f*u+sway, 17.2f*u, 12.7f*u+sway), p)
-        p.color = if (fox) 0xFFFFE8C8.toInt() else 0xFFFFF4EA.toInt()
-        c.drawOval(RectF(14.3f*u, 9.7f*u+sway, 17.1f*u, 12.1f*u+sway), p)
+        paint.shader = LinearGradient(12*u, 10*u, 18*u, 14*u,
+            if (fox) 0xFFFFB15E.toInt() else lightCoat(), coat(), Shader.TileMode.CLAMP)
+        c.save()
+        c.rotate(if (sleeping) 22f else sin(frame/7f)*8f, 13*u, 12*u)
+        c.drawOval(RectF(11.8f*u, 10.2f*u+wag, 18f*u, 14.3f*u+wag), paint)
+        paint.shader = null
+        paint.color = if (fox) 0xFFFFF0D8.toInt() else 0xFFFFF8EF.toInt()
+        c.drawOval(RectF(15.1f*u, 10.8f*u+wag, 18*u, 13.8f*u+wag), paint)
+        c.restore()
     }
 
-    private fun drawEars(c: Canvas, u: Float) {
+    private fun drawBody(c: Canvas, u: Float, sleeping: Boolean) {
+        val top = if (sleeping) 9.2f else 7.2f
+        val bottom = if (sleeping) 16.5f else 16.8f
+        paint.shader = LinearGradient(4*u, top*u, 14*u, bottom*u,
+            lightCoat(), coat(), Shader.TileMode.CLAMP)
+        c.drawOval(RectF(3.2f*u, top*u, 15.2f*u, bottom*u), paint)
+        paint.shader = null
+        paint.color = outline
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = .10f*u
+        c.drawOval(RectF(3.2f*u, top*u, 15.2f*u, bottom*u), paint)
+        paint.style = Paint.Style.FILL
+
+        paint.shader = LinearGradient(6*u, 10*u, 12*u, 16*u,
+            0xFFFFF8EC.toInt(), belly(), Shader.TileMode.CLAMP)
+        if (sleeping) c.drawOval(RectF(5.8f*u, 11.2f*u, 13.1f*u, 16.1f*u), paint)
+        else c.drawOval(RectF(6.2f*u, 10.3f*u, 12.4f*u, 15.5f*u), paint)
+        paint.shader = null
+
+        // Patitas delanteras y traseras; juntas y recogidas al dormir.
+        paint.color = coat()
+        if (sleeping) {
+            c.drawOval(RectF(4.1f*u, 14.1f*u, 8.2f*u, 16.5f*u), paint)
+            c.drawOval(RectF(10.2f*u, 14.1f*u, 14.2f*u, 16.5f*u), paint)
+            paint.color = belly()
+            c.drawOval(RectF(5.1f*u, 14.7f*u, 7.8f*u, 16.2f*u), paint)
+            c.drawOval(RectF(10.5f*u, 14.7f*u, 13.1f*u, 16.2f*u), paint)
+        } else {
+            val stride = if (mood == "walk") sin(frame/2.8f)*.75f*u else 0f
+            c.drawRoundRect(RectF(4.1f*u, 14.1f*u, 7.2f*u, 17.1f*u), 1.1f*u, 1.1f*u, paint)
+            c.drawRoundRect(RectF(10.9f*u, 14.1f*u+stride, 14f*u, 17.1f*u+stride), 1.1f*u, 1.1f*u, paint)
+            paint.color = 0xFFFFEBDD.toInt()
+            c.drawOval(RectF(3.9f*u, 16*u, 7.3f*u, 17.2f*u), paint)
+            c.drawOval(RectF(10.7f*u, 16*u+stride, 14.1f*u, 17.2f*u+stride), paint)
+        }
+    }
+
+    private fun drawEars(c: Canvas, u: Float, sleeping: Boolean) {
         if (petType == "bunny") {
-            p.color = 0xFFF5EAF7.toInt()
-            val tilt = sin(frame/12f)*u*.35f
-            c.save(); c.rotate(-7f, 6*u, 5*u)
-            c.drawRoundRect(RectF(4.4f*u, .1f*u, 7.2f*u, 7.2f*u), 1.3f*u, 1.3f*u, p)
-            p.color = 0xFFF2AFCB.toInt(); c.drawRoundRect(RectF(5.1f*u, 1*u, 6.5f*u, 6.2f*u), .7f*u, .7f*u, p); c.restore()
-            p.color = 0xFFF5EAF7.toInt()
-            c.save(); c.rotate(7f, 11*u, 5*u)
-            c.drawRoundRect(RectF(9.8f*u, .1f*u, 12.6f*u, 7.2f*u), 1.3f*u, 1.3f*u, p)
-            p.color = 0xFFF2AFCB.toInt(); c.drawRoundRect(RectF(10.5f*u, 1*u, 11.9f*u, 6.2f*u), .7f*u, .7f*u, p); c.restore()
+            val droop = if (sleeping) 13f else sin(frame/13f)*5f
+            c.save()
+            c.rotate(-droop, 6*u, 5*u)
+            paint.shader = LinearGradient(4*u, 0f, 8*u, 8*u, lightCoat(), coat(), Shader.TileMode.CLAMP)
+            c.drawRoundRect(RectF(4.2f*u, .2f*u, 7.6f*u, 8.1f*u), 1.7f*u, 1.7f*u, paint)
+            paint.shader = null
+            paint.color = 0xFFF1AFC8.toInt()
+            c.drawRoundRect(RectF(5.1f*u, 1.1f*u, 6.8f*u, 7.2f*u), .8f*u, .8f*u, paint)
+            c.restore()
+            c.save()
+            c.rotate(droop, 12*u, 5*u)
+            paint.color = lightCoat()
+            c.drawRoundRect(RectF(10.4f*u, .2f*u, 13.8f*u, 8.1f*u), 1.7f*u, 1.7f*u, paint)
+            paint.color = 0xFFF1AFC8.toInt()
+            c.drawRoundRect(RectF(11.2f*u, 1.1f*u, 12.9f*u, 7.2f*u), .8f*u, .8f*u, paint)
+            c.restore()
         } else {
-            val base = if (petType == "fox") 0xFFE58A42.toInt() else 0xFFF3CDA9.toInt()
-            p.color = base
-            c.drawRoundRect(RectF(3.8f*u, 1.5f*u, 7.9f*u, 8.2f*u), 1.2f*u, 1.2f*u, p)
-            c.drawRoundRect(RectF(10.1f*u, 1.5f*u, 14.2f*u, 8.2f*u), 1.2f*u, 1.2f*u, p)
-            p.color = if (petType == "fox") 0xFFFFD0A0.toInt() else 0xFFFFB7C8.toInt()
-            c.drawRoundRect(RectF(4.8f*u, 3*u, 6.9f*u, 7.1f*u), .8f*u, .8f*u, p)
-            c.drawRoundRect(RectF(11.1f*u, 3*u, 13.2f*u, 7.1f*u), .8f*u, .8f*u, p)
+            val ear = coat()
+            paint.shader = LinearGradient(4*u, 1*u, 8*u, 8*u, lightCoat(), ear, Shader.TileMode.CLAMP)
+            c.drawRoundRect(RectF(3.4f*u, 1.1f*u, 8.1f*u, 8.1f*u), 1.5f*u, 1.5f*u, paint)
+            c.drawRoundRect(RectF(10f*u, 1.1f*u, 14.7f*u, 8.1f*u), 1.5f*u, 1.5f*u, paint)
+            paint.shader = null
+            paint.color = if (petType == "fox") 0xFFFFD2A0.toInt() else 0xFFEFAFC0.toInt()
+            c.drawOval(RectF(4.7f*u, 2.6f*u, 6.9f*u, 7.1f*u), paint)
+            c.drawOval(RectF(11.2f*u, 2.6f*u, 13.4f*u, 7.1f*u), paint)
         }
     }
 
-    private fun drawFace(c: Canvas, u: Float) {
-        p.color = if (petType == "fox") 0xFFFFE1BF.toInt() else if (petType == "bunny") 0xFFFFFFFF.toInt() else 0xFFFFEAD4.toInt()
-        c.drawOval(RectF(3.2f*u, 4.2f*u, 14.8f*u, 12.4f*u), p)
-        // Mejillas rosadas, ojos brillantes y hocico.
-        p.color = 0x66F28BAF
-        c.drawOval(RectF(3.8f*u, 9*u, 6.2f*u, 10.2f*u), p)
-        c.drawOval(RectF(11.8f*u, 9*u, 14.2f*u, 10.2f*u), p)
-        val blink = frame % 90 in 0..3
-        p.color = dark
-        if (mood == "sleep" || blink) {
-            p.strokeWidth = .22f*u; p.style = Paint.Style.STROKE
-            c.drawArc(RectF(5.2f*u, 7.2f*u, 7.7f*u, 9.1f*u), 10f, 160f, false, p)
-            c.drawArc(RectF(10.3f*u, 7.2f*u, 12.8f*u, 9.1f*u), 10f, 160f, false, p)
-            p.style = Paint.Style.FILL
-        } else {
-            c.drawOval(RectF(5.5f*u, 7.1f*u, 7.5f*u, 9.5f*u), p)
-            c.drawOval(RectF(10.5f*u, 7.1f*u, 12.5f*u, 9.5f*u), p)
-            p.color = Color.WHITE
-            c.drawCircle(6.2f*u, 7.6f*u, .45f*u, p); c.drawCircle(11.2f*u, 7.6f*u, .45f*u, p)
-        }
-        p.color = 0xFFB96C80.toInt()
-        c.drawCircle(9*u, 10*u, .55f*u, p)
-        p.color = 0xFF8A5365.toInt(); p.strokeWidth = .16f*u; p.style = Paint.Style.STROKE
-        c.drawArc(RectF(8.1f*u, 10*u, 9*u, 10.9f*u), 0f, 90f, false, p)
-        c.drawArc(RectF(9*u, 10*u, 9.9f*u, 10.9f*u), 90f, 90f, false, p)
-        p.style = Paint.Style.FILL
+    private fun drawHead(c: Canvas, u: Float, sleeping: Boolean) {
+        val tilt = if (sleeping) 5f else sin(frame/17f)*2.5f
+        c.save()
+        c.rotate(tilt, 9*u, 8*u)
+        paint.shader = LinearGradient(3*u, 3*u, 14*u, 12*u,
+            lightCoat(), coat(), Shader.TileMode.CLAMP)
+        c.drawOval(RectF(2.6f*u, 3.2f*u, 15.4f*u, 12.5f*u), paint)
+        paint.shader = null
+        paint.color = outline
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = .10f*u
+        c.drawOval(RectF(2.6f*u, 3.2f*u, 15.4f*u, 12.5f*u), paint)
+        paint.style = Paint.Style.FILL
+        // Luz suave en la frente.
+        paint.color = 0x55FFFFFF
+        c.drawOval(RectF(4*u, 4*u, 8.5f*u, 5.4f*u), paint)
+        c.restore()
     }
 
-    private fun drawAccessories(c: Canvas, u: Float) {
-        if (mood == "play") {
-            p.color = 0xFFFFD45E.toInt()
-            c.drawCircle(15.4f*u, 3.2f*u, .8f*u, p)
-            p.color = Color.WHITE; c.drawCircle(15.1f*u, 2.9f*u, .25f*u, p)
+    private fun drawFace(c: Canvas, u: Float, sleeping: Boolean) {
+        val closed = sleeping || frame % 115 in 0..4
+        paint.color = 0xFFFFB6C7.toInt()
+        c.drawOval(RectF(3.4f*u, 9*u, 6.2f*u, 10.4f*u), paint)
+        c.drawOval(RectF(11.8f*u, 9*u, 14.6f*u, 10.4f*u), paint)
+        paint.color = 0xFF493343.toInt()
+        if (closed) {
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = .25f*u
+            c.drawArc(RectF(5*u, 7.1f*u, 7.8f*u, 9.1f*u), 5f, 165f, false, paint)
+            c.drawArc(RectF(10.2f*u, 7.1f*u, 13*u, 9.1f*u), 5f, 165f, false, paint)
+            paint.style = Paint.Style.FILL
+        } else {
+            c.drawOval(RectF(5.2f*u, 7.1f*u, 7.5f*u, 9.6f*u), paint)
+            c.drawOval(RectF(10.5f*u, 7.1f*u, 12.8f*u, 9.6f*u), paint)
+            paint.color = Color.WHITE
+            c.drawCircle(6*u, 7.7f*u, .52f*u, paint)
+            c.drawCircle(11.3f*u, 7.7f*u, .52f*u, paint)
         }
+        paint.color = if (petType == "fox") 0xFF9C5261.toInt() else 0xFFDB8B9D.toInt()
+        c.drawOval(RectF(8.2f*u, 9.4f*u, 9.8f*u, 10.5f*u), paint)
+        paint.color = 0xFF79505D.toInt()
+        paint.strokeWidth = .16f*u
+        paint.style = Paint.Style.STROKE
+        c.drawArc(RectF(8.1f*u, 10*u, 9*u, 10.9f*u), 0f, 90f, false, paint)
+        c.drawArc(RectF(9*u, 10*u, 9.9f*u, 10.9f*u), 90f, 90f, false, paint)
+        paint.style = Paint.Style.FILL
+    }
+
+    private fun drawDetails(c: Canvas, u: Float) {
         if (petType == "cat") {
-            p.color = 0xFFB67AD9.toInt()
-            c.drawCircle(9*u, 5.1f*u, .7f*u, p)
-            p.color = 0xFFFFD6EE.toInt(); c.drawCircle(9*u, 5.1f*u, .35f*u, p)
+            paint.color = 0xFFB47ACB.toInt()
+            c.drawCircle(9*u, 4.1f*u, .75f*u, paint)
+            paint.color = 0xFFFFDDF3.toInt()
+            c.drawCircle(9*u, 4.1f*u, .38f*u, paint)
+            // Bigotes finos.
+            paint.color = 0x887A5C62.toInt()
+            paint.strokeWidth = .10f*u
+            c.drawLine(3.4f*u, 10.1f*u, 1.6f*u, 9.7f*u, paint)
+            c.drawLine(3.5f*u, 10.6f*u, 1.6f*u, 10.8f*u, paint)
+            c.drawLine(14.6f*u, 10.1f*u, 16.4f*u, 9.7f*u, paint)
+            c.drawLine(14.5f*u, 10.6f*u, 16.4f*u, 10.8f*u, paint)
+        }
+        if (mood == "play") {
+            paint.color = 0xFFFFD45E.toInt()
+            c.drawCircle(16.2f*u, 3.2f*u, .8f*u, paint)
+            paint.color = Color.WHITE
+            c.drawCircle(15.9f*u, 2.9f*u, .25f*u, paint)
         }
     }
-
-    private fun absSin(value: Float) = kotlin.math.abs(sin(value))
 }
