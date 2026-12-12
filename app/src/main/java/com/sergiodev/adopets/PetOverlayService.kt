@@ -54,7 +54,7 @@ class PetOverlayService : Service() {
     private val thinkLoop = object : Runnable {
         override fun run() {
             if (!bubbleVisible && root != null && petMood != "sleep") showThought()
-            handler.postDelayed(this, 25_000L + Random.nextLong(0, 15_000L))
+            handler.postDelayed(this, 90_000L + Random.nextLong(0, 60_000L))
         }
     }
 
@@ -107,7 +107,7 @@ class PetOverlayService : Service() {
         else @Suppress("DEPRECATION") registerReceiver(visitReceiver, filter)
         visitReceiverRegistered = true
         showPet()
-        handler.postDelayed(thinkLoop, 7_000L)
+        handler.postDelayed(thinkLoop, 45_000L)
         handler.postDelayed(wanderLoop, 2_500L)
     }
 
