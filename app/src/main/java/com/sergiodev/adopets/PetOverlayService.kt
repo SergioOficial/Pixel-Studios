@@ -23,6 +23,7 @@ import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.TextView
 import kotlin.math.abs
+import kotlin.math.hypot
 import kotlin.random.Random
 
 class PetOverlayService : Service() {
@@ -35,10 +36,16 @@ class PetOverlayService : Service() {
     private var requestIndex = 0
     private var currentRequest = 0
     private var visitReceiverRegistered = false
-    private var movingDirection = 1
     private var petMood = "idle"
     private var overlayWidth = 0
     private var overlayHeight = 0
+    private var targetX = 0f
+    private var targetY = 0f
+    private var moving = false
+    private var energy = 78
+    private var nextDecisionAt = 0L
+    private var sleepUntil = 0L
+    private var lastTouchAt = 0L
 
     private data class PetRequest(val text: String, val completed: String, val mood: String)
     private val requests = listOf(
@@ -58,10 +65,22 @@ class PetOverlayService : Service() {
         }
     }
 
-    private val wanderLoop = object : Runnable {
+    private val brainLoop = object : Runnable {
         override fun run() {
-            wander()
-            handler.postDelayed(this, 3_200L)
+            val now = android.os.SystemClock.uptimeMillis()
+            if (petMood == "sleep") {
+                if (now >= sleepUntil) {
+                    petMood = "wake"
+                    petView?.mood = "wake"
+                    energy = (energy + 28).coerceAtMost(100)
+                    chooseDestination()
+                    nextDecisionAt = now + 5_000L
+                }
+            } else if (!bubbleVisible && now >= nextDecisionAt) {
+                makeAutonomousDecision(now)
+            }
+            if (moving && petMood != "sleep" && !bubbleVisible) moveTowardTarget()
+            handler.postDelayed(this, 90L)
         }
     }
 
@@ -74,9 +93,9 @@ class PetOverlayService : Service() {
         override fun onReceive(context: Context, intent: Intent) {
             val state = intent.getStringExtra(PetVisitManager.EXTRA_STATE) ?: return
             when (state) {
-                "PLAY" -> { petMood = "play"; bubble?.text = "¡Estamos jugando juntos! 🎾💜" }
-                "SLEEP" -> { petMood = "sleep"; bubble?.text = "Shhh… ¡hora de dormir! 😴" }
-                "GREET" -> { petMood = "idle"; bubble?.text = "¡Hola, nuevo amiguito! 💕" }
+                "PLAY" -> { petMood = "play"; energy = (energy - 8).coerceAtLeast(0); bubble?.text = "¡Estamos jugando juntos! 🎾💜" }
+                "SLEEP" -> { startSleeping(25_000L); bubble?.text = "Shhh… ¡hora de dormir! 😴" }
+                "GREET" -> { petMood = "happy"; bubble?.text = "¡Hola, nuevo amiguito! 💕" }
                 else -> { petMood = "idle"; bubble?.text = "¡Ya estoy de vuelta en casa! 🏡" }
             }
             petView?.mood = petMood
@@ -94,7 +113,7 @@ class PetOverlayService : Service() {
         }
         val notification = if (Build.VERSION.SDK_INT >= 26) {
             Notification.Builder(this, channelId).setContentTitle("ADO Pets está activo")
-                .setContentText("Tu mascota pasea, juega y te pide mimos.")
+                .setContentText("Tu mascota explora, juega y descansa por sí misma.")
                 .setSmallIcon(android.R.drawable.ic_menu_compass).build()
         } else {
             @Suppress("DEPRECATION")
@@ -107,8 +126,9 @@ class PetOverlayService : Service() {
         else @Suppress("DEPRECATION") registerReceiver(visitReceiver, filter)
         visitReceiverRegistered = true
         showPet()
-        handler.postDelayed(thinkLoop, 45_000L)
-        handler.postDelayed(wanderLoop, 2_500L)
+        handler.postDelayed(thinkLoop, 90_000L)
+        handler.postDelayed(brainLoop, 500L)
+        nextDecisionAt = android.os.SystemClock.uptimeMillis() + 2_000L
     }
 
     private fun showPet() {
@@ -173,40 +193,88 @@ class PetOverlayService : Service() {
     private fun showThought() {
         currentRequest = requestIndex++ % requests.size
         bubble?.text = "💭 " + requests[currentRequest].text + "\nTócame para cumplirlo"
-        showBubbleFor(11_000L)
+        showBubbleFor(10_000L)
     }
 
     private fun fulfilRequest() {
         val request = requests[currentRequest]
-        petMood = request.mood
+        when (request.mood) {
+            "sleep" -> startSleeping(25_000L)
+            "walk" -> { petMood = "walk"; chooseDestination() }
+            "play" -> { petMood = "play"; energy = (energy - 10).coerceAtLeast(0) }
+            else -> { petMood = "happy"; energy = (energy + 5).coerceAtMost(100) }
+        }
         petView?.mood = petMood
         bubble?.text = request.completed
-        bubbleVisible = true
-        handler.removeCallbacks(hideBubble)
-        when (request.mood) {
-            "walk" -> { movingDirection = if (Random.nextBoolean()) 1 else -1; handler.post(walkBurst) }
-            "sleep" -> handler.postDelayed({ if (petMood == "sleep") { petMood = "idle"; petView?.mood = "idle" } }, 12_000L)
-            "play" -> handler.postDelayed({ if (petMood == "play") { petMood = "idle"; petView?.mood = "idle" } }, 7_000L)
-            else -> handler.postDelayed({ petMood = "idle"; petView?.mood = "idle" }, 4_000L)
-        }
-        handler.postDelayed(hideBubble, 4_500L)
+        showBubbleFor(4_500L)
+        nextDecisionAt = android.os.SystemClock.uptimeMillis() + 5_000L
     }
 
-    private val walkBurst = object : Runnable {
-        private var steps = 0
-        override fun run() {
-            val view = root ?: return
-            val params = view.layoutParams as? WindowManager.LayoutParams ?: return
-            params.x += movingDirection * (18 * resources.displayMetrics.density).toInt()
-            val maxX = (resources.displayMetrics.widthPixels - overlayWidth).coerceAtLeast(0)
-            if (params.x < 0 || params.x > maxX) {
-                movingDirection *= -1
-                params.x = params.x.coerceIn(0, maxX)
+    private fun makeAutonomousDecision(now: Long) {
+        energy = (energy - Random.nextInt(1, 4)).coerceAtLeast(0)
+        when {
+            energy <= 18 -> startSleeping(Random.nextLong(28_000L, 46_000L))
+            Random.nextInt(100) < 22 -> {
+                petMood = "groom"
+                moving = false
+                petView?.mood = "groom"
+                nextDecisionAt = now + Random.nextLong(3_000L, 6_000L)
             }
-            windowManager?.updateViewLayout(view, params)
-            steps++
-            if (steps < 14) handler.postDelayed(this, 120L) else steps = 0
+            Random.nextInt(100) < 28 -> {
+                petMood = "play"
+                moving = false
+                petView?.mood = "play"
+                energy = (energy - 8).coerceAtLeast(0)
+                nextDecisionAt = now + Random.nextLong(3_000L, 6_000L)
+            }
+            else -> {
+                petMood = "walk"
+                petView?.mood = "walk"
+                chooseDestination()
+                nextDecisionAt = now + Random.nextLong(7_000L, 13_000L)
+            }
         }
+    }
+
+    private fun startSleeping(duration: Long) {
+        petMood = "sleep"
+        moving = false
+        sleepUntil = android.os.SystemClock.uptimeMillis() + duration
+        petView?.mood = "sleep"
+        nextDecisionAt = sleepUntil
+    }
+
+    private fun chooseDestination() {
+        val view = root ?: return
+        val maxX = (resources.displayMetrics.widthPixels - overlayWidth).coerceAtLeast(0)
+        val maxY = (resources.displayMetrics.heightPixels - overlayHeight).coerceAtLeast(0)
+        targetX = Random.nextInt(0, maxX + 1).toFloat()
+        targetY = Random.nextInt(0, maxY + 1).toFloat()
+        moving = true
+    }
+
+    private fun moveTowardTarget() {
+        val view = root ?: return
+        val params = view.layoutParams as? WindowManager.LayoutParams ?: return
+        val dx = targetX - params.x
+        val dy = targetY - params.y
+        val distance = hypot(dx, dy)
+        if (distance < 7f) {
+            moving = false
+            petMood = "idle"
+            petView?.mood = "idle"
+            return
+        }
+        val density = resources.displayMetrics.density
+        val baseSpeed = when (getSharedPreferences("adopets_settings", MODE_PRIVATE).getInt("speed", 1)) {
+            0 -> 3.8f
+            2 -> 8.5f
+            else -> 6f
+        } * density
+        val step = baseSpeed.coerceAtMost(distance)
+        params.x = (params.x + dx / distance * step).toInt()
+        params.y = (params.y + dy / distance * step).toInt()
+        windowManager?.updateViewLayout(view, params)
     }
 
     private fun showBubbleFor(duration: Long) {
@@ -214,23 +282,6 @@ class PetOverlayService : Service() {
         bubbleVisible = true
         handler.removeCallbacks(hideBubble)
         handler.postDelayed(hideBubble, duration)
-    }
-
-    private fun wander() {
-        val view = root ?: return
-        val params = view.layoutParams as? WindowManager.LayoutParams ?: return
-        if (petMood == "sleep" || bubbleVisible) return
-        val maxX = (resources.displayMetrics.widthPixels - overlayWidth).coerceAtLeast(0)
-        val maxY = (resources.displayMetrics.heightPixels - overlayHeight).coerceAtLeast(0)
-        val step = (12 * resources.displayMetrics.density).toInt()
-        if (Random.nextInt(4) == 0) movingDirection *= -1
-        params.x = (params.x + movingDirection * step).coerceIn(0, maxX)
-        if (params.x == 0 || params.x == maxX) movingDirection *= -1
-        if (Random.nextInt(5) == 0) params.y = (params.y + Random.nextInt(-step, step + 1)).coerceIn(0, maxY)
-        petMood = "walk"
-        petView?.mood = "walk"
-        windowManager?.updateViewLayout(view, params)
-        handler.postDelayed({ if (petMood == "walk") { petMood = "idle"; petView?.mood = "idle" } }, 1_000L)
     }
 
     private inner class PetTouchListener : View.OnTouchListener {
@@ -244,9 +295,12 @@ class PetOverlayService : Service() {
             val params = overlay.layoutParams as? WindowManager.LayoutParams ?: return false
             when (event.action) {
                 MotionEvent.ACTION_DOWN -> {
-                    downX = params.x; downY = params.y
-                    touchX = event.rawX; touchY = event.rawY
+                    downX = params.x
+                    downY = params.y
+                    touchX = event.rawX
+                    touchY = event.rawY
                     dragged = false
+                    moving = false
                     return true
                 }
                 MotionEvent.ACTION_MOVE -> {
@@ -260,11 +314,13 @@ class PetOverlayService : Service() {
                 }
                 MotionEvent.ACTION_UP -> {
                     if (!dragged) {
-                        petMood = "play"
-                        petView?.mood = "play"
-                        bubble?.text = "¡Jeje! ¿Qué hacemos ahora? 💜"
-                        showBubbleFor(4_000L)
-                        handler.postDelayed({ if (petMood == "play") { petMood = "idle"; petView?.mood = "idle" } }, 3_000L)
+                        lastTouchAt = android.os.SystemClock.uptimeMillis()
+                        petMood = "happy"
+                        energy = (energy + 4).coerceAtMost(100)
+                        petView?.mood = "happy"
+                        bubble?.text = "¡Prrrr! Me encanta que me acaricies 💜"
+                        showBubbleFor(3_500L)
+                        nextDecisionAt = lastTouchAt + 5_000L
                     }
                     return true
                 }
