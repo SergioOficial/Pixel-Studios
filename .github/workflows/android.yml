@@ -64,11 +64,11 @@ jobs:
       - name: Publish current ADO Pets release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.7.0
-          name: ADO Pets v0.7.0
+          tag_name: v0.8.0
+          name: ADO Pets v0.8.0
           body: |
-            ## ADO Pets v0.7.0
-            Mascotas 2.5D más expresivas, movimiento autónomo y peticiones que se pueden cumplir.
+            ## ADO Pets v0.8.0
+            Mascotas 2.5D, pensamientos menos frecuentes y actualizador con botón de descarga e instalación.
 
             - Gatito, zorrito y conejito con sombreado 2.5D, volumen, brillo, mejillas y expresiones animadas.
             - Mascotas que caminan solas por la pantalla y reaccionan al tocarlas.
@@ -79,7 +79,8 @@ jobs:
             - Velocidad de animación tranquila, normal o rápida.
             - Mascota flotante arrastrable y detección de dispositivos por Wi-Fi.
 
-            - Comprobación automática de nuevas versiones al abrir la app.
+            - Pensamientos y peticiones con pausas de 90 a 150 segundos.
+            - Botón «Descargar e instalar» dentro de la sección de actualizaciones.
             - Descarga del APK y apertura del instalador oficial de Android.
             - Android solicita confirmación antes de instalar; las apps normales no pueden instalarse silenciosamente.
 
