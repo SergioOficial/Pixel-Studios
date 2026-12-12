@@ -69,17 +69,19 @@ jobs:
       - name: Publish current ADO Pets release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.2.0
-          name: ADO Pets v0.2.0
+          tag_name: v0.3.0
+          name: ADO Pets v0.3.0
           body: |
-            ## ADO Pets v0.2.0
-            Nueva compilación de ADO Pets con identidad visual e icono propios.
+            ## ADO Pets v0.3.0
+            Mascotas pixel art animadas y nuevas opciones de personalización.
 
-            - APK Android firmado y verificado con apksigner.
-            - Mascota flotante arrastrable.
-            - Detección de dispositivos ADO Pets en la misma red Wi-Fi (la transferencia de mascotas aún está en desarrollo).
+            - Gatito pixel art animado con movimiento y parpadeo.
+            - Opciones para elegir gatito, zorrito o conejito.
+            - Tamaño pequeño, mediano y grande.
+            - Velocidad de animación tranquila, normal o rápida.
+            - Mascota flotante arrastrable y detección de dispositivos por Wi-Fi.
 
-            Consulta el README para conocer el estado real de las funciones.
+            La transferencia de mascotas entre teléfonos sigue en desarrollo.
           draft: false
           prerelease: false
           make_latest: true
