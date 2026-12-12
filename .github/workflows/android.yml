@@ -26,8 +26,9 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.PIXEL_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.PIXEL_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.PIXEL_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.PIXEL_KEY_PASSWORD }}
         run: |
-          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ]; then
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
             echo "::error::Faltan secretos de firma PIXEL_* en Settings > Secrets and variables > Actions."
             exit 1
           fi
@@ -56,13 +57,33 @@ jobs:
           path: release/*
           if-no-files-found: error
           retention-days: 90
-      - name: Publish APK release
+      - name: Remove previous releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release list --limit 1000 --json tagName --jq '.[].tagName' | while IFS= read -r tag; do
+            [ -z "$tag" ] && continue
+            echo "Eliminando lanzamiento anterior: $tag"
+            gh release delete "$tag" --yes --cleanup-tag
+          done
+      - name: Publish current ADO Pets release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ado-pets-build-${{ github.run_number }}
-          name: ADO Pets - compilación ${{ github.run_number }}
+          tag_name: v0.2.0
+          name: ADO Pets v0.2.0
+          body: |
+            ## ADO Pets v0.2.0
+            Nueva compilación de ADO Pets con identidad visual e icono propios.
+
+            - APK Android firmado y verificado con apksigner.
+            - Mascota flotante arrastrable.
+            - Detección de dispositivos ADO Pets en la misma red Wi-Fi (la transferencia de mascotas aún está en desarrollo).
+
+            Consulta el README para conocer el estado real de las funciones.
           draft: false
           prerelease: false
+          make_latest: true
+          overwrite_files: true
           files: |
             release/ADO-Pets.apk
             release/SHA256SUMS.txt
