@@ -5,6 +5,9 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
 import android.content.Intent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.IntentFilter
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Typeface
@@ -29,6 +32,23 @@ class PetOverlayService : Service() {
     private val handler = Handler(Looper.getMainLooper())
     private var bubbleVisible = false
     private var requestIndex = 0
+    private var visitReceiverRegistered = false
+    private val visitReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            val state = intent.getStringExtra(PetVisitManager.EXTRA_STATE) ?: return
+            val message = when (state) {
+                "PLAY" -> "¡Estamos jugando juntos! 🎾💜"
+                "SLEEP" -> "Shhh… las dos mascotas descansan 😴"
+                "GREET" -> "¡Hola, nuevo amiguito! 💕"
+                else -> "¡Ya estoy de vuelta en casa! 🏡"
+            }
+            bubble?.text = message
+            bubble?.visibility = View.VISIBLE
+            bubbleVisible = true
+            handler.removeCallbacks(hideBubble)
+            handler.postDelayed(hideBubble, 5_000L)
+        }
+    }
 
     private val requests = listOf(
         "Tengo hambre… ¿me das algo? 🍖" to "¡Ñam, ñam! ¡Gracias! 💖",
@@ -68,6 +88,10 @@ class PetOverlayService : Service() {
                 .build()
         }
         startForeground(42, notification)
+        val filter = IntentFilter(PetVisitManager.ACTION_STATE)
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(visitReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        else @Suppress("DEPRECATION") registerReceiver(visitReceiver, filter)
+        visitReceiverRegistered = true
         showPet()
         handler.postDelayed(thinkLoop, 7_000L)
     }
@@ -184,6 +208,7 @@ class PetOverlayService : Service() {
 
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
+        if (visitReceiverRegistered) runCatching { unregisterReceiver(visitReceiver) }
         root?.let { runCatching { windowManager?.removeView(it) } }
         root = null
         petView = null
