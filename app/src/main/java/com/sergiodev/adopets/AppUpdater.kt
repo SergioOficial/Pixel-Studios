@@ -58,9 +58,9 @@ object AppUpdater {
                     status?.text = "Nueva versión disponible: $latestTag"
                     if (!activity.isFinishing) {
                         AlertDialog.Builder(activity).setTitle("ADO Pets • Actualización $latestTag")
-                            .setMessage("$notes\n\nTu versión: $current\nNueva versión: $latestTag\n\n¿Descargar e instalar ahora?")
+                            .setMessage("$notes\n\nTu versión: $current\nNueva versión: $latestTag\n\nPulsa «Descargar e instalar» para bajar el APK y abrir el instalador de Android.")
                             .setNegativeButton("Después", null)
-                            .setPositiveButton("Actualizar") { _, _ -> downloadAndInstall(activity, downloadUrl, status) }.show()
+                            .setPositiveButton("Descargar e instalar") { _, _ -> downloadAndInstall(activity, downloadUrl, status) }.show()
                     }
                 }
             } catch (error: Exception) {
@@ -83,14 +83,15 @@ object AppUpdater {
         val apk = updateFile(activity)
         if (!apk.exists() || apk.length() < 100_000L) return false
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !activity.packageManager.canRequestPackageInstalls()) {
-            status?.text = "Hay una actualización descargada. Autoriza la instalación y vuelve a pulsar Buscar actualizaciones."
-            return false
+            status?.text = "La actualización ya está descargada. Autoriza la instalación y vuelve a pulsar «Descargar e instalar»."
+            activity.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${activity.packageName}")))
+            return true
         }
         return openInstaller(activity, apk, status)
     }
 
     private fun downloadAndInstall(activity: Activity, url: String, status: TextView?) {
-        status?.text = "Descargando actualización…"
+        status?.text = "Descargando actualización… no cierres ADO Pets."
         Thread {
             try {
                 val connection = (URL(url).openConnection() as HttpURLConnection).apply {
