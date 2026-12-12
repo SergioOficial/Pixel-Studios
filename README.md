@@ -15,9 +15,12 @@
   </a>
 </p>
 
-## ADO Pets 0.6.0
+## ADO Pets 0.7.0
 
-- Gatito pixel art animado con movimiento y parpadeo.
+- Gatito, zorrito y conejito rediseñados en 2.5D, con sombras, volumen, brillos y expresiones.
+- Mascotas que pasean solas por la pantalla y reaccionan al tocarlas.
+- Las peticiones aparecen en una burbuja separada sobre la mascota, sin taparle la cara.
+- Toca la burbuja para cumplir la petición: darle comida, jugar, acariciar, dormir, ver un truco, acompañar o pasear.
 - Elige entre gatito, zorrito y conejito.
 - Personaliza el tamaño: pequeño, mediano o grande.
 - Ajusta la animación: tranquila, normal o rápida.
@@ -63,7 +66,7 @@ No se guarda ninguna clave privada en el código fuente.
 ## Datos
 
 - **Paquete:** `com.sergiodev.adopets`
-- **Versión:** `0.6.0`
+- **Versión:** `0.7.0`
 - **Android mínimo:** 8.0 (API 26)
 - **Licencia:** MIT
 
