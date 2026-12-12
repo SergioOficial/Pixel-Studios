@@ -55,7 +55,8 @@ object AppUpdater {
                         break
                     }
                 }
-                if (apkUrl.isNullOrBlank()) throw Exception("No se encontró ADO-Pets.apk en el lanzamiento.")
+                val downloadUrl = apkUrl?.takeIf { it.isNotBlank() }
+                    ?: throw Exception("No se encontró ADO-Pets.apk en el lanzamiento.")
                 activity.runOnUiThread {
                     status?.text = "Nueva versión disponible: $latestTag"
                     if (!activity.isFinishing) {
@@ -63,7 +64,7 @@ object AppUpdater {
                             .setTitle("Actualización disponible")
                             .setMessage("ADO Pets v$latestTag está lista. ¿Descargar e instalar ahora?")
                             .setNegativeButton("Después", null)
-                            .setPositiveButton("Actualizar") { _, _ -> downloadAndInstall(activity, apkUrl, status) }
+                            .setPositiveButton("Actualizar") { _, _ -> downloadAndInstall(activity, downloadUrl, status) }
                             .show()
                     }
                 }
