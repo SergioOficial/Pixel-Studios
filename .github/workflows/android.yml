@@ -9,6 +9,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: adopets-release-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -57,15 +61,6 @@ jobs:
           path: release/*
           if-no-files-found: error
           retention-days: 90
-      - name: Remove previous releases
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh release list --limit 1000 --json tagName --jq '.[].tagName' | while IFS= read -r tag; do
-            [ -z "$tag" ] && continue
-            echo "Eliminando lanzamiento anterior: $tag"
-            gh release delete "$tag" --yes --cleanup-tag
-          done
       - name: Publish current ADO Pets release
         uses: softprops/action-gh-release@v2
         with:
