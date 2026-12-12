@@ -40,9 +40,9 @@ object PetVisitManager {
     @Volatile private var statusCallback: ((String) -> Unit)? = null
     private var ownServiceName = ""
 
-    fun start(context: Context, status: ((String) -> Unit)? = null) {
+    fun start(context: Context, callback: ((String) -> Unit)? = null) {
         app = context.applicationContext
-        if (status != null) statusCallback = status
+        if (callback != null) statusCallback = callback
         if (started) return
         started = true
         nsd = app.getSystemService(Context.NSD_SERVICE) as NsdManager
@@ -171,13 +171,14 @@ object PetVisitManager {
         if (!pending.containsKey(id)) return
         decisions[id] = if (accept) "ACCEPT" else "REJECT"
         status(if (accept) "Has aceptado la visita." else "Has rechazado la visita.")
+        if (accept) runCatching { if (Build.VERSION.SDK_INT >= 26) app.startForegroundService(Intent(app, PetOverlayService::class.java)) else app.startService(Intent(app, PetOverlayService::class.java)) }
     }
 
     private fun readSession(socket: Socket, input: BufferedReader) {
         try {
             while (true) {
                 when (input.readLine() ?: break) {
-                    "PLAY", "SLEEP", "GREET" -> state("PLAY")
+                    "PLAY", "SLEEP", "GREET" -> state(line)
                     "END" -> break
                 }
             }
