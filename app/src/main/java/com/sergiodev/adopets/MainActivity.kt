@@ -112,9 +112,15 @@ class MainActivity : Activity() {
             setPadding(12, 18, 12, 12)
         }
         content.addView(note, matchWrap())
+        addSection(content, "ACTUALIZACIONES")
+        content.addView(actionButton("Buscar actualizaciones") {
+            AppUpdater.check(this, status, silentIfCurrent = false)
+        }, matchWrap())
         scroll.addView(content)
         root.addView(scroll)
         setContentView(root)
+        // Comprueba automáticamente si existe una versión más reciente al abrir la app.
+        AppUpdater.check(this, status)
     }
 
     private fun choosePet(type: String) {
