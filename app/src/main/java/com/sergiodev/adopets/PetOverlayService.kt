@@ -5,17 +5,15 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
 import android.content.Intent
-import android.graphics.Color
 import android.graphics.PixelFormat
 import android.os.Build
 import android.os.IBinder
 import android.view.Gravity
 import android.view.WindowManager
-import android.widget.TextView
 
 class PetOverlayService : Service() {
     private var windowManager: WindowManager? = null
-    private var petView: TextView? = null
+    private var petView: PixelPetView? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -43,23 +41,25 @@ class PetOverlayService : Service() {
 
     private fun showPet() {
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
-        val view = TextView(this).apply {
-            text = "ฅ^•ﻌ•^ฅ"
-            textSize = 38f
-            setTextColor(Color.rgb(180, 130, 255))
-            setShadowLayer(8f, 2f, 2f, Color.BLACK)
-            setPadding(16, 12, 16, 12)
+        val prefs = getSharedPreferences("adopets_settings", MODE_PRIVATE)
+        val pet = prefs.getString("pet", "cat") ?: "cat"
+        val size = prefs.getInt("size", 1).coerceIn(0, 2)
+        val speed = prefs.getInt("speed", 1).coerceIn(0, 2)
+        val dimensions = listOf(76, 104, 140)[size]
+        val view = PixelPetView(this).apply {
+            petType = pet
+            this.speed = speed
             setOnTouchListener(DragTouchListener())
         }
         val type = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
                    else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
         val params = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.WRAP_CONTENT,
-            WindowManager.LayoutParams.WRAP_CONTENT,
+            (dimensions * resources.displayMetrics.density).toInt(),
+            (dimensions * resources.displayMetrics.density).toInt(),
             type,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
             PixelFormat.TRANSLUCENT
-        ).apply { gravity = Gravity.TOP or Gravity.START; x = 80; y = 180 }
+        ).apply { gravity = Gravity.TOP or Gravity.START; x = 60; y = 160 }
         windowManager?.addView(view, params)
         petView = view
     }
