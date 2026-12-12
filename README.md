@@ -15,14 +15,16 @@
   </a>
 </p>
 
-## ADO Pets 0.5.0
+## ADO Pets 0.6.0
 
 - Gatito pixel art animado con movimiento y parpadeo.
 - Elige entre gatito, zorrito y conejito.
 - Personaliza el tamaño: pequeño, mediano o grande.
 - Ajusta la animación: tranquila, normal o rápida.
 - Coloca la mascota sobre otras aplicaciones y arrástrala por la pantalla.
-- Busca otros dispositivos ADO Pets conectados a tu misma red Wi-Fi.
+- Busca otros dispositivos ADO Pets conectados a tu misma red Wi-Fi y envía invitaciones de visita.
+- Recibe invitaciones con botones ✓ Aceptar y ✕ Rechazar.
+- Sincroniza el estado de juego y devuelve la mascota a casa al finalizar la visita.
 - Las mascotas generan pensamientos y peticiones en burbujas 💭: comida, juegos, caricias, descanso y compañía.
 - Toca una burbuja para responder a tu mascota y ver su reacción.
 - La mascota también muestra pensamientos al tocarla y vuelve a pedir atención después de un rato.
@@ -31,7 +33,7 @@
 
 ## Estado de conexión entre mascotas
 
-La búsqueda Wi-Fi detecta servicios ADO Pets anunciados en la red local. La transferencia real de una mascota de un teléfono a otro todavía está en desarrollo.
+La app anuncia su presencia en la red local y descubre otras mascotas ADO Pets. Puedes enviar una invitación; el otro teléfono recibe una notificación con ✓ Aceptar y ✕ Rechazar. Si acepta, ambas mascotas muestran el estado de juego compartido y vuelven a casa al terminar la visita. Ambos teléfonos deben tener ADO Pets abierto al menos una vez y estar conectados a la misma Wi-Fi.
 
 ## Descargar
 
@@ -61,7 +63,7 @@ No se guarda ninguna clave privada en el código fuente.
 ## Datos
 
 - **Paquete:** `com.sergiodev.adopets`
-- **Versión:** `0.5.0`
+- **Versión:** `0.6.0`
 - **Android mínimo:** 8.0 (API 26)
 - **Licencia:** MIT
 
