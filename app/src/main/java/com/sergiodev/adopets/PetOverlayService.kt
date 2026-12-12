@@ -16,6 +16,8 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.media.AudioManager
+import android.media.ToneGenerator
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -46,6 +48,10 @@ class PetOverlayService : Service() {
     private var nextDecisionAt = 0L
     private var sleepUntil = 0L
     private var lastTouchAt = 0L
+    private var verticalVelocity = 0f
+    private var grounded = false
+    private var sound: ToneGenerator? = null
+    private var lastLandingSoundAt = 0L
 
     private data class PetRequest(val text: String, val completed: String, val mood: String)
     private val requests = listOf(
@@ -72,6 +78,7 @@ class PetOverlayService : Service() {
                 if (now >= sleepUntil) {
                     petMood = "wake"
                     petView?.mood = "wake"
+                    playSound(ToneGenerator.TONE_PROP_ACK, 120)
                     energy = (energy + 28).coerceAtMost(100)
                     chooseDestination()
                     nextDecisionAt = now + 5_000L
@@ -80,7 +87,8 @@ class PetOverlayService : Service() {
                 makeAutonomousDecision(now)
             }
             if (moving && petMood != "sleep" && !bubbleVisible) moveTowardTarget()
-            handler.postDelayed(this, 90L)
+            applyGravity()
+            handler.postDelayed(this, 32L)
         }
     }
 
@@ -125,6 +133,7 @@ class PetOverlayService : Service() {
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(visitReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
         else @Suppress("DEPRECATION") registerReceiver(visitReceiver, filter)
         visitReceiverRegistered = true
+        sound = runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, 38) }.getOrNull()
         showPet()
         handler.postDelayed(thinkLoop, 90_000L)
         handler.postDelayed(brainLoop, 500L)
@@ -225,6 +234,7 @@ class PetOverlayService : Service() {
                 moving = false
                 petView?.mood = "play"
                 energy = (energy - 8).coerceAtLeast(0)
+                if (grounded && Random.nextBoolean()) jump(520f)
                 nextDecisionAt = now + Random.nextLong(3_000L, 6_000L)
             }
             else -> {
@@ -239,6 +249,8 @@ class PetOverlayService : Service() {
     private fun startSleeping(duration: Long) {
         petMood = "sleep"
         moving = false
+        verticalVelocity = 0f
+        playSound(ToneGenerator.TONE_PROP_PROMPT, 170)
         sleepUntil = android.os.SystemClock.uptimeMillis() + duration
         petView?.mood = "sleep"
         nextDecisionAt = sleepUntil
@@ -249,7 +261,7 @@ class PetOverlayService : Service() {
         val maxX = (resources.displayMetrics.widthPixels - overlayWidth).coerceAtLeast(0)
         val maxY = (resources.displayMetrics.heightPixels - overlayHeight).coerceAtLeast(0)
         targetX = Random.nextInt(0, maxX + 1).toFloat()
-        targetY = Random.nextInt(0, maxY + 1).toFloat()
+        targetY = maxY.toFloat()
         moving = true
     }
 
@@ -257,8 +269,7 @@ class PetOverlayService : Service() {
         val view = root ?: return
         val params = view.layoutParams as? WindowManager.LayoutParams ?: return
         val dx = targetX - params.x
-        val dy = targetY - params.y
-        val distance = hypot(dx, dy)
+        val distance = abs(dx)
         if (distance < 7f) {
             moving = false
             petMood = "idle"
@@ -273,8 +284,54 @@ class PetOverlayService : Service() {
         } * density
         val step = baseSpeed.coerceAtMost(distance)
         params.x = (params.x + dx / distance * step).toInt()
-        params.y = (params.y + dy / distance * step).toInt()
         windowManager?.updateViewLayout(view, params)
+    }
+
+    private fun applyGravity() {
+        val view = root ?: return
+        val params = view.layoutParams as? WindowManager.LayoutParams ?: return
+        val floor = (resources.displayMetrics.heightPixels - overlayHeight).coerceAtLeast(0)
+        if (petMood == "sleep") {
+            if (params.y != floor) {
+                params.y = floor
+                windowManager?.updateViewLayout(view, params)
+            }
+            verticalVelocity = 0f
+            grounded = true
+            return
+        }
+        val density = resources.displayMetrics.density
+        val dt = 0.032f
+        verticalVelocity += 1_650f * density * dt
+        params.y = (params.y + verticalVelocity * dt).toInt()
+        if (params.y >= floor) {
+            params.y = floor
+            if (!grounded && verticalVelocity > 260f * density) {
+                verticalVelocity = -verticalVelocity * 0.22f
+                val now = android.os.SystemClock.uptimeMillis()
+                if (now - lastLandingSoundAt > 1_000L) {
+                    playSound(ToneGenerator.TONE_PROP_ACK, 75)
+                    lastLandingSoundAt = now
+                }
+            } else {
+                verticalVelocity = 0f
+                grounded = true
+            }
+        } else {
+            grounded = false
+        }
+        windowManager?.updateViewLayout(view, params)
+    }
+
+    private fun jump(strength: Float = 570f) {
+        verticalVelocity = -strength * resources.displayMetrics.density
+        grounded = false
+        playSound(ToneGenerator.TONE_PROP_BEEP, 95)
+    }
+
+    private fun playSound(tone: Int, duration: Int = 120) {
+        if (!getSharedPreferences("adopets_settings", MODE_PRIVATE).getBoolean("sound_enabled", true)) return
+        runCatching { sound?.startTone(tone, duration) }
     }
 
     private fun showBubbleFor(duration: Long) {
@@ -308,13 +365,17 @@ class PetOverlayService : Service() {
                     val dy = event.rawY - touchY
                     if (abs(dx) > 7 || abs(dy) > 7) dragged = true
                     params.x = downX + dx.toInt()
-                    params.y = downY + dy.toInt()
+                    params.y = (downY + dy.toInt()).coerceIn(0, (resources.displayMetrics.heightPixels - overlayHeight).coerceAtLeast(0))
+                    verticalVelocity = 0f
+                    grounded = params.y >= resources.displayMetrics.heightPixels - overlayHeight - 2
                     windowManager?.updateViewLayout(overlay, params)
                     return true
                 }
                 MotionEvent.ACTION_UP -> {
                     if (!dragged) {
                         lastTouchAt = android.os.SystemClock.uptimeMillis()
+                        playSound(ToneGenerator.TONE_PROP_BEEP, 100)
+                        if (grounded) jump(430f)
                         petMood = "happy"
                         energy = (energy + 4).coerceAtMost(100)
                         petView?.mood = "happy"
@@ -333,6 +394,8 @@ class PetOverlayService : Service() {
         handler.removeCallbacksAndMessages(null)
         if (visitReceiverRegistered) runCatching { unregisterReceiver(visitReceiver) }
         root?.let { runCatching { windowManager?.removeView(it) } }
+        runCatching { sound?.release() }
+        sound = null
         root = null
         petView = null
         bubble = null
