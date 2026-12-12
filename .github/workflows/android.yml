@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: adopets-release-${{ github.ref }}
+  group: adopets-build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -61,31 +61,24 @@ jobs:
           path: release/*
           if-no-files-found: error
           retention-days: 90
-      - name: Publish current ADO Pets release
-        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')
+      - name: Publish versioned release
+        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.8.0
-          name: ADO Pets v0.8.0
+          tag_name: ${{ github.ref_name }}
+          name: ADO Pets ${{ github.ref_name }}
           body: |
-            ## ADO Pets v0.8.0
-            Mascotas 2.5D, pensamientos menos frecuentes y actualizador con botón de descarga e instalación.
+            ## ADO Pets 0.9.0
+            Mascotas rediseñadas con volumen 2.5D y comportamiento autónomo.
 
-            - Gatito, zorrito y conejito con sombreado 2.5D, volumen, brillo, mejillas y expresiones animadas.
-            - Mascotas que caminan solas por la pantalla y reaccionan al tocarlas.
-            - Peticiones en una burbuja separada encima de la mascota, sin cubrir su cara.
-            - Toca la petición para darle comida, jugar, acariciarla, dormir, ver un truco, acompañarla o pasear.
-            - Opciones para elegir gatito, zorrito o conejito.
-            - Tamaño pequeño, mediano y grande.
-            - Velocidad de animación tranquila, normal o rápida.
-            - Mascota flotante arrastrable y detección de dispositivos por Wi-Fi.
-
-            - Pensamientos y peticiones con pausas de 90 a 150 segundos.
-            - Botón «Descargar e instalar» dentro de la sección de actualizaciones.
-            - Descarga del APK y apertura del instalador oficial de Android.
-            - Android solicita confirmación antes de instalar; las apps normales no pueden instalarse silenciosamente.
-
-            Incluye invitaciones entre teléfonos en la misma Wi-Fi, aceptación o rechazo desde notificaciones y estados de visita sincronizados.
+            - Gatito, zorrito y conejito con capas de luz, sombras, volumen y expresiones.
+            - Movimiento fluido hacia destinos aleatorios por toda la pantalla.
+            - Decisiones autónomas: pasear, jugar, acicalarse y descansar.
+            - Al dormir se acurrucan, cierran los ojos y dejan de caminar.
+            - Energía que baja con la actividad y se recupera al dormir.
+            - Las peticiones siguen en una burbuja independiente y no cubren la cara.
+            - Actualizador integrado y APK firmado.
+            - Android muestra su confirmación oficial antes de instalar.
           draft: false
           prerelease: false
           make_latest: true
