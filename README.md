@@ -1,46 +1,39 @@
-# 🎨 Pixel-Studios
+# ADO Pets 🐾
 
-**Crea pixel art 2.5D, texturas, personajes y animaciones desde Android.**
+Mascotas virtuales para Android, inspiradas en la idea de tener pequeños compañeros viviendo sobre la pantalla.
 
-<p align="center">
-  <a href="https://github.com/SergioOficial/Pixel-Studios/releases/latest/download/Pixel-Studios.apk">
-    <img src="https://img.shields.io/badge/⬇️_DESCARGAR-PIXEL_STUDIOS-7c3aed?style=for-the-badge&logo=android&logoColor=white" alt="Descargar Pixel-Studios">
-  </a>
-</p>
+## Estado
+**Prototipo inicial.** Incluye una aplicación Android nativa, una mascota animada dentro de la app, servicio de mascota flotante con permiso del usuario y descubrimiento de dispositivos ADO Pets mediante la red local (NSD/mDNS).
 
-<p align="center">**Tamaño:** 15,9 KB · **Plataforma:** Android</p>
+La transferencia completa de una mascota entre teléfonos está preparada como siguiente fase; el descubrimiento de dispositivos por sí solo no significa que la migración esté terminada.
 
-Pixel-Studios es un editor para dibujar sprites y texturas de estilo pixel art con guía isométrica 2.5D. También permite organizar capas, crear animaciones y guardar proyectos para continuar editándolos.
+## Funciones del prototipo
+- Mascota animada en la aplicación.
+- Activación voluntaria de una mascota flotante sobre otras aplicaciones.
+- Servicio en primer plano para mantener visible la mascota mientras Android lo permita.
+- Descubrimiento de otros dispositivos ADO Pets en la misma Wi-Fi mediante Android NSD.
+- Solicitud explícita del permiso de superposición.
 
-## 🖌️ ¿Qué puedes hacer?
+## Compilar
+Abre el proyecto con Android Studio o ejecuta:
 
-- Crear lienzos de diferentes dimensiones.
-- Dibujar píxel a píxel con lápiz y borrador.
-- Rellenar zonas de color, trazar líneas y tomar colores del dibujo.
-- Usar una cuadrícula y una guía isométrica 2.5D.
-- Elegir colores desde una paleta o mediante código hexadecimal.
-- Crear y organizar capas.
-- Ocultar, seleccionar y eliminar capas.
-- Crear animaciones con varios fotogramas.
-- Duplicar fotogramas, reproducir animaciones y ajustar los FPS.
-- Exportar imágenes PNG y spritesheets.
-- Guardar proyectos editables en formato `.a25d` y volver a abrirlos.
+```bash
+gradle assembleDebug
+```
 
-## 📲 Descargar e instalar
+El APK de lanzamiento se compila y verifica mediante GitHub Actions cuando están configurados los secretos de firma.
 
-1. Pulsa **DESCARGAR PIXEL-STUDIOS**.
-2. Abre `Pixel-Studios.apk`.
-3. Si Android lo solicita, permite la instalación desde esa fuente.
-4. Pulsa **Instalar** y comienza a crear.
+## Firma del APK
+El flujo utiliza los secretos existentes del repositorio:
+- `PIXEL_KEYSTORE_BASE64`
+- `PIXEL_KEYSTORE_PASSWORD`
+- `PIXEL_KEY_ALIAS`
+- `PIXEL_KEY_PASSWORD`
 
-## ℹ️ Información
+El flujo verifica el APK con `apksigner verify` antes de publicarlo. No se incluye ninguna clave privada en el código.
 
-| Dato | Detalle |
-|---|---|
-| Plataforma | Android |
-| Tamaño del APK | 15,9 KB |
-| Formato de proyecto | .a25d |
-| Exportación | PNG y spritesheet |
-| Orientación | Adaptada a la pantalla |
+## Identificador
+`com.sergiodev.adopets`
 
-[Ver todas las versiones](https://github.com/SergioOficial/Pixel-Studios/releases)
+## Licencia
+MIT

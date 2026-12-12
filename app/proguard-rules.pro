@@ -1,1 +1,0 @@
-# Pixel-Studios does not require custom ProGuard rules.
