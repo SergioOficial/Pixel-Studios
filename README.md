@@ -15,7 +15,7 @@
   </a>
 </p>
 
-## ADO Pets 0.9.0
+## ADO Pets 0.10.0
 
 - Gatito, zorrito y conejito rediseñados con volumen 2.5D, luces, sombras y formas redondeadas.
 - Animaciones más vivas: parpadeo, cola, orejas, patas y pequeños movimientos de cabeza.
@@ -24,6 +24,8 @@
 - Tienen energía: la actividad la reduce y el descanso la recupera.
 - Al dormir se acurrucan, recogen las patas, bajan las orejas y cierran los ojos.
 - La mascota deja de caminar mientras duerme y despierta por sí sola.
+- Física sencilla de gravedad: caen, aterrizan con un rebote suave y pueden dar pequeños saltos.
+- Efectos de sonido para saltos, aterrizajes, caricias y cambios de estado, con interruptor para silenciarlos.
 - Las peticiones aparecen en una burbuja separada que no tapa su cara.
 - Toca una petición para darle comida, jugar, acariciar, dormir, ver un truco, acompañar o pasear.
 - Elige entre gatito, zorrito y conejito.
@@ -58,7 +60,7 @@ GitHub Actions utiliza estos secretos:
 ## Datos
 
 - **Paquete:** `com.sergiodev.adopets`
-- **Versión:** `0.9.0`
+- **Versión:** `0.10.0`
 - **Android mínimo:** 8.0 (API 26)
 - **Licencia:** MIT
 
