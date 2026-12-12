@@ -15,7 +15,7 @@
   </a>
 </p>
 
-## ADO Pets 0.7.0
+## ADO Pets 0.8.0
 
 - Gatito, zorrito y conejito rediseñados en 2.5D, con sombras, volumen, brillos y expresiones.
 - Mascotas que pasean solas por la pantalla y reaccionan al tocarlas.
@@ -31,8 +31,8 @@
 - Las mascotas generan pensamientos y peticiones en burbujas 💭: comida, juegos, caricias, descanso y compañía.
 - Toca una burbuja para responder a tu mascota y ver su reacción.
 - La mascota también muestra pensamientos al tocarla y vuelve a pedir atención después de un rato.
-- Comprueba automáticamente si hay una nueva versión al abrir la app.
-- Descarga la actualización desde GitHub y abre el instalador oficial de Android.
+- Los pensamientos aparecen con pausas más largas para no interrumpir.
+- El botón «Buscar / descargar e instalar» permite consultar, descargar el APK y abrir el instalador oficial de Android.
 
 ## Estado de conexión entre mascotas
 
@@ -66,7 +66,7 @@ No se guarda ninguna clave privada en el código fuente.
 ## Datos
 
 - **Paquete:** `com.sergiodev.adopets`
-- **Versión:** `0.7.0`
+- **Versión:** `0.8.0`
 - **Android mínimo:** 8.0 (API 26)
 - **Licencia:** MIT
 
