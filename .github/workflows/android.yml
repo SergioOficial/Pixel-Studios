@@ -68,8 +68,8 @@ jobs:
           tag_name: ${{ github.ref_name }}
           name: ADO Pets ${{ github.ref_name }}
           body: |
-            ## ADO Pets 0.9.0
-            Mascotas rediseñadas con volumen 2.5D y comportamiento autónomo.
+            ## ADO Pets 0.10.0
+            Mascotas 2.5D con decisiones propias, gravedad, saltos y efectos de sonido.
 
             - Gatito, zorrito y conejito con capas de luz, sombras, volumen y expresiones.
             - Movimiento fluido hacia destinos aleatorios por toda la pantalla.
@@ -77,6 +77,8 @@ jobs:
             - Al dormir se acurrucan, cierran los ojos y dejan de caminar.
             - Energía que baja con la actividad y se recupera al dormir.
             - Las peticiones siguen en una burbuja independiente y no cubren la cara.
+            - Física de gravedad, aterrizajes con rebote y pequeños saltos.
+            - Efectos de sonido configurables desde la app.
             - Actualizador integrado y APK firmado.
             - Android muestra su confirmación oficial antes de instalar.
           draft: false
