@@ -29,6 +29,11 @@ import kotlin.math.hypot
 import kotlin.random.Random
 
 class PetOverlayService : Service() {
+    companion object {
+        const val ACTION_SETTINGS = "com.sergiodev.adopets.OVERLAY_SETTINGS"
+        const val ACTION_CONTROL = "com.sergiodev.adopets.OVERLAY_CONTROL"
+        const val ACTION_APP_VISIBILITY = "com.sergiodev.adopets.APP_VISIBILITY"
+    }
     private var windowManager: WindowManager? = null
     private var root: FrameLayout? = null
     private var petView: PixelPetView? = null
@@ -52,6 +57,10 @@ class PetOverlayService : Service() {
     private var grounded = false
     private var sound: ToneGenerator? = null
     private var lastLandingSoundAt = 0L
+    private var houseLabel: TextView? = null
+    private var scheduledSleep = false
+    private var appVisible = false
+    private var petName = "Michi"
 
     private data class PetRequest(val text: String, val completed: String, val mood: String)
     private val requests = listOf(
@@ -66,7 +75,7 @@ class PetOverlayService : Service() {
 
     private val thinkLoop = object : Runnable {
         override fun run() {
-            if (!bubbleVisible && root != null && petMood != "sleep") showThought()
+            if (!bubbleVisible && root != null && petMood != "sleep" && !appVisible) showThought()
             handler.postDelayed(this, 90_000L + Random.nextLong(0, 60_000L))
         }
     }
@@ -74,19 +83,19 @@ class PetOverlayService : Service() {
     private val brainLoop = object : Runnable {
         override fun run() {
             val now = android.os.SystemClock.uptimeMillis()
-            if (petMood == "sleep") {
-                if (now >= sleepUntil) {
-                    petMood = "wake"
-                    petView?.mood = "wake"
-                    playSound(ToneGenerator.TONE_PROP_ACK, 120)
-                    energy = (energy + 28).coerceAtMost(100)
-                    chooseDestination()
-                    nextDecisionAt = now + 5_000L
-                }
-            } else if (!bubbleVisible && now >= nextDecisionAt) {
+            val prefs = getSharedPreferences("adopets_settings", MODE_PRIVATE)
+            val manualSleep = prefs.getBoolean("manual_sleep", false)
+            val scheduledNow = prefs.getBoolean("sleep_schedule_enabled", true) && isWithinSleepWindow()
+            if (manualSleep || scheduledNow) {
+                if (petMood != "sleep") startSleeping(Long.MAX_VALUE, scheduled = true)
+            } else if (petMood == "sleep" && scheduledSleep) {
+                wakePet()
+            } else if (petMood == "sleep" && now >= sleepUntil) {
+                wakePet()
+            } else if (petMood != "sleep" && !bubbleVisible && !appVisible && now >= nextDecisionAt) {
                 makeAutonomousDecision(now)
             }
-            if (moving && petMood != "sleep" && !bubbleVisible) moveTowardTarget()
+            if (moving && petMood != "sleep" && !bubbleVisible && !appVisible) moveTowardTarget()
             applyGravity()
             handler.postDelayed(this, 32L)
         }
@@ -99,6 +108,25 @@ class PetOverlayService : Service() {
 
     private val visitReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action == ACTION_APP_VISIBILITY) {
+                appVisible = intent.getBooleanExtra("visible", false)
+                root?.visibility = if (appVisible) View.GONE else View.VISIBLE
+                if (!appVisible && petMood != "sleep") chooseDestination()
+                return
+            }
+            if (intent.action == ACTION_SETTINGS) {
+                applySettings()
+                return
+            }
+            if (intent.action == ACTION_CONTROL) {
+                when (intent.getStringExtra("command")) {
+                    "SLEEP" -> startSleeping(Long.MAX_VALUE, scheduled = true)
+                    "WAKE" -> { getSharedPreferences("adopets_settings", MODE_PRIVATE).edit().putBoolean("manual_sleep", false).apply(); wakePet() }
+                    "PLAY" -> { petMood = "play"; energy = (energy - 8).coerceAtLeast(0); petView?.mood = petMood; if (grounded && gravityEnabled()) jump() }
+                    "PET" -> { petMood = "happy"; petView?.mood = petMood; playPetSound() }
+                }
+                return
+            }
             val state = intent.getStringExtra(PetVisitManager.EXTRA_STATE) ?: return
             when (state) {
                 "PLAY" -> { petMood = "play"; energy = (energy - 8).coerceAtLeast(0); bubble?.text = "¡Estamos jugando juntos! 🎾💜" }
@@ -129,7 +157,12 @@ class PetOverlayService : Service() {
                 .setSmallIcon(android.R.drawable.ic_menu_compass).build()
         }
         startForeground(42, notification)
-        val filter = IntentFilter(PetVisitManager.ACTION_STATE)
+        val filter = IntentFilter().apply {
+            addAction(PetVisitManager.ACTION_STATE)
+            addAction(ACTION_SETTINGS)
+            addAction(ACTION_CONTROL)
+            addAction(ACTION_APP_VISIBILITY)
+        }
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(visitReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
         else @Suppress("DEPRECATION") registerReceiver(visitReceiver, filter)
         visitReceiverRegistered = true
@@ -146,11 +179,12 @@ class PetOverlayService : Service() {
         val pet = prefs.getString("pet", "cat") ?: "cat"
         val size = prefs.getInt("size", 1).coerceIn(0, 2)
         val speed = prefs.getInt("speed", 1).coerceIn(0, 2)
+        petName = prefs.getString("pet_name", "Michi") ?: "Michi"
         val density = resources.displayMetrics.density
         val dimension = (listOf(88, 116, 148)[size] * density).toInt()
         val bubbleHeight = (58 * density).toInt()
         overlayWidth = dimension
-        overlayHeight = dimension + bubbleHeight
+        overlayHeight = dimension + bubbleHeight + (34 * density).toInt()
 
         val container = FrameLayout(this)
         val sprite = PixelPetView(this).apply {
@@ -176,6 +210,19 @@ class PetOverlayService : Service() {
             elevation = 12 * density
             setOnClickListener { fulfilRequest() }
         }
+        val house = TextView(this).apply {
+            text = "🏠  $petName está durmiendo"
+            textSize = 11f
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            setPadding((8 * density).toInt(), (4 * density).toInt(), (8 * density).toInt(), (4 * density).toInt())
+            background = GradientDrawable().apply {
+                setColor(0xEE51406B.toInt())
+                cornerRadius = 14 * density
+            }
+            visibility = View.GONE
+        }
+        container.addView(house, FrameLayout.LayoutParams(-1, (30 * density).toInt(), Gravity.TOP or Gravity.CENTER_HORIZONTAL))
         container.addView(sprite, FrameLayout.LayoutParams(dimension, dimension, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL))
         val bubbleParams = FrameLayout.LayoutParams(-1, -2, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
             setMargins((2 * density).toInt(), 0, (2 * density).toInt(), 0)
@@ -197,6 +244,7 @@ class PetOverlayService : Service() {
         root = container
         petView = sprite
         bubble = thought
+        houseLabel = house
     }
 
     private fun showThought() {
@@ -246,30 +294,81 @@ class PetOverlayService : Service() {
         }
     }
 
-    private fun startSleeping(duration: Long) {
+    private fun startSleeping(duration: Long, scheduled: Boolean = false) {
         petMood = "sleep"
+        scheduledSleep = scheduled
         moving = false
         verticalVelocity = 0f
-        playSound(ToneGenerator.TONE_PROP_PROMPT, 170)
-        sleepUntil = android.os.SystemClock.uptimeMillis() + duration
+        handler.removeCallbacks(hideBubble)
+        bubble?.visibility = View.GONE
+        bubbleVisible = false
+        if (!scheduled) playPetSleepSound()
+        sleepUntil = if (duration == Long.MAX_VALUE) Long.MAX_VALUE else android.os.SystemClock.uptimeMillis() + duration
         petView?.mood = "sleep"
+        houseLabel?.visibility = View.VISIBLE
         nextDecisionAt = sleepUntil
     }
 
+    private fun wakePet() {
+        petMood = "wake"
+        scheduledSleep = false
+        houseLabel?.visibility = View.GONE
+        petView?.mood = "wake"
+        energy = (energy + 28).coerceAtMost(100)
+        getSharedPreferences("adopets_settings", MODE_PRIVATE).edit().putInt("energy", energy).putBoolean("manual_sleep", false).apply()
+        playPetWakeSound()
+        chooseDestination()
+        nextDecisionAt = android.os.SystemClock.uptimeMillis() + 5_000L
+    }
+
+    private fun isWithinSleepWindow(): Boolean {
+        val prefs = getSharedPreferences("adopets_settings", MODE_PRIVATE)
+        return try {
+            val now = java.time.LocalTime.now()
+            val start = java.time.LocalTime.parse(prefs.getString("sleep_start", "22:00") ?: "22:00")
+            val end = java.time.LocalTime.parse(prefs.getString("sleep_end", "07:00") ?: "07:00")
+            if (start == end) false else if (start.isBefore(end)) !now.isBefore(start) && now.isBefore(end)
+            else !now.isBefore(start) || now.isBefore(end)
+        } catch (_: Exception) { false }
+    }
+
     private fun chooseDestination() {
-        val view = root ?: return
+        if (appVisible || petMood == "sleep") return
         val maxX = (resources.displayMetrics.widthPixels - overlayWidth).coerceAtLeast(0)
-        val maxY = (resources.displayMetrics.heightPixels - overlayHeight).coerceAtLeast(0)
+        val safeTop = (24 * resources.displayMetrics.density).toInt()
+        val safeBottom = safeBottom()
+        val maxY = (safeBottom - overlayHeight).coerceAtLeast(safeTop)
         targetX = Random.nextInt(0, maxX + 1).toFloat()
-        targetY = maxY.toFloat()
+        targetY = Random.nextInt(safeTop, maxY + 1).toFloat()
         moving = true
+    }
+
+    private fun safeBottom(): Int = (resources.displayMetrics.heightPixels * 0.64f).toInt()
+
+    private fun gravityEnabled(): Boolean =
+        getSharedPreferences("adopets_settings", MODE_PRIVATE).getBoolean("gravity_enabled", false)
+
+    private fun applySettings() {
+        val prefs = getSharedPreferences("adopets_settings", MODE_PRIVATE)
+        petName = prefs.getString("pet_name", "Michi") ?: "Michi"
+        val pet = prefs.getString("pet", "cat") ?: "cat"
+        petView?.petType = pet
+        petView?.speed = prefs.getInt("speed", 1).coerceIn(0, 2)
+        houseLabel?.text = "🏠  $petName está durmiendo"
+        if (!gravityEnabled()) {
+            verticalVelocity = 0f
+            grounded = false
+            if (petMood != "sleep") chooseDestination()
+        }
+        if (!prefs.getBoolean("sound_enabled", true)) runCatching { sound?.stopTone() }
     }
 
     private fun moveTowardTarget() {
         val view = root ?: return
         val params = view.layoutParams as? WindowManager.LayoutParams ?: return
         val dx = targetX - params.x
-        val distance = abs(dx)
+        val dy = if (gravityEnabled()) 0f else targetY - params.y
+        val distance = hypot(dx, dy)
         if (distance < 7f) {
             moving = false
             petMood = "idle"
@@ -283,14 +382,17 @@ class PetOverlayService : Service() {
             else -> 6f
         } * density
         val step = baseSpeed.coerceAtMost(distance)
+        if (abs(dx) > 1f) petView?.scaleX = if (dx > 0) 1f else -1f
         params.x = (params.x + dx / distance * step).toInt()
+        if (!gravityEnabled()) params.y = (params.y + dy / distance * step).toInt().coerceIn((24 * density).toInt(), (safeBottom() - overlayHeight).coerceAtLeast(0))
         windowManager?.updateViewLayout(view, params)
     }
 
     private fun applyGravity() {
         val view = root ?: return
         val params = view.layoutParams as? WindowManager.LayoutParams ?: return
-        val floor = (resources.displayMetrics.heightPixels - overlayHeight).coerceAtLeast(0)
+        if (!gravityEnabled()) return
+        val floor = (safeBottom() - overlayHeight).coerceAtLeast(0)
         if (petMood == "sleep") {
             if (params.y != floor) {
                 params.y = floor
@@ -330,9 +432,19 @@ class PetOverlayService : Service() {
     }
 
     private fun playSound(tone: Int, duration: Int = 120) {
-        if (!getSharedPreferences("adopets_settings", MODE_PRIVATE).getBoolean("sound_enabled", true)) return
+        if (petMood == "sleep" || !getSharedPreferences("adopets_settings", MODE_PRIVATE).getBoolean("sound_enabled", true)) return
         runCatching { sound?.startTone(tone, duration) }
     }
+
+    private fun playPetSound() {
+        when (getSharedPreferences("adopets_settings", MODE_PRIVATE).getString("pet", "cat")) {
+            "cat" -> playSound(ToneGenerator.TONE_PROP_BEEP, 150)
+            "fox" -> playSound(ToneGenerator.TONE_PROP_ACK, 110)
+            else -> playSound(ToneGenerator.TONE_PROP_PROMPT, 90)
+        }
+    }
+    private fun playPetSleepSound() { if (petMood != "sleep") playPetSound() }
+    private fun playPetWakeSound() { if (petMood != "sleep") playPetSound() }
 
     private fun showBubbleFor(duration: Long) {
         bubble?.visibility = View.VISIBLE
@@ -399,6 +511,7 @@ class PetOverlayService : Service() {
         root = null
         petView = null
         bubble = null
+        houseLabel = null
         super.onDestroy()
     }
 
