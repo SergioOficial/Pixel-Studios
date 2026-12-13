@@ -35,7 +35,7 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         nsd = getSystemService(NSD_SERVICE) as NsdManager
         prefs = getSharedPreferences("adopets_settings", MODE_PRIVATE)
-        selectedPet = (prefs.getString("pet", "cat") ?: "cat").takeIf { it in setOf("cat", "dog", "dachshund", "dragon") } ?: "cat"
+        selectedPet = (prefs.getString("pet", "cat") ?: "cat").takeIf { it in setOf("cat", "dog", "dragon") } ?: "cat"
         prefs.edit().putString("pet", selectedPet).apply()
         selectedSize = prefs.getInt("size", 1).coerceIn(0, 2)
         selectedSpeed = prefs.getInt("speed", 1).coerceIn(0, 2)
@@ -97,7 +97,7 @@ class MainActivity : Activity() {
 
         listOf(
             "Gatito" to "cat", "Perrito" to "dog",
-            "Salchicha" to "dachshund", "Dragoncito" to "dragon"
+            "Dragoncito" to "dragon"
         ).chunked(2).forEach { group ->
             val petRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
             group.forEach { (label, type) ->
@@ -237,7 +237,7 @@ class MainActivity : Activity() {
         selectedPet = type
         preview.petType = type
         saveSettings()
-        status.text = "Mascota seleccionada: " + mapOf("cat" to "Gatito", "dog" to "Perrito", "dachshund" to "Salchicha", "dragon" to "Dragoncito")[type].orEmpty()
+        status.text = "Mascota seleccionada: " + mapOf("cat" to "Gatito", "dog" to "Perrito", "dragon" to "Dragoncito")[type].orEmpty()
     }
 
     private fun care(kind: String) {

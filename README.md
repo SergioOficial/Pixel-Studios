@@ -5,8 +5,8 @@
 </p>
 
 <p align="center">
-  <b>Cuatro compañeros virtuales con movimiento autónomo y animaciones pixel art originales.</b><br>
-  <sub>Android · Mascotas 2.5D · Sprite sheets originales</sub>
+  <b>Tres compañeros virtuales con movimiento autónomo y animaciones hechas con tus imágenes originales.</b><br>
+  <sub>Android · Mascotas 2.5D · Animaciones originales</sub>
 </p>
 
 <p align="center">
@@ -15,17 +15,16 @@
   </a>
 </p>
 
-## ADO Pets 0.17.0
+## ADO Pets 0.18.0
 
 Elige una mascota, colócala sobre otras aplicaciones y deja que explore, juegue y descanse por su cuenta.
 
 ### Mascotas disponibles
-- **Gato CATSET:** hoja pixel art original de ocho poses.
-- **Perro:** perro pixel art de pelaje negro y canela, con poses frontales y movimiento lateral.
-- **Perro salchicha:** sprite sheet original con poses de reposo, marcha, carrera, olfateo y sueño.
-- **Dragón:** hoja original de 16 poses; vuela, camina, salta y descansa.
+- **Gato:** poses propias para levantarse, caminar, saltar, acostarse y dormir.
+- **Perro:** secuencias propias para correr, caminar, mirar al frente y descansar.
+- **Dragón:** secuencias frontal, trasera y laterales para volar, caminar, saltar y descansar.
 
-Solo aparecen estas cuatro mascotas. Se eliminaron los animales genéricos y el diseño de gato anterior.
+Solo aparecen estas tres mascotas subidas por ti. Se eliminaron las hojas antiguas y las mascotas provisionales.
 
 ### Movimiento y comportamiento
 - Movimiento autónomo por la pantalla.
@@ -62,7 +61,7 @@ Solo aparecen estas cuatro mascotas. Se eliminaron los animales genéricos y el 
 4. Confirma la instalación o actualización.
 
 ## Ficha técnica
-- **Versión:** 0.17.0
+- **Versión:** 0.18.0
 - **Paquete:** `com.sergiodev.adopets`
 - **Android mínimo:** 8.0 (API 26)
 - **Formato:** APK Android firmado

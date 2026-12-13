@@ -72,15 +72,15 @@ jobs:
           if-no-files-found: error
           retention-days: 90
       - name: Publish versioned release
-        if: (github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '0.17.0')) || startsWith(github.ref, 'refs/tags/')
+        if: (github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '0.18.0')) || startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref == 'refs/heads/main' && 'v0.17.0' || github.ref_name }}
+          tag_name: ${{ github.ref == 'refs/heads/main' && 'v0.18.0' || github.ref_name }}
           target_commitish: main
-          name: ADO Pets ${{ github.ref == 'refs/heads/main' && 'v0.17.0' || github.ref_name }}
+          name: ADO Pets ${{ github.ref == 'refs/heads/main' && 'v0.18.0' || github.ref_name }}
           body: |
-            ## ADO Pets 0.17.0
-            Cuatro mascotas originales: gato CATSET, perro pixel art, perro salchicha y dragón. Se eliminaron los animales genéricos y se integraron las tres hojas nuevas del repositorio. El dragón conserva sus 16 poses y vuelo autónomo.
+            ## ADO Pets 0.18.0
+            Tres mascotas con dibujos originales subidos por el usuario: gato, perro y dragón. Cada una usa sus propias secuencias de poses; se eliminaron las hojas anteriores y la mascota salchicha no subida.
 
             - Movimiento autónomo, saltos y gravedad opcional.
             - Cuidados: comida, agua, juego, aseo y caricias.

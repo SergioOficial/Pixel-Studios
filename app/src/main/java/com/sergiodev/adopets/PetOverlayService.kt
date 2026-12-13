@@ -235,7 +235,7 @@ class PetOverlayService : Service() {
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         val prefs = getSharedPreferences("adopets_settings", MODE_PRIVATE)
         val pet = (prefs.getString("pet", "cat") ?: "cat")
-            .takeIf { it in setOf("cat", "dog", "dachshund", "dragon") } ?: "cat"
+            .takeIf { it in setOf("cat", "dog", "dragon") } ?: "cat"
         val size = prefs.getInt("size", 1).coerceIn(0, 2)
         val speed = prefs.getInt("speed", 1).coerceIn(0, 2)
         val density = resources.displayMetrics.density
@@ -487,7 +487,7 @@ class PetOverlayService : Service() {
         val pet = prefs.getString("pet", "cat") ?: "cat"
         val speciesTone = when (pet) {
             "dragon" -> ToneGenerator.TONE_PROP_BEEP2
-            "dog", "dachshund" -> ToneGenerator.TONE_PROP_PROMPT
+            "dog" -> ToneGenerator.TONE_PROP_PROMPT
             else -> ToneGenerator.TONE_PROP_BEEP
         }
         runCatching { sound?.startTone(if (tone == ToneGenerator.TONE_PROP_PROMPT) speciesTone else tone, duration) }
