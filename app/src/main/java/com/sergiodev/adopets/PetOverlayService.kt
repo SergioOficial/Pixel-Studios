@@ -87,7 +87,7 @@ class PetOverlayService : Service() {
         override fun run() {
             val now = android.os.SystemClock.uptimeMillis()
             if (petMood == "sleep") {
-                if (now >= sleepUntil) {
+                if ((scheduledSleep && !isSleepScheduleEnabled()) || now >= sleepUntil) {
                     wakePet()
                 }
             } else if (isSleepScheduleEnabled() && isInsideSleepWindow()) {
