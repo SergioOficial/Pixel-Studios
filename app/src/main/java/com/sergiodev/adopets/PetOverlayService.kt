@@ -209,7 +209,7 @@ class PetOverlayService : Service() {
         voiceTrack = null
         overlayHidden = getSharedPreferences("adopets_settings", MODE_PRIVATE).getBoolean("app_foreground", false)
         if (!overlayHidden) showPet()
-        handler.postDelayed(thinkLoop, 90_000L)
+        handler.postDelayed(thinkLoop, if (petTypeIsHamster()) 12_000L else 90_000L)
         handler.postDelayed(brainLoop, 500L)
         nextDecisionAt = android.os.SystemClock.uptimeMillis() + 2_000L
     }
@@ -444,9 +444,11 @@ class PetOverlayService : Service() {
         moving = false
         petMood = action
         petView?.mood = action
+        if (action == "run") chooseDestination()
         nextDecisionAt = android.os.SystemClock.uptimeMillis() + duration
         handler.postDelayed({
             if (petMood == action) {
+                moving = false
                 petMood = "idle"
                 petView?.mood = "idle"
                 nextDecisionAt = android.os.SystemClock.uptimeMillis() + Random.nextLong(2_000L, 4_000L)
