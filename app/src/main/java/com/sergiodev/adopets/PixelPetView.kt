@@ -21,6 +21,8 @@ class PixelPetView(context: Context) : View(context) {
         set(value) { field = value; invalidate() }
     var speed: Int = 1
         set(value) { field = value.coerceIn(0, 2); invalidate() }
+    var skin: String = "natural"
+        set(value) { field = value; invalidate() }
     var mood: String = "idle"
         set(value) { field = value; invalidate() }
 
@@ -51,7 +53,9 @@ class PixelPetView(context: Context) : View(context) {
         paint.shader = null
 
         drawTail(canvas, u, sleeping)
+        drawBackLegs(canvas, u, sleeping)
         drawBody(canvas, u, sleeping)
+        drawFrontLegs(canvas, u, sleeping)
         drawEars(canvas, u, sleeping)
         drawHead(canvas, u, sleeping)
         drawFace(canvas, u, sleeping)
@@ -61,14 +65,20 @@ class PixelPetView(context: Context) : View(context) {
         postInvalidateDelayed(when (speed) { 0 -> 100L; 2 -> 32L; else -> 55L })
     }
 
-    private fun coat(): Int = when (petType) {
-        "fox" -> 0xFFE9853D.toInt()
-        "bunny" -> 0xFFF3EAF5.toInt()
+    private fun coat(): Int = when {
+        petType == "fox" -> 0xFFE9853D.toInt()
+        petType == "bunny" && skin == "gray" -> 0xFFAAA6B7.toInt()
+        petType == "bunny" -> 0xFFF3EAF5.toInt()
+        skin == "black" -> 0xFF3B3545.toInt()
+        skin == "cream" -> 0xFFE9CFAF.toInt()
         else -> 0xFFD9A77F.toInt()
     }
-    private fun lightCoat(): Int = when (petType) {
-        "fox" -> 0xFFFFC078.toInt()
-        "bunny" -> 0xFFFFFFFF.toInt()
+    private fun lightCoat(): Int = when {
+        petType == "fox" -> 0xFFFFC078.toInt()
+        petType == "bunny" && skin == "gray" -> 0xFFD6D2DF.toInt()
+        petType == "bunny" -> 0xFFFFFFFF.toInt()
+        skin == "black" -> 0xFF777083.toInt()
+        skin == "cream" -> 0xFFFFE9CB.toInt()
         else -> 0xFFFFDDB7.toInt()
     }
     private fun belly(): Int = if (petType == "fox") 0xFFFFD9AF.toInt() else 0xFFFFF0DF.toInt()
@@ -87,6 +97,19 @@ class PixelPetView(context: Context) : View(context) {
         c.restore()
     }
 
+    private fun drawBackLegs(c: Canvas, u: Float, sleeping: Boolean) {
+        val stride = if (!sleeping && mood == "walk") sin(frame / 2.8f) * .95f * u else 0f
+        paint.color = if (petType == "fox") 0xFFC66A32.toInt() else if (skin == "black") 0xFF292532.toInt() else 0xFFB88D75.toInt()
+        c.save()
+        c.rotate(if (sleeping) -22f else 0f, 5.8f*u, 14.5f*u)
+        c.drawRoundRect(RectF(4.0f*u, 12.8f*u, 6.7f*u, 17.1f*u + stride), 1.1f*u, 1.1f*u, paint)
+        c.restore()
+        c.save()
+        c.rotate(if (sleeping) 22f else 0f, 12.8f*u, 14.5f*u)
+        c.drawRoundRect(RectF(11.3f*u, 12.8f*u, 14.0f*u, 17.1f*u - stride), 1.1f*u, 1.1f*u, paint)
+        c.restore()
+    }
+
     private fun drawBody(c: Canvas, u: Float, sleeping: Boolean) {
         val top = if (sleeping) 9.2f else 7.2f
         val bottom = if (sleeping) 16.5f else 16.8f
@@ -99,28 +122,31 @@ class PixelPetView(context: Context) : View(context) {
         paint.strokeWidth = .10f*u
         c.drawOval(RectF(3.2f*u, top*u, 15.2f*u, bottom*u), paint)
         paint.style = Paint.Style.FILL
-
         paint.shader = LinearGradient(6*u, 10*u, 12*u, 16*u,
             0xFFFFF8EC.toInt(), belly(), Shader.TileMode.CLAMP)
         if (sleeping) c.drawOval(RectF(5.8f*u, 11.2f*u, 13.1f*u, 16.1f*u), paint)
         else c.drawOval(RectF(6.2f*u, 10.3f*u, 12.4f*u, 15.5f*u), paint)
         paint.shader = null
+    }
 
-        // Patitas delanteras y traseras; juntas y recogidas al dormir.
-        paint.color = coat()
+    private fun drawFrontLegs(c: Canvas, u: Float, sleeping: Boolean) {
+        val phase = if (mood == "walk" && !sleeping) sin(frame / 2.8f) * 1.05f*u else 0f
+        paint.shader = LinearGradient(5*u, 13*u, 11*u, 17*u, lightCoat(), coat(), Shader.TileMode.CLAMP)
         if (sleeping) {
-            c.drawOval(RectF(4.1f*u, 14.1f*u, 8.2f*u, 16.5f*u), paint)
-            c.drawOval(RectF(10.2f*u, 14.1f*u, 14.2f*u, 16.5f*u), paint)
-            paint.color = belly()
-            c.drawOval(RectF(5.1f*u, 14.7f*u, 7.8f*u, 16.2f*u), paint)
-            c.drawOval(RectF(10.5f*u, 14.7f*u, 13.1f*u, 16.2f*u), paint)
+            c.drawRoundRect(RectF(5.2f*u, 13.7f*u, 8.3f*u, 16.8f*u), 1.25f*u, 1.25f*u, paint)
+            c.drawRoundRect(RectF(9.7f*u, 13.7f*u, 12.8f*u, 16.8f*u), 1.25f*u, 1.25f*u, paint)
         } else {
-            val stride = if (mood == "walk") sin(frame/2.8f)*.75f*u else 0f
-            c.drawRoundRect(RectF(4.1f*u, 14.1f*u, 7.2f*u, 17.1f*u), 1.1f*u, 1.1f*u, paint)
-            c.drawRoundRect(RectF(10.9f*u, 14.1f*u+stride, 14f*u, 17.1f*u+stride), 1.1f*u, 1.1f*u, paint)
-            paint.color = 0xFFFFEBDD.toInt()
-            c.drawOval(RectF(3.9f*u, 16*u, 7.3f*u, 17.2f*u), paint)
-            c.drawOval(RectF(10.7f*u, 16*u+stride, 14.1f*u, 17.2f*u+stride), paint)
+            c.drawRoundRect(RectF(6.0f*u, 12.7f*u + phase, 8.7f*u, 17.1f*u + phase), 1.15f*u, 1.15f*u, paint)
+            c.drawRoundRect(RectF(9.4f*u, 12.7f*u - phase, 12.1f*u, 17.1f*u - phase), 1.15f*u, 1.15f*u, paint)
+        }
+        paint.shader = null
+        paint.color = 0xFFFFEBDD.toInt()
+        if (sleeping) {
+            c.drawOval(RectF(5.5f*u, 15.1f*u, 8.2f*u, 16.8f*u), paint)
+            c.drawOval(RectF(9.8f*u, 15.1f*u, 12.5f*u, 16.8f*u), paint)
+        } else {
+            c.drawOval(RectF(5.8f*u, 15.9f*u + phase, 8.8f*u, 17.3f*u + phase), paint)
+            c.drawOval(RectF(9.3f*u, 15.9f*u - phase, 12.3f*u, 17.3f*u - phase), paint)
         }
     }
 
