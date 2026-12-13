@@ -34,6 +34,10 @@ jobs:
         run: |
           mkdir -p pwa/assets
           cp -R app/src/main/assets/pets pwa/assets/pets
+      - name: Install image converter
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y imagemagick
       - name: Generate iOS home-screen icon
         run: |
           convert pwa/icon.svg -resize 180x180 pwa/apple-touch-icon.png
