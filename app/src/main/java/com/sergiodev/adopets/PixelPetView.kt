@@ -70,7 +70,7 @@ class PixelPetView(context: Context) : View(context) {
         val sleeping = mood == "sleep"
         val airborne = mood == "jump" || mood == "fly"
         val walking = mood == "walk" || mood == "play" || mood == "run"
-        val gait = if (walking || airborne) sin(frame / if (mood == "run") 1.8f else 2.7f) else 0f
+        val gait = if (walking || airborne) sin(frame / (if (mood == "run") 1.8f else 2.7f)) else 0f
         val bob = when (mood) {
             "sleep" -> sin(frame / 17f) * .10f * u
             "play", "jump" -> abs(sin(frame / 3f)) * 1.05f * u
@@ -193,7 +193,7 @@ class PixelPetView(context: Context) : View(context) {
     }
 
     private fun drawFarLegs(c: Canvas, u: Float, gait: Float, sleeping: Boolean) {
-        val swing = if (sleeping) 0f else gait * if (mood == "fly" || mood == "jump") .28f else 1.05f
+        val swing = if (sleeping) 0f else gait * (if (mood == "fly" || mood == "jump") .28f else 1.05f)
         val tucked = mood == "fly" || mood == "jump"
         drawLeg(c, u, 5.2f, 12.1f, -swing, shade(base(), .68f), false, tucked)
         drawLeg(c, u, 12.1f, 11.9f, swing, shade(base(), .68f), false, tucked)
