@@ -27,8 +27,19 @@ import android.widget.TextView
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.random.Random
+import java.time.Duration
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
 
 class PetOverlayService : Service() {
+    companion object {
+        const val ACTION_SLEEP_NOW = "com.sergiodev.adopets.SLEEP_NOW"
+        const val ACTION_WAKE_NOW = "com.sergiodev.adopets.WAKE_NOW"
+        const val ACTION_DISABLE_SLEEP = "com.sergiodev.adopets.DISABLE_SLEEP"
+        const val ACTION_REFRESH_SLEEP = "com.sergiodev.adopets.REFRESH_SLEEP"
+    }
+
     private var windowManager: WindowManager? = null
     private var root: FrameLayout? = null
     private var petView: PixelPetView? = null
@@ -47,6 +58,7 @@ class PetOverlayService : Service() {
     private var energy = 78
     private var nextDecisionAt = 0L
     private var sleepUntil = 0L
+    private var scheduledSleep = false
     private var lastTouchAt = 0L
     private var verticalVelocity = 0f
     private var grounded = false
@@ -75,14 +87,11 @@ class PetOverlayService : Service() {
         override fun run() {
             val now = android.os.SystemClock.uptimeMillis()
             if (petMood == "sleep") {
-                if (now >= sleepUntil) {
-                    petMood = "wake"
-                    petView?.mood = "wake"
-                    playSound(ToneGenerator.TONE_PROP_ACK, 120)
-                    energy = (energy + 28).coerceAtMost(100)
-                    chooseDestination()
-                    nextDecisionAt = now + 5_000L
+                if ((scheduledSleep && !isSleepScheduleEnabled()) || now >= sleepUntil) {
+                    wakePet()
                 }
+            } else if (isSleepScheduleEnabled() && isInsideSleepWindow()) {
+                if (!bubbleVisible) startScheduledSleep()
             } else if (!bubbleVisible && now >= nextDecisionAt) {
                 makeAutonomousDecision(now)
             }
@@ -138,6 +147,57 @@ class PetOverlayService : Service() {
         handler.postDelayed(thinkLoop, 90_000L)
         handler.postDelayed(brainLoop, 500L)
         nextDecisionAt = android.os.SystemClock.uptimeMillis() + 2_000L
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        when (intent?.action) {
+            ACTION_SLEEP_NOW -> startSleeping(Long.MAX_VALUE, scheduled = false)
+            ACTION_WAKE_NOW -> wakePet()
+            ACTION_DISABLE_SLEEP -> {
+                if (scheduledSleep) wakePet()
+            }
+            ACTION_REFRESH_SLEEP -> {
+                nextDecisionAt = 0L
+            }
+        }
+        return START_STICKY
+    }
+
+    private fun isSleepScheduleEnabled(): Boolean =
+        getSharedPreferences("adopets_settings", MODE_PRIVATE)
+            .getBoolean("sleep_schedule_enabled", true)
+
+    private fun sleepStart(): LocalTime = LocalTime.of(22, 0)
+
+    private fun sleepEnd(): LocalTime = LocalTime.of(7, 0)
+
+    private fun isInsideSleepWindow(): Boolean {
+        val time = LocalTime.now()
+        return if (sleepStart().isAfter(sleepEnd())) {
+            !time.isBefore(sleepStart()) || time.isBefore(sleepEnd())
+        } else {
+            !time.isBefore(sleepStart()) && time.isBefore(sleepEnd())
+        }
+    }
+
+    private fun startScheduledSleep() {
+        val now = LocalDateTime.now()
+        val endDate = if (!now.toLocalTime().isBefore(sleepStart())) LocalDate.now().plusDays(1) else LocalDate.now()
+        val end = LocalDateTime.of(endDate, sleepEnd())
+        val duration = Duration.between(now, end).toMillis().coerceAtLeast(1_000L)
+        startSleeping(duration, scheduled = true)
+    }
+
+    private fun wakePet() {
+        scheduledSleep = false
+        petMood = "wake"
+        petView?.mood = "wake"
+        moving = false
+        energy = (energy + 28).coerceAtMost(100)
+        sleepUntil = 0L
+        playSound(ToneGenerator.TONE_PROP_ACK, 120)
+        chooseDestination()
+        nextDecisionAt = android.os.SystemClock.uptimeMillis() + 5_000L
     }
 
     private fun showPet() {
@@ -246,12 +306,13 @@ class PetOverlayService : Service() {
         }
     }
 
-    private fun startSleeping(duration: Long) {
+    private fun startSleeping(duration: Long, scheduled: Boolean = false) {
         petMood = "sleep"
+        scheduledSleep = scheduled
         moving = false
         verticalVelocity = 0f
         playSound(ToneGenerator.TONE_PROP_PROMPT, 170)
-        sleepUntil = android.os.SystemClock.uptimeMillis() + duration
+        sleepUntil = if (duration == Long.MAX_VALUE) Long.MAX_VALUE else android.os.SystemClock.uptimeMillis() + duration
         petView?.mood = "sleep"
         nextDecisionAt = sleepUntil
     }
