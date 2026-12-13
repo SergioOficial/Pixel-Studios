@@ -8,6 +8,8 @@ import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.graphics.Color
 import android.view.Gravity
@@ -28,6 +30,8 @@ class MainActivity : Activity() {
     private lateinit var prefs: SharedPreferences
     private lateinit var petNameInput: EditText
     private lateinit var careSummary: TextView
+    private lateinit var sleepLabel: TextView
+    private val uiHandler = Handler(Looper.getMainLooper())
     private var selectedPet = "cat"
     private var selectedSkin = "natural"
     private var selectedSize = 1
@@ -84,6 +88,15 @@ class MainActivity : Activity() {
             speed = selectedSpeed
         }
         content.addView(preview, LinearLayout.LayoutParams(-1, dp(190)))
+        sleepLabel = TextView(this).apply {
+            text = "🏠  Está descansando en su casita"
+            textSize = 13f
+            setTextColor(0xFFE8D8FF.toInt())
+            gravity = Gravity.CENTER
+            setPadding(dp(8), dp(5), dp(8), dp(5))
+            visibility = View.GONE
+        }
+        content.addView(sleepLabel, matchWrap())
         status = TextView(this).apply {
             text = "¡Hola! Tu mascota te estaba esperando."
             textSize = 14f
@@ -149,11 +162,13 @@ class MainActivity : Activity() {
         content.addView(careRow2, matchWrap())
         content.addView(actionButton("😴 Descansar en mi casita") {
             prefs.edit().putBoolean("manual_sleep", true).apply()
+            updatePreviewSleepState()
             sendControl("SLEEP")
             status.text = "Tu mascota se fue a dormir en su casita."
         }, matchWrap())
         content.addView(actionButton("☀️ Despertar") {
             prefs.edit().putBoolean("manual_sleep", false).apply()
+            updatePreviewSleepState()
             sendControl("WAKE")
             status.text = "¡Tu mascota ha despertado!"
         }, matchWrap())
@@ -272,6 +287,7 @@ class MainActivity : Activity() {
             if (start) sleepStart = formatted else sleepEnd = formatted
             prefs.edit().putString(if (start) "sleep_start" else "sleep_end", formatted).apply()
             notifyOverlaySettingsChanged()
+            updatePreviewSleepState()
             status.text = "Horario de sueño actualizado."
             recreate()
         }, parts[0].toInt(), parts[1].toInt(), true).show()
@@ -359,12 +375,42 @@ class MainActivity : Activity() {
     }
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
+    private val scheduleTicker = object : Runnable {
+        override fun run() {
+            updatePreviewSleepState()
+            uiHandler.postDelayed(this, 30_000L)
+        }
+    }
+
+    private fun updatePreviewSleepState() {
+        if (!::preview.isInitialized || !::sleepLabel.isInitialized) return
+        val manual = prefs.getBoolean("manual_sleep", false)
+        val scheduled = sleepScheduleEnabled && isWithinSleepWindow()
+        val sleeping = manual || scheduled
+        preview.mood = if (sleeping) "sleep" else "idle"
+        sleepLabel.visibility = if (sleeping) View.VISIBLE else View.GONE
+    }
+
+    private fun isWithinSleepWindow(): Boolean {
+        return try {
+            val now = LocalTime.now()
+            val start = LocalTime.parse(sleepStart, formatter)
+            val end = LocalTime.parse(sleepEnd, formatter)
+            if (start == end) false else if (start.isBefore(end)) !now.isBefore(start) && now.isBefore(end)
+            else !now.isBefore(start) || now.isBefore(end)
+        } catch (_: Exception) { false }
+    }
+
     override fun onResume() {
         super.onResume()
+        updatePreviewSleepState()
+        uiHandler.removeCallbacks(scheduleTicker)
+        uiHandler.post(scheduleTicker)
         sendBroadcast(Intent(PetOverlayService.ACTION_APP_VISIBILITY).setPackage(packageName).putExtra("visible", true))
     }
 
     override fun onStop() {
+        uiHandler.removeCallbacks(scheduleTicker)
         super.onStop()
         sendBroadcast(Intent(PetOverlayService.ACTION_APP_VISIBILITY).setPackage(packageName).putExtra("visible", false))
     }
