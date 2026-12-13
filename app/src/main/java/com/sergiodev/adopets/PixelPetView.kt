@@ -38,7 +38,7 @@ class PixelPetView(context: Context) : View(context) {
         val bounce = when (mood) {
             "sleep" -> sin(frame / 18f) * u * .25f
             "play" -> abs(sin(frame / 3.2f)) * u * 1.3f
-            "walk" -> abs(sin(frame / 2.8f)) * u * .65f
+            "walk", "climb" -> abs(sin(frame / 2.8f)) * u * .65f
             else -> sin(frame / 9f) * u * .25f
         }
         val originX = (width - 18f * u) / 2f
@@ -98,7 +98,7 @@ class PixelPetView(context: Context) : View(context) {
     }
 
     private fun drawBackLegs(c: Canvas, u: Float, sleeping: Boolean) {
-        val stride = if (!sleeping && mood == "walk") sin(frame / 2.8f) * .95f * u else 0f
+        val stride = if (!sleeping && (mood == "walk" || mood == "climb")) sin(frame / 2.8f) * .95f * u else 0f
         paint.color = if (petType == "fox") 0xFFC66A32.toInt() else if (skin == "black") 0xFF292532.toInt() else 0xFFB88D75.toInt()
         c.save()
         c.rotate(if (sleeping) -22f else 0f, 5.8f*u, 14.5f*u)
@@ -130,7 +130,7 @@ class PixelPetView(context: Context) : View(context) {
     }
 
     private fun drawFrontLegs(c: Canvas, u: Float, sleeping: Boolean) {
-        val phase = if (mood == "walk" && !sleeping) sin(frame / 2.8f) * 1.05f*u else 0f
+        val phase = if ((mood == "walk" || mood == "climb") && !sleeping) sin(frame / 2.8f) * 1.05f*u else 0f
         paint.shader = LinearGradient(5*u, 13*u, 11*u, 17*u, lightCoat(), coat(), Shader.TileMode.CLAMP)
         if (sleeping) {
             c.drawRoundRect(RectF(5.2f*u, 13.7f*u, 8.3f*u, 16.8f*u), 1.25f*u, 1.25f*u, paint)
