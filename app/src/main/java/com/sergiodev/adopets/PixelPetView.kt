@@ -90,7 +90,9 @@ class PixelPetView(context: Context) : View(context) {
         frame++
         stateFrame++
         val unit = (width.coerceAtMost(height) / 20f).coerceAtLeast(1f)
-        val bob = when (mood) {
+        val fixedRedDragonPose = petType == "dragon" && dragonSkin == "neon_red" &&
+            mood in setOf("idle", "rest", "sleep")
+        val bob = if (fixedRedDragonPose) 0f else when (mood) {
             "sleep" -> sin(frame / 19f) * .035f * unit
             "jump" -> abs(sin(stateFrame / 8f)) * .30f * unit
             "play" -> abs(sin(frame / 4f)) * .16f * unit
@@ -245,18 +247,26 @@ class PixelPetView(context: Context) : View(context) {
                 else -> pose(if (stateFrame / 30 % 2 == 0) "dragon neón azul animación simple 1.png" else "dragon neón azul animación simple 2.png")
             }
         } else {
+            // Los PNG nuevos son poses individuales: alternamos solo las de movimiento.
             when (mood) {
-                "fly", "walk", "run" -> looping(canvas, base + "dragón neón Rojo planes feliz rotativo mismo isquierda que derecha .png", 4, if (mood == "fly") 5 else 8, unit)
-                "jump" -> pose("dragón neón Rojo subida contenta.png")
-                "climb" -> looping(canvas, base + "dragón neón Rojo vuelo y subivida.png", 2, 8, unit)
-                "fall", "dive" -> pose("dragón neón Rojo subida o bajada viendo la espalda se rota.png")
+                "fly", "walk", "run" -> {
+                    val file = when ((stateFrame / if (mood == "fly") 6 else 9) % 3) {
+                        0 -> "red/dragon-red-fly-1.png"
+                        1 -> "red/dragon-red-fly-2.png"
+                        else -> "red/dragon-red-fly-3.png"
+                    }
+                    pose(file)
+                }
+                "jump" -> pose("red/dragon-red-rise-1.png")
+                "climb" -> pose(if (stateFrame / 7 % 2 == 0) "red/dragon-red-rise-1.png" else "red/dragon-red-rise-2.png")
+                "fall", "dive" -> pose("red/dragon-red-glide-low.png")
                 "sneeze" -> {
                     if (stateFrame < 24) once(canvas, base + "dragón neón Rojo comienza estornudo animación en 3.png", 3, 8, unit)
                     else pose("dragón neón Rojo Estornuda.png")
                 }
-                "play", "happy" -> pose("dragon neón Rojo vuelo simple.png")
+                "play", "happy" -> pose("red/dragon-red-happy.png")
                 "sleep", "rest", "idle" -> pose("dragón neón Rojo tranquilo y sentado.png")
-                "groom" -> pose("dragón neón Rojo vuelo en el lugar.png")
+                "groom" -> pose("red/dragon-red-glide-low.png")
                 else -> pose("dragón neón Rojo tranquilo y sentado.png")
             }
         }
