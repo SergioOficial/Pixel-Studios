@@ -60,6 +60,7 @@ struct ContentView: View {
     @State private var isMoving = true
     @State private var notificationsEnabled = true
     @State private var showAbout = false
+    @StateObject private var liveActivity = PetLiveActivityController()
 
     var body: some View {
         ZStack {
@@ -72,6 +73,7 @@ struct ContentView: View {
                     petStage
                     petPicker
                     moodPicker
+                    liveActivityControls
                     settings
                     footer
                 }
@@ -184,6 +186,32 @@ struct ContentView: View {
         }
     }
 
+
+    private var liveActivityControls: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            sectionTitle("MASCOTA EN OTRAS PANTALLAS")
+            Button {
+                Task {
+                    if #available(iOS 16.1, *) {
+                        await liveActivity.start(petName: selectedPet.rawValue, symbol: selectedPet.symbol, mood: mood.rawValue, isMoving: isMoving)
+                    }
+                }
+            } label: {
+                Label(liveActivity.isRunning ? "Actualizar mascota en vivo" : "Mostrar mascota en Dynamic Island", systemImage: "dot.circle.and.hand.point.up.left.fill")
+                    .font(.subheadline.bold()).frame(maxWidth: .infinity).padding(.vertical, 15)
+                    .background(selectedPet.tint.opacity(0.22), in: RoundedRectangle(cornerRadius: 16))
+            }.buttonStyle(.plain)
+            if liveActivity.isRunning {
+                Button("Ocultar mascota en vivo") {
+                    Task { if #available(iOS 16.1, *) { await liveActivity.stop() } }
+                }.font(.caption).foregroundStyle(.secondary)
+            }
+            if let message = liveActivity.message { Text(message).font(.caption).foregroundStyle(.secondary) }
+            Text("Visible en pantalla bloqueada y Dynamic Island en modelos compatibles.")
+                .font(.caption2).foregroundStyle(.white.opacity(0.5))
+        }
+    }
+
     private var settings: some View {
         VStack(alignment: .leading, spacing: 12) {
             sectionTitle("PREFERENCIAS")
@@ -244,6 +272,6 @@ private struct PetArtwork: View {
                 Image(systemName: pet.symbol).resizable().scaledToFit().padding(36).foregroundStyle(pet.tint)
             }
         }
-        .accessibilityLabel("Ilustración de (pet.rawValue)")
+        .accessibilityLabel("Ilustración de \\(pet.rawValue)")
     }
 }
