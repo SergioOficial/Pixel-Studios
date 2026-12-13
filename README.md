@@ -15,23 +15,23 @@
   </a>
 </p>
 
-## ADO Pets 0.10.0
+## ADO Pets 0.11.0
 
-- Gatito, zorrito y conejito rediseñados con volumen 2.5D, luces, sombras y formas redondeadas.
+- Gatito, zorrito y conejito con una apariencia 2.5D más volumétrica, cuatro patas visibles y zancada alternada al caminar.
 - Animaciones más vivas: parpadeo, cola, orejas, patas y pequeños movimientos de cabeza.
 - Las mascotas eligen por sí mismas a dónde ir y caminan con movimiento fluido por la pantalla.
 - Toman decisiones autónomas: pasear, jugar, acicalarse y dormir.
 - Tienen energía: la actividad la reduce y el descanso la recupera.
 - Al dormir se acurrucan, recogen las patas, bajan las orejas y cierran los ojos.
 - La mascota deja de caminar mientras duerme y despierta por sí sola.
-- Física sencilla de gravedad: caen, aterrizan con un rebote suave y pueden dar pequeños saltos.
-- Efectos de sonido para saltos, aterrizajes, caricias y cambios de estado, con interruptor para silenciarlos.
+- Gravedad opcional, desactivada por defecto; en modo caminante se desplazan por una zona segura para no tapar el teclado.
+- Sonidos configurables; los efectos de animales reales aún requieren integrar grabaciones independientes por especie.
 - Las peticiones aparecen en una burbuja separada que no tapa su cara.
 - Toca una petición para darle comida, jugar, acariciar, dormir, ver un truco, acompañar o pasear.
-- Elige entre gatito, zorrito y conejito.
+- Elige entre gatito, zorrito y conejito, con variantes de pelaje y nombre personalizado.
 - Personaliza tamaño y velocidad.
-- Coloca la mascota sobre otras aplicaciones y arrástrala por la pantalla.
-- Descubre otros dispositivos ADO Pets conectados a la misma red Wi-Fi e invita a sus mascotas.
+- Coloca la mascota sobre otras aplicaciones y arrástrala por la pantalla; la ventana flotante se oculta al abrir ADO Pets y vuelve al salir si estaba activada.
+- Cuida a tu mascota desde apartados de comida, juego, caricias, aseo y descanso. Configura el horario de sueño y su casita.
 - Actualizador integrado: descarga el APK y abre el instalador oficial de Android.
 
 ## Descargar
@@ -60,7 +60,7 @@ GitHub Actions utiliza estos secretos:
 ## Datos
 
 - **Paquete:** `com.sergiodev.adopets`
-- **Versión:** `0.10.0`
+- **Versión:** `0.11.0`
 - **Android mínimo:** 8.0 (API 26)
 - **Licencia:** MIT
 
