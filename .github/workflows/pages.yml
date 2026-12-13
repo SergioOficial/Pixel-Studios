@@ -51,6 +51,9 @@ jobs:
           test -s pwa/assets/pets/cat/gato-parado-mirando-alfrente-1.png
           test -s pwa/assets/pets/dog/perro1-frontal-sentado.png
           test -s pwa/assets/pets/dragon/dragon-frontal-animaciones.png
+          test -s pwa/assets/pets/hamster/hamster-idle.png
+          test -s pwa/assets/pets/hamster/hamster-eat-sunflower.png
+          test -s pwa/assets/pets/hamster/hamster-eat-cookie.png
           python -m json.tool pwa/manifest.webmanifest >/dev/null
       - name: Prepare Pages artifact
         uses: actions/upload-pages-artifact@v3

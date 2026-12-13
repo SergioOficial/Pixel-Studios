@@ -105,6 +105,7 @@ class PixelPetView(context: Context) : View(context) {
         when (petType) {
             "dog" -> drawDog(canvas, unit)
             "dragon" -> drawDragon(canvas, unit)
+            "hamster" -> drawHamster(canvas, unit)
             else -> drawCat(canvas, unit)
         }
         canvas.restore()
@@ -162,6 +163,35 @@ class PixelPetView(context: Context) : View(context) {
             "sleep", "rest", "groom", "wake" -> still(canvas, traditionalSit, unit)
             // Una sola pose estable: no alternar entre el sentado frontal y el sentado tradicional.
             else -> still(canvas, traditionalSit, unit)
+        }
+    }
+
+    private fun drawHamster(canvas: Canvas, unit: Float) {
+        when (mood) {
+            "eat_sunflower" -> still(canvas, "hamster/hamster-eat-sunflower.png", unit)
+            "eat_cookie" -> still(canvas, "hamster/hamster-eat-cookie.png", unit)
+            "sleep", "rest" -> still(canvas, "hamster/hamster-sleep.png", unit)
+            "jump" -> once(canvas, "hamster/hamster-jump.png", 1, 1, unit)
+            "fall" -> still(canvas, "hamster/hamster-fall.png", unit)
+            "trip" -> still(canvas, "hamster/hamster-trip.png", unit)
+            "walk" -> still(canvas, if (motionVertical) "hamster/hamster-back.png" else "hamster/hamster-side.png", unit)
+            "run", "fly" -> {
+                val frames = listOf("hamster/hamster-run-1.png", "hamster/hamster-run-2.png", "hamster/hamster-run-3.png")
+                still(canvas, frames[(stateFrame / 5) % frames.size], unit)
+            }
+            "fall" -> still(canvas, "hamster/hamster-fall.png", unit)
+            "trip" -> still(canvas, "hamster/hamster-trip.png", unit)
+            "gift" -> still(canvas, "hamster/hamster-gives-sunflower.png", unit)
+            "box" -> still(canvas, "hamster/hamster-box.png", unit)
+            "groom" -> still(canvas, "hamster/hamster-coffee.png", unit)
+            "sad" -> still(canvas, "hamster/hamster-sad.png", unit)
+            "angry" -> still(canvas, "hamster/hamster-angry.png", unit)
+            "happy" -> still(canvas, if (frame % 90 < 45) "hamster/hamster-happy-1.png" else "hamster/hamster-happy-2.png", unit)
+            "play" -> still(canvas, "hamster/hamster-happy-stars.png", unit)
+            else -> {
+                val blink = frame % 180 in 0..5
+                still(canvas, if (blink) "hamster/hamster-happy-2.png" else "hamster/hamster-idle.png", unit)
+            }
         }
     }
 

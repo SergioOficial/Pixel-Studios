@@ -52,7 +52,7 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         nsd = getSystemService(NSD_SERVICE) as NsdManager
         prefs = getSharedPreferences("adopets_settings", MODE_PRIVATE)
-        selectedPet = (prefs.getString("pet", "cat") ?: "cat").takeIf { it in setOf("cat", "dog", "dragon") } ?: "cat"
+        selectedPet = (prefs.getString("pet", "cat") ?: "cat").takeIf { it in setOf("cat", "dog", "dragon", "hamster") } ?: "cat"
         selectedSize = prefs.getInt("size", 1).coerceIn(0, 2)
         selectedSpeed = prefs.getInt("speed", 1).coerceIn(0, 2)
         soundEnabled = prefs.getBoolean("sound_enabled", false)
@@ -182,7 +182,7 @@ class MainActivity : Activity() {
 
     private fun buildPetsPage(content: LinearLayout) {
         addSection(content, "ELIGE TU MASCOTA")
-        listOf("Gatito" to "cat", "Perrito" to "dog", "Dragón" to "dragon").forEach { (label, type) ->
+        listOf("Gatito" to "cat", "Perrito" to "dog", "Dragón" to "dragon", "Hámster" to "hamster").forEach { (label, type) ->
             content.addView(actionButton(if (selectedPet == type) "✓ $label" else label) { choosePet(type) }, matchWrap())
         }
         addSection(content, "NOMBRE")
@@ -560,13 +560,14 @@ class MainActivity : Activity() {
     private fun choosePet(type: String) {
         selectedPet = type
         saveSettings()
-        status.text = "Mascota seleccionada: " + mapOf("cat" to "Gatito", "dog" to "Perrito", "dragon" to "Dragón")[type].orEmpty()
+        status.text = "Mascota seleccionada: " + mapOf("cat" to "Gatito", "dog" to "Perrito", "dragon" to "Dragón", "hamster" to "Hámster")[type].orEmpty()
         showPage("pets")
     }
 
     private fun defaultPetName() = when (selectedPet) {
         "dog" -> "Toby"
         "dragon" -> "Draco"
+        "hamster" -> "Nuez"
         else -> "Michi"
     }
 
