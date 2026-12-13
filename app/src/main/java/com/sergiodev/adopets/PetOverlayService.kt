@@ -216,7 +216,7 @@ class PetOverlayService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
-            ACTION_SLEEP_NOW -> startSleeping(Long.MAX_VALUE, scheduled = false)
+            ACTION_SLEEP_NOW -> { PetNeedsManager.act(this, "sleep"); startSleeping(Long.MAX_VALUE, scheduled = false) }
             ACTION_WAKE_NOW -> wakePet()
             ACTION_DISABLE_SLEEP -> {
                 if (scheduledSleep) wakePet()
@@ -352,6 +352,7 @@ class PetOverlayService : Service() {
 
     private fun fulfilRequest() {
         val request = activeRequest
+        PetNeedsManager.act(this, when (request.mood) { "eat_sunflower", "eat_cookie" -> "food"; "play" -> "play"; "sleep" -> "sleep"; else -> "pet" })
         when (request.mood) {
             "sleep" -> startSleeping(25_000L)
             "walk" -> { petMood = "walk"; chooseDestination() }
@@ -624,6 +625,7 @@ class PetOverlayService : Service() {
     private fun playSound(tone: Int, duration: Int = 120) = Unit
 
     private fun handleCare(kind: String) {
+        PetNeedsManager.act(this, kind)
         if (petMood == "sleep" && kind != "wake") wakePet()
         DailyMissionManager.record(this, "care")
         if (kind == "play") DailyMissionManager.record(this, "play")
