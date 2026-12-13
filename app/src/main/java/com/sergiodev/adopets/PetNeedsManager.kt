@@ -7,7 +7,7 @@ data class PetNeeds(
     val food: Int,
     val water: Int,
     val clean: Int,
-    val fun: Int,
+    val funLevel: Int,
     val energy: Int
 )
 
@@ -23,9 +23,9 @@ object PetNeedsManager {
         val food = (prefs.getInt("food", 85) - (hours * 3.0f).toInt()).coerceAtLeast(0)
         val water = (prefs.getInt("water", 90) - (hours * 4.0f).toInt()).coerceAtLeast(0)
         val clean = (prefs.getInt("clean", 90) - (hours * 1.4f).toInt()).coerceAtLeast(0)
-        val fun = (prefs.getInt("fun", 80) - (hours * 1.8f).toInt()).coerceAtLeast(0)
+        val funLevel = (prefs.getInt("fun", 80) - (hours * 1.8f).toInt()).coerceAtLeast(0)
         val energy = (prefs.getInt("energy", 85) - (hours * 2.0f).toInt()).coerceAtLeast(0)
-        save(context, PetNeeds(food, water, clean, fun, energy), now)
+        save(context, PetNeeds(food, water, clean, funLevel, energy), now)
         return PetNeeds(food, water, clean, fun, energy)
     }
 
@@ -35,9 +35,9 @@ object PetNeedsManager {
             "food" -> current.copy(food = (current.food + 35).coerceAtMost(100))
             "water" -> current.copy(water = (current.water + 38).coerceAtMost(100))
             "groom" -> current.copy(clean = (current.clean + 48).coerceAtMost(100))
-            "play" -> current.copy(fun = (current.fun + 32).coerceAtMost(100), energy = (current.energy - 15).coerceAtLeast(0))
+            "play" -> current.copy(funLevel = (current.funLevel + 32).coerceAtMost(100), energy = (current.energy - 15).coerceAtLeast(0))
             "sleep" -> current.copy(energy = (current.energy + 42).coerceAtMost(100))
-            "pet" -> current.copy(fun = (current.fun + 12).coerceAtMost(100))
+            "pet" -> current.copy(funLevel = (current.funLevel + 12).coerceAtMost(100))
             else -> current
         }
         save(context, next, System.currentTimeMillis())
@@ -49,7 +49,7 @@ object PetNeedsManager {
             .putInt("food", needs.food)
             .putInt("water", needs.water)
             .putInt("clean", needs.clean)
-            .putInt("fun", needs.fun)
+            .putInt("fun", needs.funLevel)
             .putInt("energy", needs.energy)
             .putLong(KEY_TIME, now)
             .apply()
