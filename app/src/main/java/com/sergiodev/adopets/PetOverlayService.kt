@@ -92,9 +92,9 @@ class PetOverlayService : Service() {
             val prefs = getSharedPreferences("adopets_settings", MODE_PRIVATE)
             if (now - lastCareTick >= 60_000L) {
                 val hunger = (prefs.getInt("hunger", 62) - 1).coerceAtLeast(0)
-                val fun = (prefs.getInt("fun", 55) - 1).coerceAtLeast(0)
+                val funLevel = (prefs.getInt("fun", 55) - 1).coerceAtLeast(0)
                 val clean = (prefs.getInt("clean", 85) - 1).coerceAtLeast(0)
-                prefs.edit().putInt("hunger", hunger).putInt("fun", fun).putInt("clean", clean).putInt("energy", energy).apply()
+                prefs.edit().putInt("hunger", hunger).putInt("fun", funLevel).putInt("clean", clean).putInt("energy", energy).apply()
                 lastCareTick = now
             }
             val manualSleep = prefs.getBoolean("manual_sleep", false)
