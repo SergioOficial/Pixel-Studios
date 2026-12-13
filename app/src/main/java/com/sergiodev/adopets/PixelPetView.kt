@@ -177,7 +177,7 @@ class PixelPetView(context: Context) : View(context) {
             "jump" -> still(canvas, "hamster/hamster-jump.png", unit)
             "fall" -> still(canvas, "hamster/hamster-fall.png", unit)
             "trip" -> still(canvas, "hamster/hamster-trip.png", unit)
-            "walk" -> looping(canvas, runFrames[(stateFrame / 8) % runFrames.size], 1, 1, unit)
+            "walk" -> still(canvas, if (motionVertical) "hamster/hamster-back.png" else "hamster/hamster-side.png", unit)
             "run", "fly" -> still(canvas, runFrames[(stateFrame / 4) % runFrames.size], unit)
             "gift" -> still(canvas, "hamster/hamster-gives-sunflower.png", unit)
             "box" -> still(canvas, "hamster/hamster-box.png", unit)
