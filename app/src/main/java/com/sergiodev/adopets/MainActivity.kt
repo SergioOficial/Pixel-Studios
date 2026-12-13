@@ -220,11 +220,8 @@ class MainActivity : Activity() {
         }
         content.addView(speeds, matchWrap())
         addSection(content, "PERSONALIDAD Y SONIDO")
-        content.addView(actionButton(if (soundEnabled) "Sonidos de mascotas: ACTIVADOS" else "Sonidos de mascotas: DESACTIVADOS") {
-            soundEnabled = !soundEnabled
-            saveSettings()
-            status.text = if (soundEnabled) "Sonidos activados: miau, guau y gruñido." else "Sonidos desactivados."
-            showPage("pets")
+        content.addView(actionButton("Voces naturales de mascotas: en preparación") {
+            status.text = "Las voces sintéticas están desactivadas. Se activarán con grabaciones reales de maullido, ladrido y rugido."
         }, matchWrap())
         content.addView(actionButton(if (gravityEnabled) "Gravedad: ACTIVADA" else "Gravedad: DESACTIVADA") {
             gravityEnabled = !gravityEnabled
