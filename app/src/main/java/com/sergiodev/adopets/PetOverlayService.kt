@@ -415,15 +415,6 @@ class PetOverlayService : Service() {
             moving = true
             return
         }
-        val localTarget = getSharedPreferences("adopets_settings", MODE_PRIVATE)
-        val targetAvailable = localTarget.getBoolean("screen_target_valid", false) &&
-            localTarget.getBoolean("screen_accessibility_enabled", false)
-        if (targetAvailable) {
-            targetX = (localTarget.getFloat("screen_target_x", 0f) - overlayWidth / 2f).coerceIn(0f, maxX.toFloat())
-            targetY = (localTarget.getFloat("screen_target_y", 0f) - overlayHeight * .72f).coerceIn(0f, safeFloor().toFloat())
-            moving = true
-            return
-        }
         targetX = Random.nextInt(0, maxX + 1).toFloat()
         targetY = if (getSharedPreferences("adopets_settings", MODE_PRIVATE).getBoolean("gravity_enabled", false)) {
             safeFloor().toFloat()
