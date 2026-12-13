@@ -19,9 +19,9 @@
 
 La versión web instalable está publicada en [GitHub Pages](https://sergiooficial.github.io/Pixel-Studios/). En iPhone se abre con Safari y se instala desde **Compartir → Añadir a pantalla de inicio**. No requiere Xcode ni firma de Apple. Esta versión web no sustituye las funciones nativas de Android ni ofrece mascota flotante sobre otras apps.
 
-## ADO Pets 0.20.4
+## ADO Pets 0.20.5
 
-El APK firmado de esta versión se publica en [Releases](https://github.com/SergioOficial/Pixel-Studios/releases/tag/v0.20.4) y el botón de descarga obtiene la última versión estable.
+El APK firmado de esta versión se publica en [Releases](https://github.com/SergioOficial/Pixel-Studios/releases/tag/v0.20.5) y el botón de descarga obtiene la última versión estable.
 
 Elige un gato, un perro, un dragón o un hámster, activa la mascota flotante y deja que explore la pantalla con movimientos y animaciones propios.
 
@@ -72,7 +72,7 @@ Elige un gato, un perro, un dragón o un hámster, activa la mascota flotante y 
 4. Confirma la instalación o actualización.
 
 ## Ficha técnica
-- **Versión:** 0.20.4
+- **Versión:** 0.20.5
 - **Paquete:** `com.sergiodev.adopets`
 - **Android mínimo:** 8.0 (API 26)
 - **Formato:** APK Android firmado
