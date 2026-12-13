@@ -116,10 +116,6 @@ class MainActivity : Activity() {
         ) {
             sleepScheduleEnabled = !sleepScheduleEnabled
             prefs.edit().putBoolean("sleep_schedule_enabled", sleepScheduleEnabled).apply()
-            val action = if (sleepScheduleEnabled) PetOverlayService.ACTION_REFRESH_SLEEP else PetOverlayService.ACTION_DISABLE_SLEEP
-            if (Settings.canDrawOverlays(this)) {
-                startForegroundService(Intent(this, PetOverlayService::class.java).setAction(action))
-            }
             status.text = if (sleepScheduleEnabled) "Horario activado: tu mascota dormirá de 22:00 a 07:00." else "Horario desactivado: tu mascota ya no dormirá automáticamente por la hora."
             recreate()
         }
