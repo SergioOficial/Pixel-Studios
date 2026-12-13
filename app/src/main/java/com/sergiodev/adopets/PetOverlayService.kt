@@ -334,7 +334,12 @@ class PetOverlayService : Service() {
             "sleep" -> startSleeping(25_000L)
             "walk" -> { petMood = "walk"; chooseDestination() }
             "play" -> { petMood = "play"; energy = (energy - 10).coerceAtLeast(0) }
-            "eat_sunflower", "eat_cookie" -> { petMood = request.mood; energy = (energy + 18).coerceAtMost(100); moving = false }
+            "eat_sunflower", "eat_cookie" -> {
+                petMood = request.mood
+                energy = (energy + 18).coerceAtMost(100)
+                moving = false
+                DailyMissionManager.record(this, "feed")
+            }
             else -> { petMood = "happy"; energy = (energy + 5).coerceAtMost(100) }
         }
         petView?.mood = petMood
@@ -350,6 +355,27 @@ class PetOverlayService : Service() {
         energy = (energy - Random.nextInt(1, 4)).coerceAtLeast(0)
         when {
             energy <= 18 -> startSleeping(Random.nextLong(28_000L, 46_000L))
+            petTypeIsHamster() -> {
+                when (Random.nextInt(100)) {
+                    in 0..15 -> {
+                        if (grounded) jump(500f) else hamsterAction("run", 2_000L)
+                        nextDecisionAt = now + 2_200L
+                    }
+                    in 16..27 -> hamsterAction("trip", 1_700L)
+                    in 28..38 -> hamsterAction("box", 2_700L)
+                    in 39..49 -> hamsterAction("gift", 2_500L)
+                    in 50..63 -> hamsterAction("happy", 2_000L)
+                    in 64..76 -> hamsterAction("groom", 2_600L)
+                    in 77..85 -> hamsterAction("sad", 1_800L)
+                    else -> {
+                        petMood = if (Random.nextBoolean()) "walk" else "run"
+                        petView?.mood = petMood
+                        DailyMissionManager.record(this@PetOverlayService, "explore")
+                        chooseDestination()
+                        nextDecisionAt = now + Random.nextLong(5_000L, 9_000L)
+                    }
+                }
+            }
             petTypeIsDragon() && Random.nextInt(100) < 48 -> {
                 petMood = "fly"
                 petView?.mood = "fly"
@@ -366,6 +392,7 @@ class PetOverlayService : Service() {
             }
             Random.nextInt(100) < 28 -> {
                 petMood = "play"
+                DailyMissionManager.record(this@PetOverlayService, "play")
                 moving = false
                 petView?.mood = "play"
                 energy = (energy - 8).coerceAtLeast(0)
@@ -379,6 +406,20 @@ class PetOverlayService : Service() {
                 nextDecisionAt = now + Random.nextLong(7_000L, 13_000L)
             }
         }
+    }
+
+    private fun hamsterAction(action: String, duration: Long) {
+        moving = false
+        petMood = action
+        petView?.mood = action
+        nextDecisionAt = android.os.SystemClock.uptimeMillis() + duration
+        handler.postDelayed({
+            if (petMood == action) {
+                petMood = "idle"
+                petView?.mood = "idle"
+                nextDecisionAt = android.os.SystemClock.uptimeMillis() + Random.nextLong(2_000L, 4_000L)
+            }
+        }, duration)
     }
 
     private fun startSleeping(duration: Long, scheduled: Boolean = false) {
@@ -512,13 +553,17 @@ class PetOverlayService : Service() {
                     lastLandingSoundAt = now
                 }
             }
-            if (petMood == "jump") {
+            if (petMood == "jump" || petMood == "fall") {
                 petMood = "idle"
                 petView?.mood = "idle"
                 nextDecisionAt = android.os.SystemClock.uptimeMillis() + 1_200L
             }
         } else {
             grounded = false
+            if (petTypeIsHamster() && petMood == "jump" && verticalVelocity > 0f) {
+                petMood = "fall"
+                petView?.mood = "fall"
+            }
         }
         windowManager?.updateViewLayout(view, params)
     }
@@ -540,6 +585,8 @@ class PetOverlayService : Service() {
 
     private fun handleCare(kind: String) {
         if (petMood == "sleep" && kind != "wake") wakePet()
+        DailyMissionManager.record(this, "care")
+        if (kind == "play") DailyMissionManager.record(this, "play")
         when (kind) {
             "food" -> { energy = (energy + 24).coerceAtMost(100); petMood = "happy"; bubble?.text = "¡Qué rico! Gracias por la comida 🥕" }
             "water" -> { energy = (energy + 12).coerceAtMost(100); petMood = "happy"; bubble?.text = "¡Agüita fresca! 💧" }
@@ -611,6 +658,7 @@ class PetOverlayService : Service() {
                         fulfilRequest()
                     } else {
                         if (petMood != "sleep") playSound(0, 100)
+                        DailyMissionManager.record(this@PetOverlayService, "care")
                         energy = (energy + 4).coerceAtMost(100)
                         moving = false
                         petMood = "happy"
