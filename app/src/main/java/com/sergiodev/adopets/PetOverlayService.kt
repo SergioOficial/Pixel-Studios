@@ -540,6 +540,14 @@ class PetOverlayService : Service() {
         }
     }
 
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.getBooleanExtra("app_visible", false) == true) {
+            appVisible = true
+            root?.visibility = View.GONE
+        }
+        return START_STICKY
+    }
+
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
         if (visitReceiverRegistered) runCatching { unregisterReceiver(visitReceiver) }
