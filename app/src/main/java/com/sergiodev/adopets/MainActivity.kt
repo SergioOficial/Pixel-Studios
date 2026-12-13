@@ -20,6 +20,7 @@ import android.view.Gravity
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import org.json.JSONObject
@@ -95,7 +96,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             setPadding(0, dp(5), 0, 0)
         }
-        listOf("Loopy" to "home", "Mascotas" to "pets", "Eventos" to "events", "Visitas" to "visits", "Créditos" to "credits").forEach { (label, page) ->
+        listOf("Loopy" to "home", "Cuidados" to "care", "Mascotas" to "pets", "Eventos" to "events", "Visitas" to "visits", "Créditos" to "credits").forEach { (label, page) ->
             bottom.addView(actionButton(label, label) { showPage(page) }, LinearLayout.LayoutParams(0, dp(48), 1f))
         }
         root.addView(bottom)
@@ -117,6 +118,7 @@ class MainActivity : Activity() {
             setPadding(dp(2), dp(4), dp(2), dp(10))
         }
         when (page) {
+            "care" -> buildCarePage(content)
             "pets" -> buildPetsPage(content)
             "events" -> buildEventsPage(content)
             "visits" -> buildVisitsPage(content)
@@ -168,6 +170,7 @@ class MainActivity : Activity() {
             status.text = "Mascota flotante desactivada."
         }, weighted())
         content.addView(row1, matchWrap())
+        content.addView(actionButton("Ver necesidades y cuidados") { showPage("care") }, matchWrap())
         addSection(content, "CUIDAR Y JUGAR")
         val care1 = horizontalRow()
         care1.addView(actionButton("Comida") { care("food") }, weighted())
@@ -180,6 +183,90 @@ class MainActivity : Activity() {
         care2.addView(actionButton("Dormir") { sendPetAction(PetOverlayService.ACTION_SLEEP_NOW) }, weighted())
         content.addView(care2, matchWrap())
         content.addView(actionButton("Despertar mascota") { sendPetAction(PetOverlayService.ACTION_WAKE_NOW) }, matchWrap())
+    }
+
+    private fun buildCarePage(content: LinearLayout) {
+        val needs = PetNeedsManager.read(this)
+        val name = prefs.getString("pet_name", defaultPetName()) ?: defaultPetName()
+        addSection(content, "CUIDADOS DE $name".uppercase())
+        content.addView(TextView(this).apply {
+            text = "Cuida sus necesidades como en un juego de mascota virtual. Los indicadores bajan poco a poco incluso cuando no estás jugando."
+            textSize = 12f
+            setTextColor(muted)
+            setPadding(dp(8), dp(4), dp(8), dp(10))
+        }, matchWrap())
+        addNeedBar(content, "🍎 Alimentación", needs.food)
+        addNeedBar(content, "💧 Agua", needs.water)
+        addNeedBar(content, "🫧 Higiene", needs.clean)
+        addNeedBar(content, "🎾 Diversión", needs.fun)
+        addNeedBar(content, "⚡ Energía", needs.energy)
+        val warning = when {
+            needs.food < 20 -> "Tiene mucha hambre. Dale algo de comer."
+            needs.water < 20 -> "Tiene sed. Recuerda darle agua."
+            needs.clean < 20 -> "Necesita un baño o aseo."
+            needs.energy < 20 -> "Está agotado. Déjalo dormir."
+            needs.fun < 20 -> "Está aburrido. Juega un rato con él."
+            else -> "¡Está bastante bien! Sigue cuidándolo."
+        }
+        content.addView(TextView(this).apply {
+            text = warning
+            textSize = 13f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(if (needs.food < 20 || needs.water < 20 || needs.clean < 20 || needs.energy < 20 || needs.fun < 20) 0xFFFFC36B.toInt() else 0xFF8BE0A0.toInt())
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            setBackgroundColor(panel)
+        }, matchWrap())
+        addSection(content, "ATENDER")
+        val row1 = horizontalRow()
+        row1.addView(actionButton("Dar comida") { care("food"); showPage("care") }, weighted())
+        row1.addView(actionButton("Dar agua") { care("water"); showPage("care") }, weighted())
+        content.addView(row1, matchWrap())
+        val row2 = horizontalRow()
+        row2.addView(actionButton("Jugar") { care("play"); showPage("care") }, weighted())
+        row2.addView(actionButton("Asear") { care("groom"); showPage("care") }, weighted())
+        content.addView(row2, matchWrap())
+        val row3 = horizontalRow()
+        row3.addView(actionButton("Dormir") {
+            PetNeedsManager.act(this, "sleep")
+            sendPetAction(PetOverlayService.ACTION_SLEEP_NOW)
+            showPage("care")
+        }, weighted())
+        row3.addView(actionButton("Acariciar") { care("pet"); showPage("care") }, weighted())
+        content.addView(row3, matchWrap())
+        content.addView(actionButton("Actualizar indicadores") { showPage("care") }, matchWrap())
+    }
+
+    private fun addNeedBar(content: LinearLayout, label: String, value: Int) {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(10), dp(8), dp(10), dp(8))
+            setBackgroundColor(panel)
+        }
+        row.addView(TextView(this).apply {
+            text = label
+            textSize = 13f
+            setTextColor(Color.WHITE)
+        }, LinearLayout.LayoutParams(dp(112), -2))
+        val bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 100
+            progress = value
+            progressTintList = android.content.res.ColorStateList.valueOf(
+                when {
+                    value < 25 -> 0xFFE66D78.toInt()
+                    value < 55 -> 0xFFFFC36B.toInt()
+                    else -> 0xFF8BE0A0.toInt()
+                }
+            )
+        }
+        row.addView(bar, LinearLayout.LayoutParams(0, dp(10), 1f))
+        row.addView(TextView(this).apply {
+            text = "$value%"
+            textSize = 12f
+            setTextColor(Color.WHITE)
+            gravity = Gravity.END
+        }, LinearLayout.LayoutParams(dp(42), -2))
+        content.addView(row, matchWrap())
     }
 
     private fun buildPetsPage(content: LinearLayout) {
@@ -643,6 +730,7 @@ class MainActivity : Activity() {
     }
 
     private fun care(kind: String) {
+        PetNeedsManager.act(this, kind)
         if (!prefs.getBoolean("overlay_enabled", false)) {
             status.text = "Activa primero la mascota flotante."
             return
