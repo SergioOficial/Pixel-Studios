@@ -5,8 +5,8 @@
 </p>
 
 <p align="center">
-  <b>Un pequeño compañero con cuerpo, personalidad y vida propia.</b><br>
-  <sub>Android · Personajes completos con volumen 2.5D · Animación autónoma</sub>
+  <b>Compañeros virtuales con cuerpo, personalidad y vida propia.</b><br>
+  <sub>Android · Mascotas animadas 2.5D · Movimiento autónomo</sub>
 </p>
 
 <p align="center">
@@ -15,56 +15,46 @@
   </a>
 </p>
 
-## ADO Pets 0.11.0
+## ADO Pets 0.13.0
 
-ADO Pets coloca una mascota virtual sobre las demás aplicaciones. No es solamente una cara: cada personaje se representa como un animal de cuerpo completo, con cabeza, torso, patas, cola y orejas, y puede desplazarse, jugar y descansar.
+Adopta un compañero que vive sobre tu pantalla, se mueve por su cuenta, juega, descansa y reacciona a tus cuidados.
 
-### Mascotas y apariencia
-- Gatito, zorrito y conejito seleccionables.
-- Personajes de cuerpo completo: cabeza, cuello, cuerpo, vientre, patas delanteras y traseras, cola y orejas.
-- Capas de color, luces, sombras y degradados para dar volumen y profundidad al pelaje.
-- Rasgos propios para cada animal: colores, hocico, bigotes, interior de las orejas y forma de la cola.
-- Parpadeo, inclinación de cabeza, movimiento de orejas y cola.
-- El gatito incluye detalles decorativos y expresiones animadas.
-- Vista previa de la mascota dentro de la aplicación.
+### Elige tu mascota
+- **Siete especies:** gatito, zorrito, conejito, perrito, panda, mapache y dragoncito.
+- Tres variantes de apariencia para personalizar el pelaje y los colores.
+- Nombre personalizable.
+- Personajes de cuerpo completo con volumen 2.5D, luces, sombras, hocico, cola y cuatro patas.
+- Orejas, colas y detalles visuales distintos según la especie.
 
-### Movimiento y comportamiento autónomo
-- La mascota decide por sí misma cuándo caminar, jugar, acicalarse o dormir.
-- Elige destinos distintos en la pantalla y se desplaza con movimiento continuo.
-- Velocidad configurable: tranquila, normal o rápida.
-- Al caminar mueve las patas; al jugar da pequeños saltos y cambia su animación.
-- Puede detenerse para descansar y después volver a explorar.
-- La energía disminuye con la actividad y se recupera al dormir.
-- Si está cansada, puede decidir dormir sin que tengas que ordenárselo.
+### Personalidad y movimiento
+- Decisiones autónomas: pasear, jugar, asearse, descansar y dormir.
+- Movimiento ágil con velocidad configurable.
+- Animaciones de patas, cabeza, orejas, cola y parpadeo.
+- Energía que cambia con la actividad y se recupera al descansar.
+- Al dormir se acurruca, recoge las patas y se refugia en su casita.
 
-### Sueño y descanso
-- Al dormir recoge las patas, baja las orejas cuando corresponde, se acurruca y cierra los ojos.
-- La mascota deja de caminar mientras duerme.
-- Horario nocturno activado por defecto: **22:00–07:00**, usando la hora local del teléfono.
-- Puedes activar o desactivar el horario desde los ajustes.
-- Si desactivas el horario mientras duerme por programación, despierta.
-- Controles independientes **Dormir ahora** y **Despertar**.
-- Desactivar el horario no elimina el sueño autónomo por cansancio ni el descanso manual.
+### Cuidados
+- Comida y agua para recuperar energía.
+- Juego, aseo y caricias con reacciones.
+- Controles para dormir y despertar manualmente.
+- Peticiones ocasionales que puedes atender tocando la burbuja.
 
-### Física, sonidos e interacción
-- Gravedad sencilla: cae hasta el borde inferior de la pantalla y aterriza con un rebote suave.
-- Puede dar pequeños saltos al tocarla o durante el juego.
-- Sonidos para saltos, aterrizajes, caricias y cambios de estado.
-- Interruptor para activar o silenciar los sonidos.
-- Puedes arrastrar la mascota y colocarla sobre otras aplicaciones.
-- Las burbujas de peticiones aparecen separadas del personaje para no cubrirle la cara.
-- Toca una petición para responder: comida, juego, caricias, dormir, trucos, compañía o paseo.
-- La mascota muestra una reacción al completar cada petición.
+### Física, sonido y pantalla
+- Gravedad opcional, desactivada por defecto.
+- Caídas, aterrizajes con rebote y pequeños saltos.
+- Efectos de sonido con variaciones por especie y control para silenciarlos.
+- Arrastra la mascota y colócala sobre otras aplicaciones.
+- El overlay se oculta al abrir ADO Pets y vuelve al salir si está activado.
+- Zona inferior reservada para reducir interferencias con el teclado.
 
-### Mascotas cercanas
-- Busca otros dispositivos ADO Pets en la misma red Wi-Fi.
-- Puedes enviar invitaciones para que las mascotas se saluden, jueguen o descansen juntas.
-- Las invitaciones pueden aceptarse o rechazarse desde la notificación.
+### Sueño y compañía
+- Horario automático activado por defecto: **22:00–07:00**, según la hora local.
+- Puedes apagar el horario sin perder los controles manuales ni el descanso por cansancio.
+- Busca otros dispositivos ADO Pets en la misma red Wi-Fi e invita a sus mascotas para saludarse, jugar o descansar juntas.
 
 ### Actualizaciones
-- La aplicación comprueba si hay una versión nueva.
-- Puede descargar el APK actualizado y abrir el instalador del sistema Android.
-- Android solicita confirmación para instalar la actualización.
+- Actualizador integrado para comprobar nuevas versiones, descargar el APK y abrir el instalador oficial de Android.
+- Android solicita confirmación antes de instalar una actualización.
 
 ## Descargar e instalar
 
@@ -78,7 +68,7 @@ ADO Pets coloca una mascota virtual sobre las demás aplicaciones. No es solamen
 4. Confirma la instalación o actualización.
 
 ## Información
-- **Versión publicada:** 0.11.0
+- **Versión:** 0.13.0
 - **Paquete:** `com.sergiodev.adopets`
 - **Android mínimo:** 8.0 (API 26)
 - **Licencia:** MIT
