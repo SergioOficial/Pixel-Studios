@@ -5,8 +5,8 @@
 </p>
 
 <p align="center">
-  <b>Pequeños compañeros virtuales que cobran vida en tu pantalla.</b><br>
-  <sub>Android · Mascotas animadas 2.5D · Sonido y movimiento autónomo</sub>
+  <b>Compañeros virtuales con cuerpo, personalidad y vida propia.</b><br>
+  <sub>Android · Mascotas animadas con volumen 2.5D · Movimiento autónomo</sub>
 </p>
 
 <p align="center">
@@ -15,35 +15,53 @@
   </a>
 </p>
 
-## ADO Pets 0.11.0
+## ADO Pets 0.12.0
 
-Tus mascotas tienen personalidad y realizan actividades por su cuenta. Pueden pasear, jugar, descansar y reaccionar a lo que sucede en la pantalla.
+### Mascotas con cuerpo y volumen
+- Gatitos, zorritos y conejitos rediseñados en perspectiva 2.5D, con volumen, luces y sombras.
+- Cuerpo completo: cabeza, hocico, pecho, cola y cuatro patas diferenciadas.
+- Variantes de pelaje y apariencia para cada especie.
+- Ponle un nombre a tu compañero.
+- Animaciones de caminar, mover las patas, balancear la cola, parpadear y reaccionar.
+- Al dormir se acurruca y se refugia visualmente en su casita.
 
-### Mascotas y animaciones
-- Gatito, zorrito y conejito con apariencia 2.5D.
-- Movimientos naturales: caminar, saltar, parpadear y mover la cola, orejas y patas.
-- Comportamientos autónomos: eligen cuándo pasear, jugar, acicalarse o dormir.
-- Al dormir se acurrucan, recogen las patas y cierran los ojos.
-- Sistema de energía: la actividad consume energía y el descanso la recupera.
+### Personalidad y movimiento
+- Las mascotas toman decisiones autónomas: pasear, jugar, asearse y descansar.
+- Movimiento ágil por la pantalla y reacciones al tocarlas, acariciarlas o arrastrarlas.
+- Sistema de energía que cambia con las actividades y el descanso.
+- Ajustes de tamaño y velocidad de animación.
+- Se reserva una franja inferior de pantalla para reducir las interferencias con el teclado.
 
-### Mundo interactivo
-- Gravedad sencilla, caídas, aterrizajes con rebote suave y pequeños saltos.
-- Efectos de sonido para saltos, aterrizajes, caricias y cambios de estado.
-- Control para activar o silenciar los sonidos.
-- Arrastra a tu mascota y colócala sobre otras aplicaciones.
-- Ajusta el tamaño y la velocidad.
-- Interactúa con sus peticiones: dale comida, juega, acaríciala, acompáñala o invítala a pasear.
+### Cuidados
+- **Comida:** recupera energía.
+- **Agua:** ayuda a recuperar energía.
+- **Juego:** activa el comportamiento de juego.
+- **Aseo:** permite que la mascota se acicale.
+- **Caricias:** reacciona al contacto.
+- **Descanso:** puedes dormirla o despertarla manualmente.
 
-### Horario de sueño
+### Sueño y física
 - Horario nocturno activado de forma predeterminada: **22:00–07:00**, según la hora local del teléfono.
-- Puedes activar o desactivar el horario desde los ajustes.
-- Si desactivas el horario mientras la mascota duerme por él, se despierta.
-- También puedes usar **Dormir ahora** y **Despertar** cuando quieras.
-- El cansancio autónomo sigue funcionando aunque desactives el horario.
+- La mascota descansa en su casita, sin movimiento ni sonidos.
+- Puedes desactivar el horario desde los ajustes sin perder los controles manuales de sueño.
+- La gravedad es opcional y viene desactivada por defecto.
+- Cuando activas la gravedad, puede caer y rebotar suavemente al aterrizar.
 
-### Conexión y actualizaciones
+### Sonidos
+- Efectos de interacción y movimiento con variaciones según la especie.
+- Interruptor para activar o silenciar los sonidos.
+- Durante el sueño permanece en silencio.
+
+### Mascota flotante y visitas
+- La mascota puede permanecer sobre otras aplicaciones.
+- Se oculta mientras estás dentro de ADO Pets y vuelve a aparecer al salir si la dejaste activada.
+- Puedes arrastrarla por la pantalla.
 - Descubre otros dispositivos ADO Pets conectados a la misma red Wi-Fi e invita a sus mascotas.
-- Actualizador integrado para consultar nuevas versiones, descargar el APK y abrir el instalador de Android.
+- Las invitaciones se aceptan o rechazan desde una notificación.
+
+### Actualizaciones
+- Actualizador integrado para consultar nuevas versiones, descargar el APK y abrir el instalador oficial de Android.
+- Android solicita confirmación antes de instalar una actualización.
 
 ## Descargar e instalar
 
@@ -56,10 +74,8 @@ Tus mascotas tienen personalidad y realizan actividades por su cuenta. Pueden pa
 3. Si Android lo solicita, permite la instalación desde esa fuente.
 4. Confirma la instalación o actualización.
 
-Android muestra una confirmación antes de instalar aplicaciones descargadas.
-
 ## Información
-- **Versión:** 0.11.0
+- **Versión:** 0.12.0
 - **Paquete:** `com.sergiodev.adopets`
 - **Android mínimo:** 8.0 (API 26)
 - **Licencia:** MIT
