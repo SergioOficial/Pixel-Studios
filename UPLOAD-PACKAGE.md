@@ -3,8 +3,8 @@
 ## Datos de la aplicación
 
 - **Nombre:** ADO Pets
-- **Versión:** 0.20.3
-- **Version code:** 24
+- **Versión:** 0.20.4
+- **Version code:** 25
 - **Identificador del paquete:** `com.sergiodev.adopets`
 - **Sistema:** Android 8.0 o superior (API 26+)
 - **Formato:** APK de lanzamiento firmado
@@ -50,12 +50,12 @@ Consulta los avisos publicados desde el repositorio del proyecto en la bandeja i
 
 ADO Pets es un proyecto de mascotas virtuales para personalizar tu experiencia en Android. ¡Elige tu compañero y deja que explore tu pantalla!
 
-## Novedades de la versión 0.20.3
+## Novedades de la versión 0.20.4
 
 - ¡Nuevo hámster añadido al catálogo!
-- Nuevas animaciones de reposo, carrera, salto, caída, sueño, emociones y poses especiales.
-- El hámster puede pedir semillas de girasol o galletas; al tocarlo, aparece comiendo el alimento solicitado.
-- Se incorporan los recursos gráficos del hámster organizados en su propia carpeta.
+- Nuevas secuencias de caminar, correr, saltar, caer, tropezar, jugar con una caja, regalar una flor, asearse y expresar emociones.
+- El hámster puede pedir semillas de girasol o galletas; al tocarlo, aparece comiendo el alimento solicitado. Sus animaciones de caminar, correr, saltar, caída, tropiezo, sueño, alegría, enfado y acciones especiales están conectadas al comportamiento.
+- Se incorporan los aspectos neón rojo y azul del dragón, cada PNG separado y asignado a su animación. El rojo se desbloquea con misiones diarias y el azul es una recompensa exclusiva del evento.
 - Mejoras y ajustes de la versión Android y de la experiencia web.
 
 ## Palabras clave sugeridas
@@ -101,11 +101,11 @@ No describas la función de Accesibilidad como lectura de mensajes privados ni c
 - Clasificación por edades que corresponda según el cuestionario de Uptodown.
 - URL de política de privacidad, si la consola la exige. No se debe inventar una URL: hay que publicar una política real antes de introducirla.
 - Confirmar las respuestas sobre anuncios y compras integradas en función de la compilación que se vaya a enviar.
-- Subir el APK firmado correspondiente a la versión 0.20.3, no un APK de depuración.
+- Subir el APK firmado correspondiente a la versión 0.20.4, no un APK de depuración.
 
 ## Pasos finales de publicación
 
-1. Descargar `ADO-Pets.apk` de la sección Assets de la versión `v0.20.3`.
+1. Descargar `ADO-Pets.apk` de la sección Assets de la versión `v0.20.4`.
 2. Descargar `ADO-Pets-icon.png` y `ADO-Pets-featured.png` de esa misma publicación.
 3. Tomar y adjuntar capturas reales de la versión Android.
 4. Crear o completar la ficha en la consola de desarrolladores de Uptodown.
@@ -117,7 +117,7 @@ La ficha queda preparada, pero la publicación en Uptodown requiere que el titul
 ## Enlaces
 
 - Repositorio: https://github.com/SergioOficial/Pixel-Studios
-- Última versión: https://github.com/SergioOficial/Pixel-Studios/releases/tag/v0.20.3
+- Última versión: https://github.com/SergioOficial/Pixel-Studios/releases/tag/v0.20.4
 - Descarga directa del APK: https://github.com/SergioOficial/Pixel-Studios/releases/latest/download/ADO-Pets.apk
 - Guía de publicación de Uptodown: https://support.uptodown.com/hc/es/articles/360053260491-C%C3%B3mo-publicar-una-app-en-Uptodown
 - Criterios de publicación de Uptodown: https://support.uptodown.com/hc/es/articles/360052792972-Criterios-de-publicaci%C3%B3n-de-apps-en-Uptodown

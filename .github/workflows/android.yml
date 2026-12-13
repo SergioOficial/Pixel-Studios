@@ -78,19 +78,19 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.20.3
+          tag_name: v0.20.4
           target_commitish: ${{ github.sha }}
-          name: ADO Pets 0.20.3
+          name: ADO Pets 0.20.4
           body: |
-            ## ADO Pets 0.20.3 — ¡Llegó el hámster! 🐹
+            ## ADO Pets 0.20.4 — Dragones neón y hámster mejorado
 
-            - Nueva mascota hámster, disponible junto al gato, perro y dragón.
-            - 20 PNG del hámster organizados en su propia carpeta.
-            - Interacciones para comer semillas de girasol y galletas al tocarlo cuando las pide.
-            - Animaciones de reposo, carrera, salto, caída, sueño y emociones.
-            - Actualización disponible para Android y PWA.
+            - Dos aspectos nuevos del dragón: neón rojo y neón azul, con cada PNG separado y animaciones de vuelo, subida, picada, aterrizaje y estornudo.
+            - Neón rojo desbloqueable con misiones diarias; neón azul exclusivo del evento.
+            - Hámster con secuencias de caminar, correr, saltar, caída, tropiezo, caja, regalo, aseo, emociones y sueño.
+            - Al pedir semillas de girasol o galletas, tocarlo reproduce la animación de comida.
+            - Progreso de misiones diarias y recompensas persistentes.
 
-            APK Android firmado incluido. La etiqueta v0.20.3 se crea automáticamente por GitHub Actions.
+            APK Android firmado incluido. La etiqueta v0.20.4 se crea automáticamente por GitHub Actions.
           draft: false
           prerelease: false
           make_latest: true

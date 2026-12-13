@@ -23,6 +23,8 @@ class PixelPetView(context: Context) : View(context) {
         set(value) { field = value.coerceIn(0, 2); invalidate() }
     var mood: String = "idle"
         set(value) { if (field != value) { field = value; stateFrame = 0; invalidate() } }
+    var dragonSkin: String = context.getSharedPreferences("adopets_settings", Context.MODE_PRIVATE).getString("dragon_skin", "classic") ?: "classic"
+        set(value) { if (field != value) { field = value; stateFrame = 0; invalidate() } }
     var facing: Float = 1f
         set(value) { field = if (value < 0f) -1f else 1f; invalidate() }
     var depth: Float = 1f
@@ -167,35 +169,39 @@ class PixelPetView(context: Context) : View(context) {
     }
 
     private fun drawHamster(canvas: Canvas, unit: Float) {
+        val runFrames = listOf("hamster/hamster-run-1.png", "hamster/hamster-run-2.png", "hamster/hamster-run-3.png")
         when (mood) {
             "eat_sunflower" -> still(canvas, "hamster/hamster-eat-sunflower.png", unit)
             "eat_cookie" -> still(canvas, "hamster/hamster-eat-cookie.png", unit)
-            "sleep", "rest" -> still(canvas, "hamster/hamster-sleep.png", unit)
-            "jump" -> once(canvas, "hamster/hamster-jump.png", 1, 1, unit)
+            "sleep" -> still(canvas, "hamster/hamster-sleep.png", unit)
+            "jump" -> still(canvas, "hamster/hamster-jump.png", unit)
             "fall" -> still(canvas, "hamster/hamster-fall.png", unit)
             "trip" -> still(canvas, "hamster/hamster-trip.png", unit)
             "walk" -> still(canvas, if (motionVertical) "hamster/hamster-back.png" else "hamster/hamster-side.png", unit)
-            "run", "fly" -> {
-                val frames = listOf("hamster/hamster-run-1.png", "hamster/hamster-run-2.png", "hamster/hamster-run-3.png")
-                still(canvas, frames[(stateFrame / 5) % frames.size], unit)
-            }
-            "fall" -> still(canvas, "hamster/hamster-fall.png", unit)
-            "trip" -> still(canvas, "hamster/hamster-trip.png", unit)
+            "run", "fly" -> still(canvas, runFrames[(stateFrame / 4) % runFrames.size], unit)
             "gift" -> still(canvas, "hamster/hamster-gives-sunflower.png", unit)
             "box" -> still(canvas, "hamster/hamster-box.png", unit)
             "groom" -> still(canvas, "hamster/hamster-coffee.png", unit)
             "sad" -> still(canvas, "hamster/hamster-sad.png", unit)
             "angry" -> still(canvas, "hamster/hamster-angry.png", unit)
-            "happy" -> still(canvas, if (frame % 90 < 45) "hamster/hamster-happy-1.png" else "hamster/hamster-happy-2.png", unit)
+            "happy" -> still(canvas, if (stateFrame / 10 % 2 == 0) "hamster/hamster-happy-1.png" else "hamster/hamster-happy-2.png", unit)
             "play" -> still(canvas, "hamster/hamster-happy-stars.png", unit)
             else -> {
-                val blink = frame % 180 in 0..5
-                still(canvas, if (blink) "hamster/hamster-happy-2.png" else "hamster/hamster-idle.png", unit)
+                val pose = when {
+                    frame % 220 < 6 -> "hamster/hamster-happy-2.png"
+                    frame % 220 in 100..105 -> "hamster/hamster-happy-1.png"
+                    else -> "hamster/hamster-idle.png"
+                }
+                still(canvas, pose, unit)
             }
         }
     }
 
     private fun drawDragon(canvas: Canvas, unit: Float) {
+        if (dragonSkin == "neon_blue" || dragonSkin == "neon_red") {
+            drawNeonDragon(canvas, unit, dragonSkin == "neon_blue")
+            return
+        }
         when (mood) {
             "walk", "run", "fly" -> {
                 val directionalSheet = if (facing < 0f) {
@@ -217,6 +223,42 @@ class PixelPetView(context: Context) : View(context) {
             "sleep", "rest" -> still(canvas, "dragon/dragon-frontal-animaciones.png", unit)
             "groom" -> still(canvas, "dragon/dragon-espalda-animaciones.png", unit, 0, 3)
             else -> still(canvas, "dragon/dragon-frontal-animaciones.png", unit)
+        }
+    }
+
+    private fun drawNeonDragon(canvas: Canvas, unit: Float, blue: Boolean) {
+        val base = "dragon/neon/"
+        fun pose(file: String) = still(canvas, base + file, unit)
+        if (blue) {
+            when (mood) {
+                "fly", "walk", "run" -> looping(canvas, base + "dragon neón azul animación paseo tranquilo planeando en 4.png", 4, if (mood == "fly") 5 else 8, unit)
+                "jump", "climb" -> once(canvas, base + "dragón Neon azul animación de subida en 3.png", 3, 7, unit)
+                "dive" -> {
+                    if (stateFrame < 12) pose("dragón neón azul prepararnos caída en picada 1.png")
+                    else pose("dragón neón azul caída en picada .png")
+                }
+                "fall" -> pose("dragón neón azul caída en picada .png")
+                "land" -> pose("dragon neón azul levantado de la picada.png")
+                "play", "happy" -> pose("dragón neón azul vuelo feliz.png")
+                "sleep", "rest", "groom" -> pose("dragon neón azul animación simple 1.png")
+                "sad" -> pose("dragon neón azul animación simple 2.png")
+                else -> pose(if (stateFrame / 30 % 2 == 0) "dragon neón azul animación simple 1.png" else "dragon neón azul animación simple 2.png")
+            }
+        } else {
+            when (mood) {
+                "fly", "walk", "run" -> looping(canvas, base + "dragón neón Rojo planes feliz rotativo mismo isquierda que derecha .png", 4, if (mood == "fly") 5 else 8, unit)
+                "jump" -> pose("dragón neón Rojo subida contenta.png")
+                "climb" -> looping(canvas, base + "dragón neón Rojo vuelo y subivida.png", 2, 8, unit)
+                "fall", "dive" -> pose("dragón neón Rojo subida o bajada viendo la espalda se rota.png")
+                "sneeze" -> {
+                    if (stateFrame < 24) once(canvas, base + "dragón neón Rojo comienza estornudo animación en 3.png", 3, 8, unit)
+                    else pose("dragón neón Rojo Estornuda.png")
+                }
+                "play", "happy" -> pose("dragon neón Rojo vuelo simple.png")
+                "sleep", "rest", "idle" -> pose("dragón neón Rojo tranquilo y sentado.png")
+                "groom" -> pose("dragón neón Rojo vuelo en el lugar.png")
+                else -> pose("dragón neón Rojo tranquilo y sentado.png")
+            }
         }
     }
 }
