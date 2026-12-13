@@ -15,7 +15,7 @@
   </a>
 </p>
 
-## ADO Pets 0.13.0
+## ADO Pets 0.14.0
 
 Adopta un compañero que vive sobre tu pantalla, se mueve por su cuenta, juega, descansa y reacciona a tus cuidados.
 
@@ -28,7 +28,10 @@ Adopta un compañero que vive sobre tu pantalla, se mueve por su cuenta, juega, 
 
 ### Personalidad y movimiento
 - Decisiones autónomas: pasear, jugar, asearse, descansar y dormir.
-- Movimiento ágil con velocidad configurable.
+- Marcha cuadrúpeda articulada: cuatro patas alternan zancadas y cambian la postura al caminar, correr o saltar.
+- Saltos cortos con impulso y aterrizaje; funcionan incluso con la gravedad desactivada.
+- El dragoncito despliega alas, vuela libremente por la pantalla y vuelve a aterrizar.
+- Perspectiva de profundidad simulada: tamaño y escala cambian al acercarse o alejarse.
 - Animaciones de patas, cabeza, orejas, cola y parpadeo.
 - Energía que cambia con la actividad y se recupera al descansar.
 - Al dormir se acurruca, recoge las patas y se refugia en su casita.
@@ -40,7 +43,7 @@ Adopta un compañero que vive sobre tu pantalla, se mueve por su cuenta, juega, 
 - Peticiones ocasionales que puedes atender tocando la burbuja.
 
 ### Física, sonido y pantalla
-- Gravedad opcional, desactivada por defecto.
+- Gravedad opcional para caídas y aterrizajes físicos; los saltos breves no dependen de activarla.
 - Caídas, aterrizajes con rebote y pequeños saltos.
 - Efectos de sonido con variaciones por especie y control para silenciarlos.
 - Arrastra la mascota y colócala sobre otras aplicaciones.
@@ -68,7 +71,7 @@ Adopta un compañero que vive sobre tu pantalla, se mueve por su cuenta, juega, 
 4. Confirma la instalación o actualización.
 
 ## Información
-- **Versión:** 0.13.0
+- **Versión:** 0.14.0
 - **Paquete:** `com.sergiodev.adopets`
 - **Android mínimo:** 8.0 (API 26)
 - **Licencia:** MIT
