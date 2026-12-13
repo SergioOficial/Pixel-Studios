@@ -244,7 +244,7 @@ class PixelPetView(context: Context) : View(context) {
                 "play", "happy" -> pose("blue/dragón neón azul vuelo feliz.png")
                 "sleep", "rest", "groom" -> pose("blue/dragon neón azul animación simple 1.png")
                 "sad" -> pose("blue/dragon neón azul animación simple 2.png")
-                else -> pose(if (stateFrame / 30 % 2 == 0) "dragon neón azul animación simple 1.png" else "dragon neón azul animación simple 2.png")
+                else -> pose(if (stateFrame / 30 % 2 == 0) "blue/dragon neón azul animación simple 1.png" else "blue/dragon neón azul animación simple 2.png")
             }
         } else {
             // Los PNG nuevos son poses individuales: alternamos solo las de movimiento.
