@@ -353,6 +353,7 @@ class PetOverlayService : Service() {
         petName = prefs.getString("pet_name", "Michi") ?: "Michi"
         val pet = prefs.getString("pet", "cat") ?: "cat"
         petView?.petType = pet
+        petView?.skin = prefs.getString("pet_skin", "natural") ?: "natural"
         petView?.speed = prefs.getInt("speed", 1).coerceIn(0, 2)
         houseLabel?.text = "🏠  $petName está durmiendo"
         if (!gravityEnabled()) {
