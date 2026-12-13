@@ -323,7 +323,7 @@ class MainActivity : Activity() {
         }
         saveSettings()
         prefs.edit().putBoolean("overlay_enabled", true).apply()
-        startForegroundService(Intent(this, PetOverlayService::class.java))
+        startForegroundService(Intent(this, PetOverlayService::class.java).putExtra("app_visible", true))
         status.text = "¡Tu mascota está lista para pasear por la pantalla!"
     }
 
