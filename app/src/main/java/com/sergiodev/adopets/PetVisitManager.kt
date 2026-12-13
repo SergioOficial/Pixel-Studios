@@ -40,6 +40,20 @@ object PetVisitManager {
     @Volatile private var statusCallback: ((String) -> Unit)? = null
     private var ownServiceName = ""
 
+    fun friends(context: Context): List<String> {
+        val saved = context.applicationContext.getSharedPreferences("adopets_settings", Context.MODE_PRIVATE)
+            .getStringSet("pet_friends", emptySet()) ?: emptySet()
+        return saved.toList().sorted()
+    }
+
+    private fun rememberFriend(deviceName: String, pet: String) {
+        val prefs = app.getSharedPreferences("adopets_settings", Context.MODE_PRIVATE)
+        val saved = prefs.getStringSet("pet_friends", emptySet())?.toMutableSet() ?: mutableSetOf()
+        val petLabel = when (pet) { "dog" -> "Perrito"; "dragon" -> "Dragón"; else -> "Gatito" }
+        saved.add("$petLabel · $deviceName")
+        prefs.edit().putStringSet("pet_friends", saved).apply()
+    }
+
     fun start(context: Context, callback: ((String) -> Unit)? = null) {
         app = context.applicationContext
         if (callback != null) statusCallback = callback
@@ -121,6 +135,7 @@ object PetVisitManager {
                 output.println("INVITE|" + Build.MODEL + "|" + pet)
                 val answer = input.readLine()
                 if (answer == "ACCEPT") {
+                    rememberFriend(device.name, device.pet)
                     socket.soTimeout = 0
                     session = socket
                     state("PLAY")
@@ -153,6 +168,7 @@ object PetVisitManager {
             }
             pending.remove(id)
             if (decision == "ACCEPT") {
+                rememberFriend(fields[1], fields[2])
                 output.println("ACCEPT")
                 socket.soTimeout = 0
                 session = socket
