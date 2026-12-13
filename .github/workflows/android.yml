@@ -57,6 +57,14 @@ jobs:
           cp "$APK" release/ADO-Pets.apk
           cd release
           sha256sum ADO-Pets.apk > SHA256SUMS.txt
+      - name: Prepare Uptodown listing assets
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y librsvg2-bin
+          mkdir -p release/uptodown
+          rsvg-convert --width 512 --height 512 store/uptodown-icon.svg > release/uptodown/ADO-Pets-icon.png
+          rsvg-convert --width 1024 --height 500 store/uptodown-featured.svg > release/uptodown/ADO-Pets-featured.png
+          cp UPLOAD-PACKAGE.md release/uptodown/UPLOAD-PACKAGE.md
       - uses: actions/upload-artifact@v4
         with:
           name: ADO-Pets-signed-APK
@@ -72,18 +80,14 @@ jobs:
           name: ADO Pets ${{ github.ref == 'refs/heads/main' && 'v0.17.0' || github.ref_name }}
           body: |
             ## ADO Pets 0.17.0
-            Dragón original del sprite sheet de 16 poses, fondo transparente y animación integrada.
+Cuatro mascotas originales: gato CATSET, perro pixel art, perro salchicha y dragón. Se eliminaron los animales genéricos y se integraron las tres hojas nuevas del repositorio. El dragón conserva sus 16 poses y vuelo autónomo.
 
-            - Cuatro mascotas originales: gato CATSET, perro pixel art, perro salchicha y dragón.
-            - Solo se incluyen las mascotas originales subidas al repositorio: gato CATSET, perro pixel art, perro salchicha y dragón.
-            - Saltos cortos incluso con gravedad desactivada; gravedad opcional para caídas y aterrizajes.
-            - Acciones de comida, agua, juego, aseo y caricias.
-            - Sueño silencioso en casita y horario configurable 22:00–07:00.
-            - Dragón pixel art original integrado desde `app/src/main/assets/images/dragon-sheet.jpg`, con 16 poses y animación autónoma al volar, caminar, saltar y descansar.
-            - Las cuatro mascotas utilizan sus propias imágenes originales y cambian de pose según su movimiento.
-            - Movimiento con profundidad simulada: escala y perspectiva cambian al acercarse o alejarse.
-            - APK firmado y actualizador integrado.
-            - Android muestra su confirmación oficial antes de instalar.
+            - Movimiento autónomo, saltos y gravedad opcional.
+            - Cuidados: comida, agua, juego, aseo y caricias.
+            - Horario de sueño configurable 22:00–07:00.
+            - Mascota flotante y encuentros por Wi-Fi.
+            - Actualizador integrado y APK firmado.
+            - Incluye ficha y gráficos preparados para Uptodown.
           draft: false
           prerelease: false
           make_latest: true
