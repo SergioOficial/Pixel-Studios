@@ -233,17 +233,17 @@ class PixelPetView(context: Context) : View(context) {
         fun pose(file: String) = still(canvas, base + file, unit)
         if (blue) {
             when (mood) {
-                "fly", "walk", "run" -> looping(canvas, base + "dragon neón azul animación paseo tranquilo planeando en 4.png", 4, if (mood == "fly") 5 else 8, unit)
-                "jump", "climb" -> once(canvas, base + "dragón Neon azul animación de subida en 3.png", 3, 7, unit)
+                "fly", "walk", "run" -> looping(canvas, base + "blue/dragon neón azul animación paseo tranquilo planeando en 4.png", 4, if (mood == "fly") 5 else 8, unit)
+                "jump", "climb" -> once(canvas, base + "blue/dragón Neon azul animación de subida en 3.png", 3, 7, unit)
                 "dive" -> {
-                    if (stateFrame < 12) pose("dragón neón azul prepararnos caída en picada 1.png")
-                    else pose("dragón neón azul caída en picada .png")
+                    if (stateFrame < 12) pose("blue/dragón neón azul prepararnos caída en picada 1.png")
+                    else pose("blue/dragón neón azul caída en picada .png")
                 }
-                "fall" -> pose("dragón neón azul caída en picada .png")
-                "land" -> pose("dragon neón azul levantado de la picada.png")
-                "play", "happy" -> pose("dragón neón azul vuelo feliz.png")
-                "sleep", "rest", "groom" -> pose("dragon neón azul animación simple 1.png")
-                "sad" -> pose("dragon neón azul animación simple 2.png")
+                "fall" -> pose("blue/dragón neón azul caída en picada .png")
+                "land" -> pose("blue/dragon neón azul levantado de la picada.png")
+                "play", "happy" -> pose("blue/dragón neón azul vuelo feliz.png")
+                "sleep", "rest", "groom" -> pose("blue/dragon neón azul animación simple 1.png")
+                "sad" -> pose("blue/dragon neón azul animación simple 2.png")
                 else -> pose(if (stateFrame / 30 % 2 == 0) "dragon neón azul animación simple 1.png" else "dragon neón azul animación simple 2.png")
             }
         } else {
