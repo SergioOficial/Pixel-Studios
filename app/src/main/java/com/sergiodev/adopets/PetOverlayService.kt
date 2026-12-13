@@ -239,7 +239,7 @@ class PetOverlayService : Service() {
         moving = false
         energy = (energy + 28).coerceAtMost(100)
         sleepUntil = 0L
-        playSound(ToneGenerator.TONE_PROP_ACK, 120)
+        playSound(0, 120)
         chooseDestination()
         nextDecisionAt = android.os.SystemClock.uptimeMillis() + 5_000L
     }
@@ -484,7 +484,7 @@ class PetOverlayService : Service() {
             if (wasAirborne) {
                 val now = android.os.SystemClock.uptimeMillis()
                 if (now - lastLandingSoundAt > 1_000L) {
-                    playSound(ToneGenerator.TONE_PROP_ACK, 75)
+                    playSound(0, 75)
                     lastLandingSoundAt = now
                 }
             }
@@ -507,7 +507,7 @@ class PetOverlayService : Service() {
         petView?.mood = "jump"
         verticalVelocity = -strength * resources.displayMetrics.density
         grounded = false
-        playSound(ToneGenerator.TONE_PROP_BEEP, 95)
+        playSound(0, 95)
     }
 
     @Suppress("UNUSED_PARAMETER")
@@ -581,7 +581,7 @@ class PetOverlayService : Service() {
         }
         petView?.mood = petMood
         showBubbleFor(3_500L)
-        playSound(ToneGenerator.TONE_PROP_BEEP, 100)
+        playSound(0, 100)
         nextDecisionAt = android.os.SystemClock.uptimeMillis() + 4_000L
     }
 
@@ -628,7 +628,7 @@ class PetOverlayService : Service() {
                 MotionEvent.ACTION_UP -> {
                     if (!dragged) {
                         lastTouchAt = android.os.SystemClock.uptimeMillis()
-                        if (petMood != "sleep") playSound(ToneGenerator.TONE_PROP_BEEP, 100)
+                        if (petMood != "sleep") playSound(0, 100)
                         energy = (energy + 4).coerceAtMost(100)
                         moving = false
                         petMood = "happy"
