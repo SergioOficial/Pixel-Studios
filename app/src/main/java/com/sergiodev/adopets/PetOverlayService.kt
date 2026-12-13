@@ -44,6 +44,7 @@ class PetOverlayService : Service() {
         const val ACTION_CARE = "com.sergiodev.adopets.CARE"
         const val ACTION_HIDE_OVERLAY = "com.sergiodev.adopets.HIDE_OVERLAY"
         const val ACTION_SHOW_OVERLAY = "com.sergiodev.adopets.SHOW_OVERLAY"
+        const val ACTION_REFRESH_SKIN = "com.sergiodev.adopets.REFRESH_SKIN"
     }
 
     private var windowManager: WindowManager? = null
@@ -226,6 +227,9 @@ class PetOverlayService : Service() {
             ACTION_CARE -> handleCare(intent?.getStringExtra("care") ?: "pet")
             ACTION_HIDE_OVERLAY -> hidePet()
             ACTION_SHOW_OVERLAY -> { overlayHidden = false; if (root == null) showPet() }
+            ACTION_REFRESH_SKIN -> {
+                petView?.dragonSkin = getSharedPreferences("adopets_settings", MODE_PRIVATE).getString("dragon_skin", "classic") ?: "classic"
+            }
         }
         return START_STICKY
     }
