@@ -96,6 +96,7 @@ class PetOverlayService : Service() {
             if (petMood == "fly" && now >= flightUntil) {
                 petMood = "land"
                 petView?.mood = "land"
+                nextDecisionAt = now + 1_500L
                 targetY = safeFloor().toFloat()
                 targetX = (root?.layoutParams as? WindowManager.LayoutParams)?.x?.toFloat() ?: targetX
                 moving = true
@@ -107,7 +108,7 @@ class PetOverlayService : Service() {
                 }
             } else if (isSleepScheduleEnabled() && isInsideSleepWindow()) {
                 if (!bubbleVisible) startScheduledSleep()
-            } else if (!bubbleVisible && now >= nextDecisionAt) {
+            } else if (!bubbleVisible && now >= nextDecisionAt && petMood != "land") {
                 makeAutonomousDecision(now)
             }
             if (moving && petMood != "sleep" && !bubbleVisible) moveTowardTarget()
