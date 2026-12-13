@@ -260,14 +260,11 @@ class PixelPetView(context: Context) : View(context) {
                 "jump" -> pose("red/dragon-red-rise-1.png")
                 "climb" -> pose(if (stateFrame / 7 % 2 == 0) "red/dragon-red-rise-1.png" else "red/dragon-red-rise-2.png")
                 "fall", "dive" -> pose("red/dragon-red-glide-low.png")
-                "sneeze" -> {
-                    if (stateFrame < 24) once(canvas, base + "dragón neón Rojo comienza estornudo animación en 3.png", 3, 8, unit)
-                    else pose("dragón neón Rojo Estornuda.png")
-                }
-                "play", "happy" -> pose("red/dragon-red-happy.png")
-                "sleep", "rest", "idle" -> pose("dragón neón Rojo tranquilo y sentado.png")
+                "sneeze", "play", "happy" -> pose("red/dragon-red-happy.png")
+                // Pose neutra fija: no usa balanceo ni desplazamiento.
+                "sleep", "rest", "idle" -> pose("red/dragon-red-happy-2.png")
                 "groom" -> pose("red/dragon-red-glide-low.png")
-                else -> pose("dragón neón Rojo tranquilo y sentado.png")
+                else -> pose("red/dragon-red-happy-2.png")
             }
         }
     }
