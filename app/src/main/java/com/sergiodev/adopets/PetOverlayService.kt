@@ -85,14 +85,18 @@ class PetOverlayService : Service() {
             energy < 25 -> when (pet) {
                 "dog" -> PetRequest("Estoy cansadito… ¿descansamos?", "Me quedaré dormido un ratito.", "sleep")
                 "dragon" -> PetRequest("Mis alas necesitan descansar.", "A recargar energía.", "sleep")
+                "hamster" -> PetRequest("Tengo sueñito… ¿me dejas dormir?", "Zzz… qué a gusto.", "sleep")
                 else -> PetRequest("Tengo sueñito…", "Miau… a dormir.", "sleep")
             }
+            pet == "hamster" && hour in 6..10 -> PetRequest("¿Me das una semilla de girasol?", "¡Ñam! ¡Qué rica semillita!", "eat_sunflower")
+            pet == "hamster" && hour in 12..15 -> PetRequest("Tengo antojo de una galletita…", "¡Está deliciosa! Gracias 💛", "eat_cookie")
             hour in 6..10 -> when (pet) {
                 "dog" -> PetRequest("¡Buenos días! ¿Salimos?", "¡Guau! ¡Qué buen día!", "walk")
                 "dragon" -> PetRequest("El cielo está perfecto para volar.", "¡A volar!", "walk")
                 else -> PetRequest("¡Buenos días! ¿Me acaricias?", "Miaaau… buenos días.", "idle")
             }
             hour in 12..15 -> PetRequest("¿Hacemos una pausa para jugar?", "¡Eso me ha gustado!", "play")
+            pet == "hamster" -> PetRequest("¿Me das una galletita?", "¡Ñam ñam! ¡Me encantan!", "eat_cookie")
             hour >= 21 || hour < 6 -> when (pet) {
                 "dog" -> PetRequest("Ya es tarde… me entra sueño.", "Buenas noches.", "sleep")
                 "dragon" -> PetRequest("Voy a plegar mis alas y descansar.", "Hasta mañana.", "sleep")
@@ -329,11 +333,15 @@ class PetOverlayService : Service() {
             "sleep" -> startSleeping(25_000L)
             "walk" -> { petMood = "walk"; chooseDestination() }
             "play" -> { petMood = "play"; energy = (energy - 10).coerceAtLeast(0) }
+            "eat_sunflower", "eat_cookie" -> { petMood = request.mood; energy = (energy + 18).coerceAtMost(100); moving = false }
             else -> { petMood = "happy"; energy = (energy + 5).coerceAtMost(100) }
         }
         petView?.mood = petMood
         bubble?.text = request.completed
         showBubbleFor(4_500L)
+        if (request.mood == "eat_sunflower" || request.mood == "eat_cookie") {
+            handler.postDelayed({ if (petMood == request.mood) { petMood = "idle"; petView?.mood = "idle" } }, 3_800L)
+        }
         nextDecisionAt = android.os.SystemClock.uptimeMillis() + 5_000L
     }
 
@@ -385,6 +393,9 @@ class PetOverlayService : Service() {
 
     private fun petTypeIsDragon(): Boolean =
         (getSharedPreferences("adopets_settings", MODE_PRIVATE).getString("pet", "cat") ?: "cat") == "dragon"
+
+    private fun petTypeIsHamster(): Boolean =
+        (getSharedPreferences("adopets_settings", MODE_PRIVATE).getString("pet", "cat") ?: "cat") == "hamster"
 
     private fun chooseFlightDestination() {
         root ?: return
@@ -595,6 +606,8 @@ class PetOverlayService : Service() {
                         bubbleVisible = false
                         handler.removeCallbacks(hideBubble)
                         nextDecisionAt = lastTouchAt + Random.nextLong(14_000L, 22_000L)
+                    } else if (petTypeIsHamster() && bubbleVisible && activeRequest.mood in setOf("eat_sunflower", "eat_cookie")) {
+                        fulfilRequest()
                     } else {
                         if (petMood != "sleep") playSound(0, 100)
                         energy = (energy + 4).coerceAtMost(100)
