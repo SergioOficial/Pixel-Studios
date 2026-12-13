@@ -34,16 +34,28 @@ class PixelPetView(context: Context) : View(context) {
     private fun base(): Int = when (petType) {
         "fox" -> intArrayOf(0xFFE9853D.toInt(), 0xFFCC6A35.toInt(), 0xFFE6A15A.toInt())[variant]
         "bunny" -> intArrayOf(0xFFF1E8E0.toInt(), 0xFFD9C8E9.toInt(), 0xFFB9C5D7.toInt())[variant]
+        "dog" -> intArrayOf(0xFFC98F5B.toInt(), 0xFF8A6049.toInt(), 0xFFE0B77F.toInt())[variant]
+        "panda" -> intArrayOf(0xFFEDEBE8.toInt(), 0xFFD7DCE5.toInt(), 0xFFF5E5D7.toInt())[variant]
+        "raccoon" -> intArrayOf(0xFF8B929D.toInt(), 0xFF656D7B.toInt(), 0xFFB5A69A.toInt())[variant]
+        "dragon" -> intArrayOf(0xFF68B88C.toInt(), 0xFF6E9BD1.toInt(), 0xFFB77ACB.toInt())[variant]
         else -> intArrayOf(0xFFD5A47E.toInt(), 0xFF707887.toInt(), 0xFF3E3B48.toInt())[variant]
     }
     private fun light(): Int = when (petType) {
         "fox" -> 0xFFFFC27D.toInt()
         "bunny" -> 0xFFFFF8F1.toInt()
+        "dog" -> 0xFFFFD9A8.toInt()
+        "panda" -> 0xFFFFFFFF.toInt()
+        "raccoon" -> 0xFFD8DCE2.toInt()
+        "dragon" -> 0xFFB9F0C9.toInt()
         else -> if (variant == 2) 0xFFAAA5B7.toInt() else 0xFFFFDDBB.toInt()
     }
     private fun belly(): Int = when (petType) {
         "fox" -> 0xFFFFD8AC.toInt()
         "bunny" -> 0xFFFFF4E9.toInt()
+        "dog" -> 0xFFFFE6C8.toInt()
+        "panda" -> 0xFFFFFFFF.toInt()
+        "raccoon" -> 0xFFE9E7E2.toInt()
+        "dragon" -> 0xFFD8F4D9.toInt()
         else -> 0xFFF5E8DB.toInt()
     }
 
@@ -100,22 +112,47 @@ class PixelPetView(context: Context) : View(context) {
 
     private fun drawTail(c: Canvas, u: Float, sleeping: Boolean) {
         val wag = if (sleeping) 0f else sin(frame / 4.7f) * .35f
-        val path = Path().apply {
-            moveTo(12.3f*u, 12.4f*u)
-            cubicTo((17f+wag)*u, 13*u, (18f+wag)*u, 7*u, (15.2f+wag)*u, 7.1f*u)
-        }
-        p.color = base()
-        p.style = Paint.Style.STROKE
-        p.strokeWidth = 2.15f*u
-        p.strokeCap = Paint.Cap.ROUND
-        c.drawPath(path, p)
-        p.color = light()
-        p.strokeWidth = .8f*u
-        c.drawLine(16.5f*u, 8.1f*u, 15.2f*u, 7.6f*u, p)
-        p.style = Paint.Style.FILL
-        if (petType == "fox") {
-            p.color = 0xFFFFF1D8.toInt()
-            c.drawCircle((15.2f+wag)*u, 7.1f*u, 1.05f*u, p)
+        when (petType) {
+            "panda" -> {
+                p.color = base()
+                c.drawCircle(15.2f*u, 13.2f*u, 1.15f*u, p)
+            }
+            "dragon" -> {
+                val tail = Path().apply {
+                    moveTo(12*u, 12.5f*u)
+                    cubicTo(17*u, 13*u, (18f+wag)*u, 8*u, (16f+wag)*u, 7*u)
+                    lineTo((18f+wag)*u, 5.7f*u)
+                    lineTo((15.8f+wag)*u, 6.2f*u)
+                    close()
+                }
+                p.color = base()
+                c.drawPath(tail, p)
+                p.color = 0xFFFFD36D.toInt()
+                c.drawCircle((17f+wag)*u, 6.2f*u, .35f*u, p)
+            }
+            else -> {
+                val path = Path().apply {
+                    moveTo(12.3f*u, 12.4f*u)
+                    cubicTo((17f+wag)*u, 13*u, (18f+wag)*u, 7*u, (15.2f+wag)*u, 7.1f*u)
+                }
+                p.color = base()
+                p.style = Paint.Style.STROKE
+                p.strokeWidth = if (petType == "dog") 1.7f*u else 2.15f*u
+                p.strokeCap = Paint.Cap.ROUND
+                c.drawPath(path, p)
+                p.color = light()
+                p.strokeWidth = .8f*u
+                c.drawLine(16.5f*u, 8.1f*u, 15.2f*u, 7.6f*u, p)
+                p.style = Paint.Style.FILL
+                if (petType == "fox") {
+                    p.color = 0xFFFFF1D8.toInt()
+                    c.drawCircle((15.2f+wag)*u, 7.1f*u, 1.05f*u, p)
+                } else if (petType == "raccoon") {
+                    p.color = 0xFF353B49.toInt()
+                    c.drawCircle((16.2f+wag)*u, 7.65f*u, .52f*u, p)
+                    c.drawCircle((15.2f+wag)*u, 7.1f*u, .42f*u, p)
+                }
+            }
         }
     }
 
@@ -187,36 +224,58 @@ class PixelPetView(context: Context) : View(context) {
     }
 
     private fun drawEars(c: Canvas, u: Float, sleeping: Boolean) {
-        if (petType == "bunny") {
-            val flap = if (sleeping) 20f else sin(frame/10f)*6f
-            c.save()
-            c.rotate(-flap, 9*u, 4*u)
-            p.shader = LinearGradient(8*u, 0f, 11*u, 7*u, light(), base(), Shader.TileMode.CLAMP)
-            c.drawRoundRect(RectF(7.7f*u, .2f*u, 10.2f*u, 7.1f*u), 1.2f*u, 1.2f*u, p)
-            p.shader = null
-            p.color = 0xFFEFAFC8.toInt()
-            c.drawRoundRect(RectF(8.3f*u, 1*u, 9.6f*u, 6.3f*u), .6f*u, .6f*u, p)
-            c.restore()
-            c.save()
-            c.rotate(flap, 13*u, 4*u)
-            p.color = light()
-            c.drawRoundRect(RectF(12*u, .1f*u, 14.5f*u, 7*u), 1.2f*u, 1.2f*u, p)
-            p.color = 0xFFEFAFC8.toInt()
-            c.drawRoundRect(RectF(12.6f*u, 1*u, 13.9f*u, 6.2f*u), .6f*u, .6f*u, p)
-            c.restore()
-        } else {
-            val earPath = Path().apply {
-                moveTo(7.2f*u, 5*u); lineTo(7.7f*u, .5f*u); lineTo(10.5f*u, 4.1f*u); close()
+        when (petType) {
+            "bunny" -> {
+                val flap = if (sleeping) 20f else sin(frame/10f)*6f
+                c.save()
+                c.rotate(-flap, 9*u, 4*u)
+                p.shader = LinearGradient(8*u, 0f, 11*u, 7*u, light(), base(), Shader.TileMode.CLAMP)
+                c.drawRoundRect(RectF(7.7f*u, .2f*u, 10.2f*u, 7.1f*u), 1.2f*u, 1.2f*u, p)
+                p.shader = null
+                p.color = 0xFFEFAFC8.toInt()
+                c.drawRoundRect(RectF(8.3f*u, 1*u, 9.6f*u, 6.3f*u), .6f*u, .6f*u, p)
+                c.restore()
+                c.save()
+                c.rotate(flap, 13*u, 4*u)
+                p.color = light()
+                c.drawRoundRect(RectF(12*u, .1f*u, 14.5f*u, 7*u), 1.2f*u, 1.2f*u, p)
+                p.color = 0xFFEFAFC8.toInt()
+                c.drawRoundRect(RectF(12.6f*u, 1*u, 13.9f*u, 6.2f*u), .6f*u, .6f*u, p)
+                c.restore()
             }
-            p.color = base()
-            c.drawPath(earPath, p)
-            val ear2 = Path().apply {
-                moveTo(12.2f*u, 4.3f*u); lineTo(14.8f*u, .7f*u); lineTo(15.5f*u, 5.1f*u); close()
+            "dog" -> {
+                p.color = base()
+                c.drawOval(RectF(5.2f*u, 2.5f*u, 8.8f*u, 8.1f*u), p)
+                c.drawOval(RectF(13.8f*u, 2.5f*u, 17.1f*u, 8.1f*u), p)
+                p.color = 0xFF9B6655.toInt()
+                c.drawOval(RectF(5.9f*u, 4*u, 8*u, 7.5f*u), p)
+                c.drawOval(RectF(14.5f*u, 4*u, 16.4f*u, 7.5f*u), p)
             }
-            c.drawPath(ear2, p)
-            p.color = if (petType == "fox") 0xFFFFD0A0.toInt() else 0xFFEFAFC0.toInt()
-            c.drawOval(RectF(8.1f*u, 2.1f*u, 9.3f*u, 4.1f*u), p)
-            c.drawOval(RectF(13.7f*u, 2.1f*u, 14.7f*u, 4.1f*u), p)
+            "panda" -> {
+                p.color = 0xFF292D36.toInt()
+                c.drawCircle(7.9f*u, 3.7f*u, 2.2f*u, p)
+                c.drawCircle(14.8f*u, 3.7f*u, 2.2f*u, p)
+                p.color = 0xFFFFF8F1.toInt()
+                c.drawCircle(7.9f*u, 3.7f*u, .85f*u, p)
+                c.drawCircle(14.8f*u, 3.7f*u, .85f*u, p)
+            }
+            "dragon" -> {
+                val left = Path().apply { moveTo(7*u, 5*u); lineTo(7.2f*u, .4f*u); lineTo(10.4f*u, 4.3f*u); close() }
+                val right = Path().apply { moveTo(12.2f*u, 4.3f*u); lineTo(15.3f*u, .4f*u); lineTo(15.5f*u, 5*u); close() }
+                p.color = 0xFFFFD36D.toInt()
+                c.drawPath(left, p)
+                c.drawPath(right, p)
+            }
+            else -> {
+                val left = Path().apply { moveTo(7.2f*u, 5*u); lineTo(7.7f*u, .5f*u); lineTo(10.5f*u, 4.1f*u); close() }
+                val right = Path().apply { moveTo(12.2f*u, 4.3f*u); lineTo(14.8f*u, .7f*u); lineTo(15.5f*u, 5.1f*u); close() }
+                p.color = base()
+                c.drawPath(left, p)
+                c.drawPath(right, p)
+                p.color = if (petType == "fox") 0xFFFFD0A0.toInt() else 0xFFEFAFC0.toInt()
+                c.drawOval(RectF(8.1f*u, 2.1f*u, 9.3f*u, 4.1f*u), p)
+                c.drawOval(RectF(13.7f*u, 2.1f*u, 14.7f*u, 4.1f*u), p)
+            }
         }
     }
 
@@ -235,6 +294,15 @@ class PixelPetView(context: Context) : View(context) {
 
     private fun drawFace(c: Canvas, u: Float, sleeping: Boolean) {
         val closed = sleeping || frame % 120 in 0..4
+        if (petType == "panda") {
+            p.color = 0xFF292D36.toInt()
+            c.drawOval(RectF(8.5f*u, 5.1f*u, 11.2f*u, 8.2f*u), p)
+            c.drawOval(RectF(12.4f*u, 5.1f*u, 15.1f*u, 8.2f*u), p)
+        } else if (petType == "raccoon") {
+            p.color = 0xFF3C4654.toInt()
+            c.drawOval(RectF(8.2f*u, 5.2f*u, 11.6f*u, 8.1f*u), p)
+            c.drawOval(RectF(12.1f*u, 5.2f*u, 15.4f*u, 8.1f*u), p)
+        }
         p.color = 0xFF493343.toInt()
         if (closed) {
             p.style = Paint.Style.STROKE
@@ -260,6 +328,13 @@ class PixelPetView(context: Context) : View(context) {
         if (petType == "fox") {
             p.color = 0xFFFFF0D8.toInt()
             c.drawOval(RectF(13.2f*u, 8.2f*u, 16.2f*u, 10.2f*u), p)
+        } else if (petType == "dog") {
+            p.color = 0xFF8B5A45.toInt()
+            c.drawOval(RectF(7.2f*u, 8.4f*u, 8.2f*u, 9.2f*u), p)
+        } else if (petType == "dragon") {
+            p.color = 0xFFFFD36D.toInt()
+            c.drawOval(RectF(7.4f*u, 10.2f*u, 8.2f*u, 10.8f*u), p)
+            c.drawOval(RectF(13.6f*u, 10.2f*u, 14.4f*u, 10.8f*u), p)
         } else if (petType == "cat" && variant == 1) {
             p.color = 0xFF424653.toInt()
             c.drawOval(RectF(10.3f*u, 3*u, 11.1f*u, 4.7f*u), p)
