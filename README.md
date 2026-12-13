@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Tres mascotas virtuales que se mueven, descansan y conviven sobre tus aplicaciones.</b><br>
-  <sub>Android · Mascotas 2.5D · Animaciones originales</sub>
+  <sub>Android · iOS · PWA · Mascotas 2.5D</sub>
 </p>
 
 <p align="center">
@@ -14,6 +14,10 @@
     <img src="https://img.shields.io/badge/Descargar-ADO--Pets.apk-8B35FF?style=for-the-badge&logo=android&logoColor=white" alt="Descargar ADO Pets">
   </a>
 </p>
+
+## Versión web para iPhone (PWA)
+
+La versión web instalable está en `pwa/` y se publicará con GitHub Pages al integrar esta rama en `main`. En iPhone se abre con Safari y se instala desde **Compartir → Añadir a pantalla de inicio**. No requiere Xcode ni firma de Apple. Esta versión web no sustituye las funciones nativas de Android ni ofrece mascota flotante sobre otras apps.
 
 ## ADO Pets 0.20.2
 
