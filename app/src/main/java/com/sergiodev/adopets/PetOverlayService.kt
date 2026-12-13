@@ -39,6 +39,8 @@ class PetOverlayService : Service() {
         const val ACTION_DISABLE_SLEEP = "com.sergiodev.adopets.DISABLE_SLEEP"
         const val ACTION_REFRESH_SLEEP = "com.sergiodev.adopets.REFRESH_SLEEP"
         const val ACTION_CARE = "com.sergiodev.adopets.CARE"
+        const val ACTION_HIDE_OVERLAY = "com.sergiodev.adopets.HIDE_OVERLAY"
+        const val ACTION_SHOW_OVERLAY = "com.sergiodev.adopets.SHOW_OVERLAY"
     }
 
     private var windowManager: WindowManager? = null
@@ -66,6 +68,7 @@ class PetOverlayService : Service() {
     private var sound: ToneGenerator? = null
     private var lastLandingSoundAt = 0L
     private var climbUntil = 0L
+    private var overlayHidden = false
 
     private data class PetRequest(val text: String, val completed: String, val mood: String)
     private val requests = listOf(
@@ -146,7 +149,8 @@ class PetOverlayService : Service() {
         else @Suppress("DEPRECATION") registerReceiver(visitReceiver, filter)
         visitReceiverRegistered = true
         sound = runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, 38) }.getOrNull()
-        showPet()
+        overlayHidden = getSharedPreferences("adopets_settings", MODE_PRIVATE).getBoolean("app_foreground", false)
+        if (!overlayHidden) showPet()
         handler.postDelayed(thinkLoop, 90_000L)
         handler.postDelayed(brainLoop, 500L)
         nextDecisionAt = android.os.SystemClock.uptimeMillis() + 2_000L
@@ -163,6 +167,8 @@ class PetOverlayService : Service() {
                 nextDecisionAt = 0L
             }
             ACTION_CARE -> handleCare(intent?.getStringExtra("care") ?: "pet")
+            ACTION_HIDE_OVERLAY -> hidePet()
+            ACTION_SHOW_OVERLAY -> { overlayHidden = false; if (root == null) showPet() }
         }
         return START_STICKY
     }
@@ -204,7 +210,17 @@ class PetOverlayService : Service() {
         nextDecisionAt = android.os.SystemClock.uptimeMillis() + 5_000L
     }
 
+    private fun hidePet() {
+        overlayHidden = true
+        root?.let { runCatching { windowManager?.removeView(it) } }
+        root = null
+        petView = null
+        bubble = null
+        bubbleVisible = false
+    }
+
     private fun showPet() {
+        if (overlayHidden) return
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         val prefs = getSharedPreferences("adopets_settings", MODE_PRIVATE)
         val pet = prefs.getString("pet", "cat") ?: "cat"
