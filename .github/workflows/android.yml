@@ -69,7 +69,7 @@ jobs:
         with:
           tag_name: ${{ github.ref == 'refs/heads/main' && 'v0.17.0' || github.ref_name }}
           target_commitish: main
-          name: ADO Pets ${{ github.ref == 'refs/heads/main' && 'v0.16.0' || github.ref_name }}
+          name: ADO Pets ${{ github.ref == 'refs/heads/main' && 'v0.17.0' || github.ref_name }}
           body: |
             ## ADO Pets 0.17.0
             Dragón original del sprite sheet de 16 poses, fondo transparente y animación integrada.
