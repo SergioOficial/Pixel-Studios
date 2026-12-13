@@ -26,7 +26,7 @@ object PetNeedsManager {
         val funLevel = (prefs.getInt("fun", 80) - (hours * 1.8f).toInt()).coerceAtLeast(0)
         val energy = (prefs.getInt("energy", 85) - (hours * 2.0f).toInt()).coerceAtLeast(0)
         save(context, PetNeeds(food, water, clean, funLevel, energy), now)
-        return PetNeeds(food, water, clean, fun, energy)
+        return PetNeeds(food, water, clean, funLevel, energy)
     }
 
     fun act(context: Context, action: String): PetNeeds {
