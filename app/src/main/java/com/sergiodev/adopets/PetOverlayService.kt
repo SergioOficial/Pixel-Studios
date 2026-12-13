@@ -70,6 +70,7 @@ class PetOverlayService : Service() {
     private var lastTouchAt = 0L
     private var verticalVelocity = 0f
     private var grounded = false
+    private var dragging = false
     private var voiceTrack: AudioTrack? = null
     private var lastLandingSoundAt = 0L
     private var climbUntil = 0L
@@ -380,19 +381,17 @@ class PetOverlayService : Service() {
             energy <= 18 -> startSleeping(Random.nextLong(28_000L, 46_000L))
             petTypeIsHamster() -> {
                 when (Random.nextInt(100)) {
-                    in 0..15 -> {
+                    in 0..18 -> {
                         if (grounded) jump(500f) else hamsterAction("run", 2_000L)
                         nextDecisionAt = now + 2_200L
                     }
-                    in 16..27 -> hamsterAction("trip", 1_700L)
-                    in 28..38 -> hamsterAction("box", 2_700L)
-                    in 39..49 -> hamsterAction("gift", 2_500L)
-                    in 50..63 -> hamsterAction("happy", 2_000L)
-                    in 64..76 -> hamsterAction("groom", 2_600L)
-                    in 77..82 -> hamsterAction("sad", 1_800L)
-                    in 83..88 -> hamsterAction("angry", 1_500L)
+                    in 19..29 -> hamsterAction("trip", 1_500L)
+                    in 30..42 -> hamsterAction("box", 2_700L)
+                    in 43..55 -> hamsterAction("gift", 2_500L)
+                    in 56..70 -> hamsterAction("happy", 2_000L)
+                    in 71..84 -> hamsterAction("groom", 2_600L)
                     else -> {
-                        petMood = if (Random.nextBoolean()) "walk" else "run"
+                        petMood = "walk"
                         petView?.mood = petMood
                         DailyMissionManager.record(this@PetOverlayService, "explore")
                         chooseDestination()
@@ -451,7 +450,7 @@ class PetOverlayService : Service() {
         moving = false
         petMood = action
         petView?.mood = action
-        if (action == "run") chooseDestination()
+        // Correr es una animación en el mismo sitio. Solo "walk" cambia de posición.
         nextDecisionAt = android.os.SystemClock.uptimeMillis() + duration
         handler.postDelayed({
             if (petMood == action) {
@@ -557,6 +556,7 @@ class PetOverlayService : Service() {
     }
 
     private fun applyGravity() {
+        if (dragging) return
         val view = root ?: return
         val params = view.layoutParams as? WindowManager.LayoutParams ?: return
         if (petMood == "fly" || petMood == "land") {
@@ -612,7 +612,11 @@ class PetOverlayService : Service() {
     private fun jump(strength: Float = 570f) {
         if (!grounded || petMood == "fly" || petMood == "sleep") return
         val params = root?.layoutParams as? WindowManager.LayoutParams
-        jumpFloorY = if (getSharedPreferences("adopets_settings", MODE_PRIVATE).getBoolean("gravity_enabled", false)) safeFloor() else (params?.y ?: 0)
+        jumpFloorY = if (getSharedPreferences("adopets_settings", MODE_PRIVATE).getBoolean("gravity_enabled", false)) {
+            safeFloor()
+        } else {
+            (params?.y ?: 0).coerceIn(0, safeFloor())
+        }
         petMood = "jump"
         petView?.mood = "jump"
         verticalVelocity = -strength * resources.displayMetrics.density
@@ -665,7 +669,9 @@ class PetOverlayService : Service() {
                     touchX = event.rawX
                     touchY = event.rawY
                     dragged = false
+                    dragging = true
                     moving = false
+                    verticalVelocity = 0f
                     petMood = "idle"
                     petView?.mood = "idle"
                     return true
@@ -674,7 +680,8 @@ class PetOverlayService : Service() {
                     val dx = event.rawX - touchX
                     val dy = event.rawY - touchY
                     if (abs(dx) > 7 || abs(dy) > 7) dragged = true
-                    params.x = downX + dx.toInt()
+                    val maxX = (resources.displayMetrics.widthPixels - overlayWidth).coerceAtLeast(0)
+                    params.x = (downX + dx.toInt()).coerceIn(0, maxX)
                     params.y = (downY + dy.toInt()).coerceIn(0, safeFloor())
                     if (abs(dx) > 2f) petView?.facing = if (dx < 0f) -1f else 1f
                     verticalVelocity = 0f
@@ -682,21 +689,23 @@ class PetOverlayService : Service() {
                     windowManager?.updateViewLayout(overlay, params)
                     return true
                 }
-                MotionEvent.ACTION_UP -> {
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    dragging = false
                     lastTouchAt = android.os.SystemClock.uptimeMillis()
                     if (dragged) {
                         // Al soltarla, la mascota se acomoda en ese lugar: sobre un icono,
                         // junto a una app o cerca del texto. No intenta adivinar el contenido.
                         moving = false
                         verticalVelocity = 0f
-                        grounded = true
+                        grounded = params.y >= safeFloor() - 2
+                        jumpFloorY = params.y
                         petMood = "rest"
                         petView?.mood = "rest"
                         bubble?.visibility = View.GONE
                         bubbleVisible = false
                         handler.removeCallbacks(hideBubble)
                         nextDecisionAt = lastTouchAt + Random.nextLong(14_000L, 22_000L)
-                    } else if (petTypeIsHamster() && bubbleVisible && activeRequest.mood in setOf("eat_sunflower", "eat_cookie")) {
+                    } else if (event.action == MotionEvent.ACTION_UP && petTypeIsHamster() && bubbleVisible && activeRequest.mood in setOf("eat_sunflower", "eat_cookie")) {
                         fulfilRequest()
                     } else {
                         if (petMood != "sleep") playSound(0, 100)
