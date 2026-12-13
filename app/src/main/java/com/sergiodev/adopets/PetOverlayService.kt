@@ -445,6 +445,7 @@ class PetOverlayService : Service() {
         }
         if (abs(dx) > 1f) petView?.facing = if (dx < 0f) -1f else 1f
         petView?.motionVertical = abs(dy) > abs(dx) * 1.15f
+        petView?.motionDownward = dy > 0f
         val depthRange = (resources.displayMetrics.heightPixels - overlayHeight).coerceAtLeast(1).toFloat()
         petView?.depth = .80f + .30f * (params.y / depthRange).coerceIn(0f, 1f)
         windowManager?.updateViewLayout(view, params)
