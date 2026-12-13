@@ -17,6 +17,8 @@
 
 ## ADO Pets 0.20.2
 
+El APK firmado de esta versión se publica en [Releases](https://github.com/SergioOficial/Pixel-Studios/releases/tag/v0.20.2) y el botón de descarga obtiene la última versión estable.
+
 Elige un gato, un perro o un dragón, activa la mascota flotante y deja que explore la pantalla con movimientos y animaciones propios.
 
 ### Mascotas
