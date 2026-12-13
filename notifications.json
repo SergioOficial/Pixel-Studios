@@ -1,3 +1,13 @@
 {
-  "notifications": []
+  "notifications": [
+    {
+      "id": "ado-pets-0.20.3-hamster",
+      "title": "🐹 ¡Llegó el hámster a ADO Pets!",
+      "message": "Nueva versión 0.20.3: ya puedes elegir al hámster, verlo correr, saltar y dormir, y darle semillas de girasol o galletas cuando las pida. Disponible en Android y en la versión web. Actualiza desde el menú de actualizaciones o descarga el APK oficial.",
+      "date": "2026-12-13",
+      "version": "0.20.3",
+      "type": "update",
+      "url": "https://github.com/SergioOficial/Pixel-Studios/releases/latest"
+    }
+  ]
 }
