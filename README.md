@@ -1,12 +1,12 @@
 # ADO Pets 🐾
 
 <p align="center">
-  <img src="assets/ado-pets-banner.svg" alt="ADO Pets — tus mascotas virtuales" width="100%">
+  <img src="assets/ado-pets-banner.svg" alt="ADO Pets — mascotas virtuales" width="100%">
 </p>
 
 <p align="center">
   <b>Compañeros virtuales con cuerpo, personalidad y vida propia.</b><br>
-  <sub>Android · Mascotas animadas con volumen 2.5D · Movimiento autónomo</sub>
+  <sub>Android · Mascotas animadas 2.5D · Movimiento autónomo</sub>
 </p>
 
 <p align="center">
@@ -15,52 +15,45 @@
   </a>
 </p>
 
-## ADO Pets 0.12.0
+## ADO Pets 0.13.0
 
-### Mascotas con cuerpo y volumen
-- Gatitos, zorritos y conejitos rediseñados en perspectiva 2.5D, con volumen, luces y sombras.
-- Cuerpo completo: cabeza, hocico, pecho, cola y cuatro patas diferenciadas.
-- Variantes de pelaje y apariencia para cada especie.
-- Ponle un nombre a tu compañero.
-- Animaciones de caminar, mover las patas, balancear la cola, parpadear y reaccionar.
-- Al dormir se acurruca y se refugia visualmente en su casita.
+Adopta un compañero que vive sobre tu pantalla, se mueve por su cuenta, juega, descansa y reacciona a tus cuidados.
+
+### Elige tu mascota
+- **Siete especies:** gatito, zorrito, conejito, perrito, panda, mapache y dragoncito.
+- Tres variantes de apariencia para personalizar el pelaje y los colores.
+- Nombre personalizable.
+- Personajes de cuerpo completo con volumen 2.5D, luces, sombras, hocico, cola y cuatro patas.
+- Orejas, colas y detalles visuales distintos según la especie.
 
 ### Personalidad y movimiento
-- Las mascotas toman decisiones autónomas: pasear, jugar, asearse y descansar.
-- Movimiento ágil por la pantalla y reacciones al tocarlas, acariciarlas o arrastrarlas.
-- Sistema de energía que cambia con las actividades y el descanso.
-- Ajustes de tamaño y velocidad de animación.
-- Se reserva una franja inferior de pantalla para reducir las interferencias con el teclado.
+- Decisiones autónomas: pasear, jugar, asearse, descansar y dormir.
+- Movimiento ágil con velocidad configurable.
+- Animaciones de patas, cabeza, orejas, cola y parpadeo.
+- Energía que cambia con la actividad y se recupera al descansar.
+- Al dormir se acurruca, recoge las patas y se refugia en su casita.
 
 ### Cuidados
-- **Comida:** recupera energía.
-- **Agua:** ayuda a recuperar energía.
-- **Juego:** activa el comportamiento de juego.
-- **Aseo:** permite que la mascota se acicale.
-- **Caricias:** reacciona al contacto.
-- **Descanso:** puedes dormirla o despertarla manualmente.
+- Comida y agua para recuperar energía.
+- Juego, aseo y caricias con reacciones.
+- Controles para dormir y despertar manualmente.
+- Peticiones ocasionales que puedes atender tocando la burbuja.
 
-### Sueño y física
-- Horario nocturno activado de forma predeterminada: **22:00–07:00**, según la hora local del teléfono.
-- La mascota descansa en su casita, sin movimiento ni sonidos.
-- Puedes desactivar el horario desde los ajustes sin perder los controles manuales de sueño.
-- La gravedad es opcional y viene desactivada por defecto.
-- Cuando activas la gravedad, puede caer y rebotar suavemente al aterrizar.
+### Física, sonido y pantalla
+- Gravedad opcional, desactivada por defecto.
+- Caídas, aterrizajes con rebote y pequeños saltos.
+- Efectos de sonido con variaciones por especie y control para silenciarlos.
+- Arrastra la mascota y colócala sobre otras aplicaciones.
+- El overlay se oculta al abrir ADO Pets y vuelve al salir si está activado.
+- Zona inferior reservada para reducir interferencias con el teclado.
 
-### Sonidos
-- Efectos de interacción y movimiento con variaciones según la especie.
-- Interruptor para activar o silenciar los sonidos.
-- Durante el sueño permanece en silencio.
-
-### Mascota flotante y visitas
-- La mascota puede permanecer sobre otras aplicaciones.
-- Se oculta mientras estás dentro de ADO Pets y vuelve a aparecer al salir si la dejaste activada.
-- Puedes arrastrarla por la pantalla.
-- Descubre otros dispositivos ADO Pets conectados a la misma red Wi-Fi e invita a sus mascotas.
-- Las invitaciones se aceptan o rechazan desde una notificación.
+### Sueño y compañía
+- Horario automático activado por defecto: **22:00–07:00**, según la hora local.
+- Puedes apagar el horario sin perder los controles manuales ni el descanso por cansancio.
+- Busca otros dispositivos ADO Pets en la misma red Wi-Fi e invita a sus mascotas para saludarse, jugar o descansar juntas.
 
 ### Actualizaciones
-- Actualizador integrado para consultar nuevas versiones, descargar el APK y abrir el instalador oficial de Android.
+- Actualizador integrado para comprobar nuevas versiones, descargar el APK y abrir el instalador oficial de Android.
 - Android solicita confirmación antes de instalar una actualización.
 
 ## Descargar e instalar
@@ -75,7 +68,7 @@
 4. Confirma la instalación o actualización.
 
 ## Información
-- **Versión:** 0.12.0
+- **Versión:** 0.13.0
 - **Paquete:** `com.sergiodev.adopets`
 - **Android mínimo:** 8.0 (API 26)
 - **Licencia:** MIT
