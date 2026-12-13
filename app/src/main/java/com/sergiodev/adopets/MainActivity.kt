@@ -406,6 +406,13 @@ class MainActivity : Activity() {
         content.addView(actionButton("Permitir instalar actualizaciones") { openInstallPermission() }, matchWrap())
         content.addView(actionButton("Ver avisos publicados en GitHub") { showPage("notifications") }, matchWrap())
         content.addView(actionButton("Ajustes de notificaciones del teléfono") { openNotificationSettings() }, matchWrap())
+        content.addView(actionButton("Activar reconocimiento local de pantalla") { openPetAccessibilitySettings() }, matchWrap())
+        content.addView(TextView(this).apply {
+            text = "Opcional: permite que la mascota detecte etiquetas y campos accesibles de la pantalla. El análisis se realiza en el teléfono y no envía el contenido a GitHub."
+            textSize = 12f
+            setTextColor(muted)
+            setPadding(dp(8), dp(3), dp(8), dp(8))
+        }, matchWrap())
         content.addView(actionButton("Comprobar permisos") {
             status.text = "Sobre otras apps: " + if (Settings.canDrawOverlays(this)) "permitido" else "pendiente"
             if (Build.VERSION.SDK_INT >= 26) status.append(" · Instalar APK: " + if (packageManager.canRequestPackageInstalls()) "permitido" else "pendiente")
