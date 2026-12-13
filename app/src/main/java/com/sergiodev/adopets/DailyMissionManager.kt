@@ -54,7 +54,8 @@ object DailyMissionManager {
         return listOf(
             Mission("explore", "Explora la pantalla 3 veces", p.getInt("daily_explore", 0), 3),
             Mission("play", "Juega con tu mascota 2 veces", p.getInt("daily_play", 0), 2),
-            Mission("care", "Cuida a tu mascota 3 veces", p.getInt("daily_care", 0), 3)
+            Mission("care", "Cuida a tu mascota 3 veces", p.getInt("daily_care", 0), 3),
+            Mission("event_feed", "Misión del evento: alimenta al hámster", p.getInt("daily_event_feed", 0), 1)
         )
     }
 
@@ -80,7 +81,7 @@ object DailyMissionManager {
         val edit = p.edit()
         if (complete >= 2) edit.putBoolean("dragon_skin_neon_red_unlocked", true)
         // El azul no se compra ni aparece en la tienda: es exclusivo del evento.
-        if (eventActive(context) && complete == 3) {
+        if (eventActive(context) && complete == 3 && p.getInt("daily_event_feed", 0) >= 1) {
             edit.putBoolean("dragon_skin_neon_blue_unlocked", true)
         }
         edit.apply()
