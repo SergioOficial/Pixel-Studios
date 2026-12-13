@@ -56,3 +56,7 @@ ADO Pets incluye un actualizador integrado para comprobar nuevas versiones. Andr
 - Entrar en la consola de desarrolladores de Uptodown, crear la ficha y pulsar **Submit for review**.
 
 La publicación requiere una cuenta de desarrollador y revisión editorial de Uptodown. Esta preparación no envía la aplicación automáticamente.
+
+## Referencias oficiales
+- Guía de publicación: https://support.uptodown.com/hc/es/articles/360053260491-C%C3%B3mo-publicar-una-app-en-Uptodown
+- Criterios de publicación: https://support.uptodown.com/hc/es/articles/360052792972-Criterios-de-publicaci%C3%B3n-de-apps-en-Uptodown
