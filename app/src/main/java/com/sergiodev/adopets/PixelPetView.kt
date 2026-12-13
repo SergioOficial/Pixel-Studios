@@ -35,7 +35,7 @@ class PixelPetView(context: Context) : View(context) {
         set(value) { field = value.coerceIn(.78f, 1.12f); invalidate() }
 
     private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { isFilterBitmap = false }
-    private val catSetBitmap: Bitmap by lazy { BitmapFactory.decodeResource(resources, R.drawable.catset) }
+    private val catSetBitmap: Bitmap by lazy { context.assets.open("catset.png").use { BitmapFactory.decodeStream(it) } }
     private var frame = 0
     private val outline = 0xFF624653.toInt()
 
