@@ -249,7 +249,7 @@ class PetOverlayService : Service() {
 
     private fun showThought() {
         currentRequest = requestIndex++ % requests.size
-        bubble?.text = "💭 " + requests[currentRequest].text + "\nTócame para cumplirlo"
+        bubble?.text = "💭 $petName: " + requests[currentRequest].text + "\nTócame para cumplirlo"
         showBubbleFor(10_000L)
     }
 
