@@ -1,6 +1,15 @@
 {
   "notifications": [
     {
+      "id": "ado-pets-0.20.4-neon-hamster",
+      "title": "🐉🐹 ¡Llegan los dragones neón y el hámster mejorado!",
+      "message": "ADO Pets 0.20.4 añade los aspectos neón rojo y azul del dragón, misiones diarias y una recompensa azul exclusiva del evento. El hámster ahora usa sus animaciones de caminar, correr, saltar, caer, tropezar, jugar, regalar y comer semillas o galletas cuando las pide.",
+      "date": "2026-12-13",
+      "version": "0.20.4",
+      "type": "update",
+      "url": "https://github.com/SergioOficial/Pixel-Studios/releases/latest"
+    },
+    {
       "id": "ado-pets-0.20.3-hamster",
       "title": "🐹 ¡Llegó el hámster a ADO Pets!",
       "message": "Nueva versión 0.20.3: ya puedes elegir al hámster, verlo correr, saltar y dormir, y darle semillas de girasol o galletas cuando las pida. Disponible en Android y en la versión web. Actualiza desde el menú de actualizaciones o descarga el APK oficial.",
