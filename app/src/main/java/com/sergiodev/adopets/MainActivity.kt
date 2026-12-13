@@ -22,6 +22,9 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
 
 class MainActivity : Activity() {
     private var nsd: NsdManager? = null
@@ -72,7 +75,7 @@ class MainActivity : Activity() {
             setTextColor(Color.WHITE)
         }, LinearLayout.LayoutParams(0, dp(48), 1f))
         topBar.addView(actionButton("⚙", "Ajustes") { showPage("settings") }, LinearLayout.LayoutParams(dp(48), dp(44)))
-        topBar.addView(actionButton("🔔", "Notificaciones") { openNotificationSettings() }, LinearLayout.LayoutParams(dp(48), dp(44)))
+        topBar.addView(actionButton("🔔", "Notificaciones de GitHub") { showPage("notifications") }, LinearLayout.LayoutParams(dp(48), dp(44)))
         root.addView(topBar)
 
         status = TextView(this).apply {
@@ -118,6 +121,7 @@ class MainActivity : Activity() {
             "visits" -> buildVisitsPage(content)
             "credits" -> buildCreditsPage(content)
             "settings" -> buildSettingsPage(content)
+            "notifications" -> buildGithubNotificationsPage(content)
             else -> buildHomePage(content)
         }
         val scroll = ScrollView(this).apply { isFillViewport = true }
@@ -216,11 +220,8 @@ class MainActivity : Activity() {
         }
         content.addView(speeds, matchWrap())
         addSection(content, "PERSONALIDAD Y SONIDO")
-        content.addView(actionButton(if (soundEnabled) "Sonidos de mascotas: ACTIVADOS" else "Sonidos de mascotas: DESACTIVADOS") {
-            soundEnabled = !soundEnabled
-            saveSettings()
-            status.text = if (soundEnabled) "Sonidos activados: miau, guau y gruñido." else "Sonidos desactivados."
-            showPage("pets")
+        content.addView(actionButton("Voces naturales de mascotas: en preparación") {
+            status.text = "Las voces sintéticas están desactivadas. Se activarán con grabaciones reales de maullido, ladrido y rugido."
         }, matchWrap())
         content.addView(actionButton(if (gravityEnabled) "Gravedad: ACTIVADA" else "Gravedad: DESACTIVADA") {
             gravityEnabled = !gravityEnabled
@@ -307,6 +308,85 @@ class MainActivity : Activity() {
         }, matchWrap())
     }
 
+
+    private fun buildGithubNotificationsPage(content: LinearLayout) {
+        addSection(content, "MENSAJES ENVIADOS DESDE GITHUB")
+        content.addView(TextView(this).apply {
+            text = "Aquí aparecen los avisos que publiques en notifications.json dentro del repositorio Pixel-Studios."
+            textSize = 12f
+            setTextColor(muted)
+            setPadding(dp(8), dp(4), dp(8), dp(10))
+        }, matchWrap())
+        val loading = TextView(this).apply {
+            text = "Consultando el repositorio…"
+            textSize = 14f
+            setTextColor(Color.WHITE)
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            setBackgroundColor(panel)
+        }
+        content.addView(loading, matchWrap())
+        Thread {
+            var connection: HttpURLConnection? = null
+            try {
+                connection = (URL("https://raw.githubusercontent.com/SergioOficial/Pixel-Studios/main/notifications.json").openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 12000
+                    readTimeout = 12000
+                    setRequestProperty("Cache-Control", "no-cache")
+                    setRequestProperty("User-Agent", "ADO-Pets-Android")
+                }
+                if (connection.responseCode !in 200..299) throw Exception("GitHub HTTP ${connection.responseCode}")
+                val root = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
+                val notices = root.optJSONArray("notifications")
+                runOnUiThread {
+                    content.removeView(loading)
+                    if (notices == null || notices.length() == 0) {
+                        content.addView(TextView(this).apply {
+                            text = "No hay avisos nuevos. Cuando publiques uno en GitHub aparecerá aquí."
+                            textSize = 13f
+                            setTextColor(muted)
+                            setPadding(dp(12), dp(14), dp(12), dp(14))
+                            setBackgroundColor(panel)
+                        }, matchWrap())
+                    } else {
+                        for (i in notices.length() - 1 downTo 0) {
+                            val item = notices.optJSONObject(i) ?: continue
+                            val title = item.optString("title", "Aviso de GitHub")
+                            val message = item.optString("message", "")
+                            val date = item.optString("date", "")
+                            val card = LinearLayout(this).apply {
+                                orientation = LinearLayout.VERTICAL
+                                setPadding(dp(13), dp(10), dp(13), dp(10))
+                                setBackgroundColor(panel)
+                            }
+                            card.addView(TextView(this).apply {
+                                text = title
+                                textSize = 15f
+                                typeface = Typeface.DEFAULT_BOLD
+                                setTextColor(Color.WHITE)
+                            })
+                            card.addView(TextView(this).apply {
+                                text = message
+                                textSize = 13f
+                                setTextColor(0xFFE0D7EA.toInt())
+                                setPadding(0, dp(5), 0, dp(4))
+                            })
+                            if (date.isNotBlank()) card.addView(TextView(this).apply {
+                                text = date
+                                textSize = 10f
+                                setTextColor(muted)
+                            })
+                            content.addView(card, matchWrap())
+                        }
+                    }
+                }
+            } catch (error: Exception) {
+                runOnUiThread {
+                    loading.text = "No se pudieron cargar los avisos de GitHub. Comprueba tu conexión y vuelve a abrir esta sección."
+                }
+            } finally { connection?.disconnect() }
+        }.start()
+    }
+
     private fun buildSettingsPage(content: LinearLayout) {
         addSection(content, "AJUSTES DE ADO PETS")
         content.addView(actionButton(if (sleepScheduleEnabled) "Horario de sueño: 22:00–07:00 ACTIVADO" else "Horario de sueño: DESACTIVADO") {
@@ -324,7 +404,15 @@ class MainActivity : Activity() {
         addSection(content, "PERMISOS DEL SISTEMA")
         content.addView(actionButton("Permitir mostrar sobre otras aplicaciones") { openOverlayPermission() }, matchWrap())
         content.addView(actionButton("Permitir instalar actualizaciones") { openInstallPermission() }, matchWrap())
-        content.addView(actionButton("Ajustes de notificaciones") { openNotificationSettings() }, matchWrap())
+        content.addView(actionButton("Ver avisos publicados en GitHub") { showPage("notifications") }, matchWrap())
+        content.addView(actionButton("Ajustes de notificaciones del teléfono") { openNotificationSettings() }, matchWrap())
+        content.addView(actionButton("Activar reconocimiento local de pantalla") { openPetAccessibilitySettings() }, matchWrap())
+        content.addView(TextView(this).apply {
+            text = "Opcional: permite que la mascota detecte etiquetas y campos accesibles de la pantalla. El análisis se realiza en el teléfono y no envía el contenido a GitHub."
+            textSize = 12f
+            setTextColor(muted)
+            setPadding(dp(8), dp(3), dp(8), dp(8))
+        }, matchWrap())
         content.addView(actionButton("Comprobar permisos") {
             status.text = "Sobre otras apps: " + if (Settings.canDrawOverlays(this)) "permitido" else "pendiente"
             if (Build.VERSION.SDK_INT >= 26) status.append(" · Instalar APK: " + if (packageManager.canRequestPackageInstalls()) "permitido" else "pendiente")
@@ -431,6 +519,10 @@ class MainActivity : Activity() {
         } else {
             startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
         }
+    }
+
+    private fun openPetAccessibilitySettings() {
+        startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
     }
 
     private fun openNotificationSettings() {

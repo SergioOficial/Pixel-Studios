@@ -404,6 +404,17 @@ class PetOverlayService : Service() {
     private fun chooseDestination() {
         root ?: return
         val maxX = (resources.displayMetrics.widthPixels - overlayWidth).coerceAtLeast(0)
+        val localTarget = getSharedPreferences("adopets_settings", MODE_PRIVATE)
+        val targetAvailable = localTarget.getBoolean("screen_target_valid", false) &&
+            localTarget.getBoolean("screen_accessibility_enabled", false)
+        if (targetAvailable) {
+            targetX = (localTarget.getFloat("screen_target_x", 0f) - overlayWidth / 2f)
+                .coerceIn(0f, maxX.toFloat())
+            targetY = (localTarget.getFloat("screen_target_y", 0f) - overlayHeight * .72f)
+                .coerceIn(0f, safeFloor().toFloat())
+            moving = true
+            return
+        }
         targetX = Random.nextInt(0, maxX + 1).toFloat()
         targetY = if (getSharedPreferences("adopets_settings", MODE_PRIVATE).getBoolean("gravity_enabled", false)) {
             safeFloor().toFloat()
@@ -445,6 +456,7 @@ class PetOverlayService : Service() {
         }
         if (abs(dx) > 1f) petView?.facing = if (dx < 0f) -1f else 1f
         petView?.motionVertical = abs(dy) > abs(dx) * 1.15f
+        petView?.motionDownward = dy > 0f
         val depthRange = (resources.displayMetrics.heightPixels - overlayHeight).coerceAtLeast(1).toFloat()
         petView?.depth = .80f + .30f * (params.y / depthRange).coerceIn(0f, 1f)
         windowManager?.updateViewLayout(view, params)
@@ -510,65 +522,9 @@ class PetOverlayService : Service() {
         playSound(0, 95)
     }
 
+    // No usar tonos sintetizados: las voces se activarán cuando estén integradas las grabaciones reales.
     @Suppress("UNUSED_PARAMETER")
-    private fun playSound(tone: Int, duration: Int = 120) {
-        val prefs = getSharedPreferences("adopets_settings", MODE_PRIVATE)
-        if (petMood == "sleep" || !prefs.getBoolean("sound_enabled", false)) return
-        val pet = prefs.getString("pet", "cat") ?: "cat"
-        val sampleRate = 22_050
-        val durationMs = when (pet) { "dog" -> 470; "dragon" -> 980; else -> 690 }
-        val samples = ShortArray(sampleRate * durationMs / 1_000)
-        var phase = 0.0
-        for (i in samples.indices) {
-            val t = i.toFloat() / sampleRate
-            val progress = t / (durationMs / 1_000f)
-            val frequency = when (pet) {
-                "dog" -> 145f + 22f * sin(2.0 * PI * 7.0 * t).toFloat()
-                "dragon" -> 76f + 15f * sin(2.0 * PI * 3.4 * t).toFloat()
-                else -> 690f - 270f * progress + 24f * sin(2.0 * PI * 4.5 * t).toFloat()
-            }
-            phase += 2.0 * PI * frequency / sampleRate
-            val base = sin(phase)
-            val harmonic = when (pet) {
-                "dog" -> 0.55 * sin(phase * 2.1) + 0.22 * sin(phase * 3.2)
-                "dragon" -> 0.62 * sin(phase * 1.48) + 0.35 * sin(phase * 2.03)
-                else -> 0.32 * sin(phase * 2.0) + 0.12 * sin(phase * 3.0)
-            }
-            val envelope = when (pet) {
-                "dog" -> {
-                    val pulse = (t * 1_000f) % 300f
-                    if (pulse < 125f) (pulse / 28f).coerceAtMost(1f) * (1f - pulse / 150f) else 0f
-                }
-                "dragon" -> (0.72f + 0.20f * sin(2.0 * PI * 5.0 * t).toFloat()).coerceIn(0f, 1f)
-                else -> (minOf(1f, t / .055f) * minOf(1f, (durationMs / 1_000f - t) / .17f)).coerceAtLeast(0f)
-            }
-            val amplitude = (base + harmonic) * envelope * if (pet == "dragon") .42 else .58
-            samples[i] = (amplitude * 9_000).toInt().coerceIn(-32_000, 32_000).toShort()
-        }
-        runCatching {
-            voiceTrack?.let { it.stop(); it.release() }
-            val track = AudioTrack.Builder()
-                .setAudioAttributes(AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
-                .setAudioFormat(AudioFormat.Builder()
-                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                    .setSampleRate(sampleRate)
-                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
-                .setBufferSizeInBytes(samples.size * 2)
-                .setTransferMode(AudioTrack.MODE_STATIC)
-                .build()
-            track.write(samples, 0, samples.size, AudioTrack.WRITE_BLOCKING)
-            voiceTrack = track
-            track.play()
-            handler.postDelayed({
-                if (voiceTrack === track) {
-                    runCatching { track.stop(); track.release() }
-                    voiceTrack = null
-                }
-            }, durationMs + 180L)
-        }
-    }
+    private fun playSound(tone: Int, duration: Int = 120) = Unit
 
     private fun handleCare(kind: String) {
         if (petMood == "sleep" && kind != "wake") wakePet()

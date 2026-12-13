@@ -29,6 +29,9 @@ class PixelPetView(context: Context) : View(context) {
         set(value) { field = value.coerceIn(.78f, 1.12f); invalidate() }
     var motionVertical: Boolean = false
         set(value) { if (field != value) { field = value; stateFrame = 0; invalidate() } }
+    // La lámina trasera solo mira hacia arriba; al bajar se gira 180° para orientar la cabeza al destino.
+    var motionDownward: Boolean = false
+        set(value) { if (field != value) { field = value; invalidate() } }
 
     private val paint = Paint().apply {
         isAntiAlias = false
@@ -137,8 +140,18 @@ class PixelPetView(context: Context) : View(context) {
         when (mood) {
             "walk" -> {
                 // Vista trasera para avanzar hacia arriba/abajo; lateral para desplazamiento horizontal.
-                if (motionVertical) looping(canvas, "dog/perro1-vista-trasera-caminando.png", 4, 8, unit)
-                else looping(canvas, "dog/perro1-corriendo-lateral.png", 4, 8, unit)
+                if (motionVertical) {
+                    if (motionDownward) {
+                        canvas.save()
+                        canvas.rotate(180f, 9f * unit, 9f * unit)
+                        looping(canvas, "dog/perro1-vista-trasera-caminando.png", 4, 8, unit)
+                        canvas.restore()
+                    } else {
+                        looping(canvas, "dog/perro1-vista-trasera-caminando.png", 4, 8, unit)
+                    }
+                } else {
+                    looping(canvas, "dog/perro1-corriendo-lateral.png", 4, 8, unit)
+                }
             }
             "run" -> looping(canvas, "dog/perro1-corriendo-lateral.png", 4, 5, unit)
             "play" -> {
@@ -166,14 +179,14 @@ class PixelPetView(context: Context) : View(context) {
                     else -> 8
                 }, unit)
             }
-            "jump" -> once(canvas, "dragon/dragon-frontal-animaciones.png", 3, 9, unit)
+            "jump" -> once(canvas, "dragon/dragon-frontal-salto-animaciones.png", 2, 9, unit)
             "play" -> {
                 if (stateFrame < 28) once(canvas, "dragon/dragon-vuela-hacia-derecha.png", 4, 7, unit)
-                else still(canvas, "dragon/dragon-frontal-animaciones.png", unit, 0, 3)
+                else still(canvas, "dragon/dragon-frontal-animaciones.png", unit)
             }
-            "sleep", "rest" -> still(canvas, "dragon/dragon-frontal-animaciones.png", unit, 1, 3)
+            "sleep", "rest" -> still(canvas, "dragon/dragon-frontal-animaciones.png", unit)
             "groom" -> still(canvas, "dragon/dragon-espalda-animaciones.png", unit, 0, 3)
-            else -> still(canvas, "dragon/dragon-frontal-animaciones.png", unit, 0, 3)
+            else -> still(canvas, "dragon/dragon-frontal-animaciones.png", unit)
         }
     }
 }
