@@ -42,15 +42,6 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/pet_accessibility_service" />
         </service>
-        <service
-            android:name=".PetScreenAccessibilityService"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-            <meta-data android:name="android.accessibilityservice" android:resource="@xml/pet_accessibility_service" />
-        </service>
         <receiver android:name=".VisitDecisionReceiver" android:exported="false" />
         <service
             android:name=".PetOverlayService"
