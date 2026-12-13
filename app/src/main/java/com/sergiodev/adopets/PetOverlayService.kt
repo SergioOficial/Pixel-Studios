@@ -376,6 +376,15 @@ class PetOverlayService : Service() {
                     }
                 }
             }
+            petTypeIsDragon() && (getSharedPreferences("adopets_settings", MODE_PRIVATE).getString("dragon_skin", "classic") == "neon_red") && Random.nextInt(100) < 16 -> {
+                petMood = "sneeze"
+                petView?.mood = "sneeze"
+                moving = false
+                handler.postDelayed({
+                    if (petMood == "sneeze") { petMood = "idle"; petView?.mood = "idle" }
+                }, 2_200L)
+                nextDecisionAt = now + 2_500L
+            }
             petTypeIsDragon() && Random.nextInt(100) < 48 -> {
                 petMood = "fly"
                 petView?.mood = "fly"
@@ -523,7 +532,7 @@ class PetOverlayService : Service() {
             return
         }
         val gravityEnabled = getSharedPreferences("adopets_settings", MODE_PRIVATE).getBoolean("gravity_enabled", false)
-        if (!gravityEnabled && petMood != "jump") {
+        if (!gravityEnabled && petMood != "jump" && petMood != "fall") {
             grounded = true
             return
         }
