@@ -186,7 +186,7 @@ class PixelPetView(context: Context) : View(context) {
             }
             "sleep", "rest" -> still(canvas, "dragon/dragon-frontal-animaciones.png", unit)
             "groom" -> still(canvas, "dragon/dragon-espalda-animaciones.png", unit, 0, 3)
-            else -> still(canvas, "dragon/dragon-frontal-animaciones.png", unit, 0, 3)
+            else -> still(canvas, "dragon/dragon-frontal-animaciones.png", unit)
         }
     }
 }
