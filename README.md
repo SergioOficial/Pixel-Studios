@@ -15,24 +15,24 @@
   </a>
 </p>
 
-## ADO Pets 0.15.0
+## ADO Pets 0.16.0
 
 Adopta un compañero que vive sobre tu pantalla, se mueve por su cuenta, juega, descansa y reacciona a tus cuidados.
 
 ### Elige tu mascota
-- **Siete especies:** gatito, zorrito, conejito, perrito, panda, mapache y dragoncito.
+- **Siete especies:** gatito, zorrito, conejito, perrito, panda, mapache y dragón pixel art.
 - El gatito usa el sprite CATSET exacto de ocho poses: pelaje naranja y blanco, silueta pixel art y proporciones originales.
 - Nombre personalizable.
-- El gato conserva el pixel art original y cambia de pose para caminar, correr, saltar, caer y dormir; las demás especies mantienen sus modelos 2.5D.
+- El gato conserva su sprite CATSET original; el dragón usa la hoja pixel art original de 16 poses subida al repositorio. Ambos cambian de pose según su movimiento.
 - Orejas, colas y detalles visuales distintos según la especie.
 
 ### Personalidad y movimiento
 - Decisiones autónomas: pasear, jugar, asearse, descansar y dormir.
 - Marcha cuadrúpeda articulada: cuatro patas alternan zancadas y cambian la postura al caminar, correr o saltar.
 - Saltos cortos con impulso y aterrizaje; funcionan incluso con la gravedad desactivada.
-- El dragoncito despliega alas, vuela libremente por la pantalla y vuelve a aterrizar.
+- El dragón usa su sprite pixel art original (16 poses), bate las alas, vuela libremente y aterriza; también anima sus poses al caminar, saltar y descansar.
 - Perspectiva de profundidad simulada: tamaño y escala cambian al acercarse o alejarse.
-- Animaciones específicas para cada especie; el CATSET alterna sus ocho poses según el comportamiento autónomo.
+- Animaciones específicas para cada especie; el gato y el dragón alternan sus poses originales según el comportamiento autónomo.
 - Energía que cambia con la actividad y se recupera al descansar.
 - Al dormir se acurruca, recoge las patas y se refugia en su casita.
 
@@ -71,7 +71,7 @@ Adopta un compañero que vive sobre tu pantalla, se mueve por su cuenta, juega, 
 4. Confirma la instalación o actualización.
 
 ## Información
-- **Versión:** 0.15.0
+- **Versión:** 0.16.0
 - **Paquete:** `com.sergiodev.adopets`
 - **Android mínimo:** 8.0 (API 26)
 - **Licencia:** MIT
