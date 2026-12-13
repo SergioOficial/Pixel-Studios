@@ -198,21 +198,21 @@ class MainActivity : Activity() {
         addNeedBar(content, "🍎 Alimentación", needs.food)
         addNeedBar(content, "💧 Agua", needs.water)
         addNeedBar(content, "🫧 Higiene", needs.clean)
-        addNeedBar(content, "🎾 Diversión", needs.fun)
+        addNeedBar(content, "🎾 Diversión", needs.funLevel)
         addNeedBar(content, "⚡ Energía", needs.energy)
         val warning = when {
             needs.food < 20 -> "Tiene mucha hambre. Dale algo de comer."
             needs.water < 20 -> "Tiene sed. Recuerda darle agua."
             needs.clean < 20 -> "Necesita un baño o aseo."
             needs.energy < 20 -> "Está agotado. Déjalo dormir."
-            needs.fun < 20 -> "Está aburrido. Juega un rato con él."
+            needs.funLevel < 20 -> "Está aburrido. Juega un rato con él."
             else -> "¡Está bastante bien! Sigue cuidándolo."
         }
         content.addView(TextView(this).apply {
             text = warning
             textSize = 13f
             typeface = Typeface.DEFAULT_BOLD
-            setTextColor(if (needs.food < 20 || needs.water < 20 || needs.clean < 20 || needs.energy < 20 || needs.fun < 20) 0xFFFFC36B.toInt() else 0xFF8BE0A0.toInt())
+            setTextColor(if (needs.food < 20 || needs.water < 20 || needs.clean < 20 || needs.energy < 20 || needs.funLevel < 20) 0xFFFFC36B.toInt() else 0xFF8BE0A0.toInt())
             setPadding(dp(12), dp(12), dp(12), dp(12))
             setBackgroundColor(panel)
         }, matchWrap())
