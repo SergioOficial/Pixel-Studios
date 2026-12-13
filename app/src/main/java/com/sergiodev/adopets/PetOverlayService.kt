@@ -273,7 +273,7 @@ class PetOverlayService : Service() {
         ).apply {
             gravity = Gravity.TOP or Gravity.START
             x = (resources.displayMetrics.widthPixels * .62f).toInt()
-            y = (resources.displayMetrics.heightPixels * .46f).toInt()
+            y = (resources.displayMetrics.heightPixels * .24f).toInt()
         }
         windowManager?.addView(container, params)
         root = container
@@ -348,7 +348,13 @@ class PetOverlayService : Service() {
         root ?: return
         val maxX = (resources.displayMetrics.widthPixels - overlayWidth).coerceAtLeast(0)
         targetX = Random.nextInt(0, maxX + 1).toFloat()
-        targetY = safeFloor().toFloat()
+        targetY = if (getSharedPreferences("adopets_settings", MODE_PRIVATE).getBoolean("gravity_enabled", false)) {
+            safeFloor().toFloat()
+        } else {
+            val top = (resources.displayMetrics.heightPixels * .10f).toInt()
+            val bottom = (resources.displayMetrics.heightPixels * .38f).toInt().coerceAtMost(safeFloor())
+            Random.nextInt(top.coerceAtMost(bottom), bottom + 1).toFloat()
+        }
         moving = true
     }
 
@@ -356,7 +362,8 @@ class PetOverlayService : Service() {
         val view = root ?: return
         val params = view.layoutParams as? WindowManager.LayoutParams ?: return
         val dx = targetX - params.x
-        val distance = abs(dx)
+        val dy = targetY - params.y
+        val distance = hypot(dx, dy)
         if (distance < 7f) {
             moving = false
             petMood = "idle"
@@ -365,12 +372,17 @@ class PetOverlayService : Service() {
         }
         val density = resources.displayMetrics.density
         val baseSpeed = when (getSharedPreferences("adopets_settings", MODE_PRIVATE).getInt("speed", 1)) {
-            0 -> 3.8f
-            2 -> 8.5f
-            else -> 6f
+            0 -> 4.5f
+            2 -> 10f
+            else -> 7f
         } * density
         val step = baseSpeed.coerceAtMost(distance)
-        params.x = (params.x + dx / distance * step).toInt()
+        params.x = (params.x + dx / distance * step).toInt().coerceIn(0, (resources.displayMetrics.widthPixels - overlayWidth).coerceAtLeast(0))
+        if (!getSharedPreferences("adopets_settings", MODE_PRIVATE).getBoolean("gravity_enabled", false)) {
+            val safeTop = (resources.displayMetrics.heightPixels * .08f).toInt()
+            val safeBottom = (resources.displayMetrics.heightPixels * .38f).toInt().coerceAtMost(safeFloor())
+            params.y = (params.y + dy / distance * step).toInt().coerceIn(safeTop, safeBottom)
+        }
         windowManager?.updateViewLayout(view, params)
     }
 
