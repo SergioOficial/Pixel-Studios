@@ -36,7 +36,7 @@
 <main>
   <header class="top"><div><div class="brand">ADO PETS</div><div class="sub">Tus pequeños compañeros</div></div><button class="install" id="install" hidden>Instalar</button></header>
   <section class="stage" aria-live="polite">
-    <div class="orb"><img id="petImage" alt="Mascota virtual" src="../app/src/main/assets/pets/cat/gato-parado-mirando-alfrente-1.png"></div>
+    <div class="orb"><img id="petImage" alt="Mascota virtual" src="./assets/pets/cat/gato-parado-mirando-alfrente-1.png"></div>
     <h1 id="petName">Gato</h1><div class="muted" id="petStatus">Curioso y juguetón · Explorando</div>
   </section>
   <div class="section">ELIGE TU MASCOTA</div>
@@ -56,9 +56,9 @@
 </main>
 <script>
 const pets={
- cat:{name:"Gato",subtitle:"Curioso y juguetón",image:"../app/src/main/assets/pets/cat/gato-parado-mirando-alfrente-1.png"},
- dog:{name:"Perro",subtitle:"Leal y lleno de energía",image:"../app/src/main/assets/pets/dog/perro1-frontal-sentado.png"},
- dragon:{name:"Dragón",subtitle:"Pequeño guardián volador",image:"../app/src/main/assets/pets/dragon/dragon-frontal-animaciones.png"}
+ cat:{name:"Gato",subtitle:"Curioso y juguetón",image:"./assets/pets/cat/gato-parado-mirando-alfrente-1.png"},
+ dog:{name:"Perro",subtitle:"Leal y lleno de energía",image:"./assets/pets/dog/perro1-frontal-sentado.png"},
+ dragon:{name:"Dragón",subtitle:"Pequeño guardián volador",image:"./assets/pets/dragon/dragon-frontal-animaciones.png"}
 };
 let selected="cat",mood="explore";
 const image=document.querySelector("#petImage"),name=document.querySelector("#petName"),status=document.querySelector("#petStatus");
