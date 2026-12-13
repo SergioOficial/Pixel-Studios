@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 private enum PetKind: String, CaseIterable, Identifiable {
     case cat = "Gato"
