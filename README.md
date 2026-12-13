@@ -34,6 +34,12 @@
 - Cuida a tu mascota desde apartados de comida, juego, caricias, aseo y descanso. Configura el horario de sueño y su casita.
 - Actualizador integrado: descarga el APK y abre el instalador oficial de Android.
 
+### Recursos de diseño y sonido
+
+- Modelos 3D de referencia: [Vuena — animales low-poly rigged CC0](https://github.com/Vuena/free-low-poly-animals-cc0). Incluye gato, zorro y búho con 12 animaciones cada uno. Se investigó como base para la siguiente fase de modelos 3D; la vista actual de esta versión sigue siendo una representación 2.5D dibujada, no un modelo 3D GLB integrado.
+- Maullido del gato: grabación CC0 de [CureJe/sedentary-reminder](https://github.com/CureJe/sedentary-reminder/blob/main/assets/audio/cat.wav), procedente de “Meow of a Siamese cat” de freemaster2.
+- Zorro y conejo todavía usan efectos sintetizados; faltan grabaciones animales compatibles para esos dos diseños.
+
 ## Descargar
 
 Descarga directa: [**ADO-Pets.apk**](https://github.com/SergioOficial/Pixel-Studios/releases/latest/download/ADO-Pets.apk).
