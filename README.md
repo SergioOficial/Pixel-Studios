@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <b>Tres mascotas virtuales que se mueven, descansan y conviven sobre tus aplicaciones.</b><br>
+  <b>Cuatro mascotas virtuales que se mueven, descansan y conviven sobre tus aplicaciones.</b><br>
   <sub>Android · iOS · PWA · Mascotas 2.5D</sub>
 </p>
 
@@ -23,12 +23,13 @@ La versión web instalable está en `pwa/` y se publicará con GitHub Pages al i
 
 El APK firmado de esta versión se publica en [Releases](https://github.com/SergioOficial/Pixel-Studios/releases/tag/v0.20.2) y el botón de descarga obtiene la última versión estable.
 
-Elige un gato, un perro o un dragón, activa la mascota flotante y deja que explore la pantalla con movimientos y animaciones propios.
+Elige un gato, un perro, un dragón o un hámster, activa la mascota flotante y deja que explore la pantalla con movimientos y animaciones propios.
 
 ### Mascotas
 - **Gato:** movimientos, saltos, descanso y animaciones de reposo.
 - **Perro:** marcha lateral y vertical; cuando no hay un sprite específico para caminar hacia abajo, se adapta la animación vertical para mostrar la dirección correcta.
-- **Dragón:** nuevos sprites frontales, traseros y laterales para sus animaciones y desplazamientos.
+- **Dragón:** sprites frontales, traseros y laterales para sus animaciones y desplazamientos.
+- **Hámster:** animaciones de reposo, carrera, salto, caída, sueño, emociones y poses especiales. Cuando pide una semilla de girasol o una galleta, al tocarlo aparece comiendo el alimento solicitado.
 
 ### Movimiento y comportamiento
 - Movimiento autónomo por la pantalla.
