@@ -626,8 +626,20 @@ class PetOverlayService : Service() {
                     return true
                 }
                 MotionEvent.ACTION_UP -> {
-                    if (!dragged) {
-                        lastTouchAt = android.os.SystemClock.uptimeMillis()
+                    lastTouchAt = android.os.SystemClock.uptimeMillis()
+                    if (dragged) {
+                        // Al soltarla, la mascota se acomoda en ese lugar: sobre un icono,
+                        // junto a una app o cerca del texto. No intenta adivinar el contenido.
+                        moving = false
+                        verticalVelocity = 0f
+                        grounded = true
+                        petMood = "rest"
+                        petView?.mood = "rest"
+                        bubble?.visibility = View.GONE
+                        bubbleVisible = false
+                        handler.removeCallbacks(hideBubble)
+                        nextDecisionAt = lastTouchAt + Random.nextLong(14_000L, 22_000L)
+                    } else {
                         if (petMood != "sleep") playSound(0, 100)
                         energy = (energy + 4).coerceAtMost(100)
                         moving = false

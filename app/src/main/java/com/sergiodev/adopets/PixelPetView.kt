@@ -131,6 +131,8 @@ class PixelPetView(context: Context) : View(context) {
     }
 
     private fun drawDog(canvas: Canvas, unit: Float) {
+        // La pose quieta siempre es esta imagen individual (238x238), nunca la
+        // lámina frontal de varias poses que puede mostrar dos perros a la vez.
         val traditionalSit = "dog/perro1-quieto-sentado-tradicional.png"
         when (mood) {
             "walk" -> {
