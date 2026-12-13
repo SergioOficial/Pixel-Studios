@@ -103,7 +103,10 @@ class PixelPetView(context: Context) : View(context) {
         }
         canvas.save()
         // Las láminas laterales del dragón ya tienen la cabeza orientada correctamente.
-        val horizontalScale = if (petType == "dragon") depth else facing * depth
+        // Si una especie solo tiene sprites laterales orientados a un lado,
+        // facing refleja el mismo PNG para que también sirva al moverse al contrario.
+        // El dragón clásico ya tiene láminas independientes izquierda/derecha.
+        val horizontalScale = if (petType == "dragon" && dragonSkin == "classic") depth else facing * depth
         canvas.scale(horizontalScale, depth, width / 2f, height / 2f)
         canvas.translate((width - 18f * unit) / 2f, (height - 18f * unit) / 2f + bob)
         when (petType) {

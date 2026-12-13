@@ -78,22 +78,24 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'release:')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.20.6
+          tag_name: v0.20.7
           target_commitish: ${{ github.sha }}
-          name: ADO Pets 0.20.6
+          name: ADO Pets 0.20.7
           body: |
-            ## ADO Pets 0.20.6 — Hámster corregido
+            ## ADO Pets 0.20.7 — Direcciones y salto del hámster
 
             - Dos aspectos nuevos del dragón: neón rojo y neón azul, con cada PNG separado y animaciones de vuelo, subida, picada, aterrizaje y estornudo.
             - Neón rojo desbloqueable con misiones diarias; neón azul exclusivo del evento.
             - Hámster: correr anima en el sitio y caminar desplaza la mascota.
+            - El hámster solo muestra caída después de despegar en un salto y comenzar a descender.
+            - Los sprites laterales se reflejan horizontalmente cuando la mascota debe mirar al lado contrario; se priorizan sprites verticales cuando existen.
             - Saltos con caída y aterrizaje; se detiene el movimiento horizontal durante el salto.
             - La tristeza y el enfado dejan de aparecer al azar.
             - Arrastre restaurado, con límites de pantalla y gravedad pausada mientras se mueve con el dedo.
             - Al pedir semillas de girasol o galletas, tocarlo reproduce la animación de comida.
             - Progreso de misiones diarias y recompensas persistentes.
 
-            APK Android firmado incluido. La etiqueta v0.20.6 se crea automáticamente por GitHub Actions. El actualizador integrado detecta este lanzamiento estable y ofrece descargar el APK firmado.
+            APK Android firmado incluido. La etiqueta v0.20.7 se crea automáticamente por GitHub Actions. El actualizador integrado detecta este lanzamiento estable y ofrece descargar el APK firmado.
           draft: false
           prerelease: false
           make_latest: true

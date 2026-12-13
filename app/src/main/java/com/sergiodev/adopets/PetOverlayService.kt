@@ -71,6 +71,7 @@ class PetOverlayService : Service() {
     private var verticalVelocity = 0f
     private var grounded = false
     private var dragging = false
+    private var hamsterJumpStarted = false
     private var voiceTrack: AudioTrack? = null
     private var lastLandingSoundAt = 0L
     private var climbUntil = 0L
@@ -559,6 +560,13 @@ class PetOverlayService : Service() {
         if (dragging) return
         val view = root ?: return
         val params = view.layoutParams as? WindowManager.LayoutParams ?: return
+        if (petTypeIsHamster() && petMood == "fall" && !hamsterJumpStarted) {
+            petMood = "idle"
+            petView?.mood = "idle"
+            verticalVelocity = 0f
+            grounded = true
+            return
+        }
         if (petMood == "fly" || petMood == "land") {
             grounded = false
             return
@@ -597,11 +605,14 @@ class PetOverlayService : Service() {
             if (petMood == "jump" || petMood == "fall") {
                 petMood = "idle"
                 petView?.mood = "idle"
+                hamsterJumpStarted = false
                 nextDecisionAt = android.os.SystemClock.uptimeMillis() + 1_200L
             }
         } else {
             grounded = false
-            if (petTypeIsHamster() && petMood == "jump" && verticalVelocity > 0f) {
+            // La caída del hámster solo es la segunda fase de un salto real:
+            // primero despega, después alcanza el punto alto y finalmente cae.
+            if (petTypeIsHamster() && hamsterJumpStarted && petMood == "jump" && verticalVelocity > 0f) {
                 petMood = "fall"
                 petView?.mood = "fall"
             }
@@ -620,6 +631,7 @@ class PetOverlayService : Service() {
         }
         petMood = "jump"
         petView?.mood = "jump"
+        if (petTypeIsHamster()) hamsterJumpStarted = true
         verticalVelocity = -strength * resources.displayMetrics.density
         grounded = false
         playSound(0, 95)
@@ -672,6 +684,7 @@ class PetOverlayService : Service() {
                     dragged = false
                     dragging = true
                     moving = false
+                    hamsterJumpStarted = false
                     verticalVelocity = 0f
                     petMood = "idle"
                     petView?.mood = "idle"
