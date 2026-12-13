@@ -384,7 +384,8 @@ class PetOverlayService : Service() {
                     in 39..49 -> hamsterAction("gift", 2_500L)
                     in 50..63 -> hamsterAction("happy", 2_000L)
                     in 64..76 -> hamsterAction("groom", 2_600L)
-                    in 77..85 -> hamsterAction("sad", 1_800L)
+                    in 77..82 -> hamsterAction("sad", 1_800L)
+                    in 83..88 -> hamsterAction("angry", 1_500L)
                     else -> {
                         petMood = if (Random.nextBoolean()) "walk" else "run"
                         petView?.mood = petMood
@@ -554,7 +555,7 @@ class PetOverlayService : Service() {
             grounded = true
             return
         }
-        val floor = if (!gravityEnabled && petMood == "jump") jumpFloorY else safeFloor()
+        val floor = if (!gravityEnabled && (petMood == "jump" || petMood == "fall")) jumpFloorY else safeFloor()
         if (petMood == "sleep") {
             if (params.y != floor) {
                 params.y = floor
