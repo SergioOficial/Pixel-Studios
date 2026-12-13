@@ -67,7 +67,7 @@ const image=document.querySelector("#petImage"),name=document.querySelector("#pe
 function render(){
  const p=pets[selected];
  if(selected!=="hamster"){image.src=p.image;name.textContent=p.name;status.textContent=p.subtitle+" · "+({explore:"Explorando",rest:"Descansando",play:"Quiere jugar"}[mood]);}
- else if(!hamsterEating){image.src=p.image;name.textContent=p.name;status.textContent=hamsterFood==="sunflower"?"¿Me das una semilla de girasol? Tócame para comerla.":"Tengo antojo de una galletita… Tócame para comerla.";}
+ else if(!hamsterEating){const hamsterPoses={explore:"hamster-idle.png",rest:"hamster-sleep.png",play:"hamster-happy-stars.png"};image.src="./assets/pets/hamster/"+hamsterPoses[mood];name.textContent=p.name;status.textContent=hamsterFood==="sunflower"?"¿Me das una semilla de girasol? Tócame para comerla.":"Tengo antojo de una galletita… Tócame para comerla.";}
  document.querySelectorAll("[data-pet]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.pet===selected)));
  document.querySelectorAll("[data-mood]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mood===mood)));
  image.style.animationPlayState=mood==="rest"?"paused":"running";
