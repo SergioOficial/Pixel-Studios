@@ -299,6 +299,7 @@ class MainActivity : Activity() {
         if (skin == "neon_blue" && !DailyMissionManager.isUnlocked(this, skin)) return
         prefs.edit().putString("dragon_skin", skin).apply()
         preview?.dragonSkin = skin
+        sendPetAction(PetOverlayService.ACTION_REFRESH_SKIN)
         status.text = when (skin) {
             "neon_blue" -> "Aspecto neón azul equipado."
             "neon_red" -> "Aspecto neón rojo equipado."
