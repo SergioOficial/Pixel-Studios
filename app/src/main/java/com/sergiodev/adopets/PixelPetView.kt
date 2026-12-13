@@ -179,12 +179,12 @@ class PixelPetView(context: Context) : View(context) {
                     else -> 8
                 }, unit)
             }
-            "jump" -> once(canvas, "dragon/dragon-frontal-animaciones.png", 3, 9, unit)
+            "jump" -> once(canvas, "dragon/dragon-frontal-salto-animaciones.png", 2, 9, unit)
             "play" -> {
                 if (stateFrame < 28) once(canvas, "dragon/dragon-vuela-hacia-derecha.png", 4, 7, unit)
-                else still(canvas, "dragon/dragon-frontal-animaciones.png", unit, 0, 3)
+                else still(canvas, "dragon/dragon-frontal-animaciones.png", unit)
             }
-            "sleep", "rest" -> still(canvas, "dragon/dragon-frontal-animaciones.png", unit, 1, 3)
+            "sleep", "rest" -> still(canvas, "dragon/dragon-frontal-animaciones.png", unit)
             "groom" -> still(canvas, "dragon/dragon-espalda-animaciones.png", unit, 0, 3)
             else -> still(canvas, "dragon/dragon-frontal-animaciones.png", unit, 0, 3)
         }
