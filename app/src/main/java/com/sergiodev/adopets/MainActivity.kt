@@ -224,17 +224,21 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        // No mostrar el overlay sobre la propia interfaz de configuración.
-        stopService(Intent(this, PetOverlayService::class.java))
+        prefs.edit().putBoolean("app_foreground", true).apply()
+        if (prefs.getBoolean("overlay_enabled", false) && Settings.canDrawOverlays(this)) {
+            val intent = Intent(this, PetOverlayService::class.java).setAction(PetOverlayService.ACTION_HIDE_OVERLAY)
+            if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(intent) else startService(intent)
+        } else {
+            stopService(Intent(this, PetOverlayService::class.java))
+        }
     }
 
     override fun onPause() {
         super.onPause()
+        prefs.edit().putBoolean("app_foreground", false).apply()
         if (prefs.getBoolean("overlay_enabled", false) && Settings.canDrawOverlays(this)) {
-            runCatching {
-                if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(Intent(this, PetOverlayService::class.java))
-                else startService(Intent(this, PetOverlayService::class.java))
-            }
+            val intent = Intent(this, PetOverlayService::class.java).setAction(PetOverlayService.ACTION_SHOW_OVERLAY)
+            if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(intent) else startService(intent)
         }
     }
 
