@@ -95,3 +95,6 @@ jobs:
           files: |
             release/ADO-Pets.apk
             release/SHA256SUMS.txt
+            release/uptodown/ADO-Pets-icon.png
+            release/uptodown/ADO-Pets-featured.png
+            release/uptodown/UPLOAD-PACKAGE.md
