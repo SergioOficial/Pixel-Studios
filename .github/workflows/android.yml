@@ -64,21 +64,23 @@ jobs:
           if-no-files-found: error
           retention-days: 90
       - name: Publish versioned release
-        if: (github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '0.11.0')) || startsWith(github.ref, 'refs/tags/')
+        if: (github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '0.12.0')) || startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref == 'refs/heads/main' && 'v0.11.0' || github.ref_name }}
+          tag_name: ${{ github.ref == 'refs/heads/main' && 'v0.12.0' || github.ref_name }}
           target_commitish: main
-          name: ADO Pets ${{ github.ref == 'refs/heads/main' && 'v0.11.0' || github.ref_name }}
+          name: ADO Pets ${{ github.ref == 'refs/heads/main' && 'v0.12.0' || github.ref_name }}
           body: |
-            ## ADO Pets 0.11.0
-            Horario de sueño configurable mediante un interruptor y controles manuales.
+            ## ADO Pets 0.12.0
+            Rediseño de mascotas y ampliación de sus cuidados y controles.
 
-            - Horario automático activado por defecto: 22:00–07:00 según la hora local.
-            - Interruptor en ajustes para activar o desactivar el horario.
-            - Despertar automático al desactivar el horario mientras duerme por programación.
-            - Controles independientes para dormir ahora y despertar manualmente.
-            - Se mantiene el descanso autónomo por cansancio.
+            - Mascotas con cuerpo 2.5D en perspectiva, cuatro patas, cola, hocico y detalles de volumen.
+            - Variantes visuales para gato, zorro y conejo; nombre personalizable.
+            - Gravedad opcional, desactivada por defecto.
+            - Acciones de comida, agua, juego, aseo y caricias.
+            - Sueño silencioso en casita y horario configurable 22:00–07:00.
+            - El overlay se oculta dentro de ADO Pets y vuelve al salir.
+            - Zona inferior reservada para reducir interferencias con el teclado.
             - APK firmado y actualizador integrado.
             - Android muestra su confirmación oficial antes de instalar.
           draft: false
