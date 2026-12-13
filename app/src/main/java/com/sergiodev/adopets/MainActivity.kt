@@ -29,6 +29,7 @@ class MainActivity : Activity() {
     private lateinit var petNameInput: EditText
     private lateinit var careSummary: TextView
     private var selectedPet = "cat"
+    private var selectedSkin = "natural"
     private var selectedSize = 1
     private var selectedSpeed = 1
     private var soundEnabled = true
@@ -45,6 +46,7 @@ class MainActivity : Activity() {
         nsd = getSystemService(NSD_SERVICE) as NsdManager
         prefs = getSharedPreferences("adopets_settings", MODE_PRIVATE)
         selectedPet = prefs.getString("pet", "cat") ?: "cat"
+        selectedSkin = prefs.getString("pet_skin", "natural") ?: "natural"
         selectedSize = prefs.getInt("size", 1).coerceIn(0, 2)
         selectedSpeed = prefs.getInt("speed", 1).coerceIn(0, 2)
         soundEnabled = prefs.getBoolean("sound_enabled", true)
@@ -78,6 +80,7 @@ class MainActivity : Activity() {
 
         preview = PixelPetView(this).apply {
             petType = selectedPet
+            skin = selectedSkin
             speed = selectedSpeed
         }
         content.addView(preview, LinearLayout.LayoutParams(-1, dp(190)))
@@ -114,6 +117,18 @@ class MainActivity : Activity() {
         pets.addView(choiceButton("Zorro", "fox") { choosePet("fox") }, weighted())
         pets.addView(choiceButton("Conejo", "bunny") { choosePet("bunny") }, weighted())
         content.addView(pets, matchWrap())
+        addSection(content, "DISEÑO DE PELAJE")
+        val skins = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        listOf("Natural" to "natural", "Negro" to "black", "Crema / gris" to "cream").forEach { (label, skin) ->
+            skins.addView(actionButton(label) {
+                selectedSkin = skin
+                preview.skin = skin
+                prefs.edit().putString("pet_skin", skin).apply()
+                notifyOverlaySettingsChanged()
+                status.text = "Diseño actualizado."
+            }, weighted())
+        }
+        content.addView(skins, matchWrap())
 
         addSection(content, "CUIDADOS")
         careSummary = TextView(this).apply {
@@ -271,7 +286,7 @@ class MainActivity : Activity() {
     }
 
     private fun saveSettings() {
-        prefs.edit().putString("pet", selectedPet).putInt("size", selectedSize)
+        prefs.edit().putString("pet", selectedPet).putString("pet_skin", selectedSkin).putInt("size", selectedSize)
             .putInt("speed", selectedSpeed).putBoolean("sound_enabled", soundEnabled)
             .putBoolean("gravity_enabled", gravityEnabled).apply()
     }
