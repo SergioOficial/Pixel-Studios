@@ -514,7 +514,7 @@ class PetOverlayService : Service() {
                     val dy = event.rawY - touchY
                     if (abs(dx) > 7 || abs(dy) > 7) dragged = true
                     params.x = downX + dx.toInt()
-                    params.y = (downY + dy.toInt()).coerceIn(0, (resources.displayMetrics.heightPixels - overlayHeight).coerceAtLeast(0))
+                    params.y = (downY + dy.toInt()).coerceIn((24 * resources.displayMetrics.density).toInt(), (safeBottom() - overlayHeight).coerceAtLeast(0))
                     verticalVelocity = 0f
                     grounded = params.y >= resources.displayMetrics.heightPixels - overlayHeight - 2
                     windowManager?.updateViewLayout(overlay, params)
@@ -523,12 +523,12 @@ class PetOverlayService : Service() {
                 MotionEvent.ACTION_UP -> {
                     if (!dragged) {
                         lastTouchAt = android.os.SystemClock.uptimeMillis()
-                        playSound(ToneGenerator.TONE_PROP_BEEP, 100)
+                        playPetSound()
                         if (grounded) jump(430f)
                         petMood = "happy"
                         energy = (energy + 4).coerceAtMost(100)
                         petView?.mood = "happy"
-                        bubble?.text = "¡Prrrr! Me encanta que me acaricies 💜"
+                        bubble?.text = "$petName: ¡me encanta que me acaricies! 💜"
                         showBubbleFor(3_500L)
                         nextDecisionAt = lastTouchAt + 5_000L
                     }
