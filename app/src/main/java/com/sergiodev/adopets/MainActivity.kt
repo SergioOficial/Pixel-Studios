@@ -95,7 +95,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             setPadding(0, dp(5), 0, 0)
         }
-        listOf("Loopy" to "home", "Mascotas" to "pets", "Visitas" to "visits", "Créditos" to "credits").forEach { (label, page) ->
+        listOf("Loopy" to "home", "Mascotas" to "pets", "Eventos" to "events", "Visitas" to "visits", "Créditos" to "credits").forEach { (label, page) ->
             bottom.addView(actionButton(label, label) { showPage(page) }, LinearLayout.LayoutParams(0, dp(48), 1f))
         }
         root.addView(bottom)
@@ -118,6 +118,7 @@ class MainActivity : Activity() {
         }
         when (page) {
             "pets" -> buildPetsPage(content)
+            "events" -> buildEventsPage(content)
             "visits" -> buildVisitsPage(content)
             "credits" -> buildCreditsPage(content)
             "settings" -> buildSettingsPage(content)
@@ -148,6 +149,7 @@ class MainActivity : Activity() {
             petType = selectedPet
             speed = selectedSpeed
             mood = "idle"
+            dragonSkin = prefs.getString("dragon_skin", "classic") ?: "classic"
         }
         content.addView(preview, LinearLayout.LayoutParams(-1, dp(210)))
         val petName = prefs.getString("pet_name", defaultPetName()) ?: defaultPetName()
@@ -184,6 +186,19 @@ class MainActivity : Activity() {
         addSection(content, "ELIGE TU MASCOTA")
         listOf("Gatito" to "cat", "Perrito" to "dog", "Dragón" to "dragon", "Hámster" to "hamster").forEach { (label, type) ->
             content.addView(actionButton(if (selectedPet == type) "✓ $label" else label) { choosePet(type) }, matchWrap())
+        }
+        if (selectedPet == "dragon") {
+            addSection(content, "ASPECTOS DEL DRAGÓN")
+            val skin = prefs.getString("dragon_skin", "classic") ?: "classic"
+            content.addView(actionButton(if (skin == "classic") "✓ Dragón clásico" else "Dragón clásico") { selectDragonSkin("classic") }, matchWrap())
+            val redUnlocked = DailyMissionManager.isUnlocked(this, "neon_red")
+            content.addView(actionButton((if (skin == "neon_red") "✓ " else "") + "Neón rojo " + if (redUnlocked) "· Desbloqueado" else "· Completa misiones diarias") {
+                if (redUnlocked) selectDragonSkin("neon_red") else { status.text = "Completa al menos 2 misiones diarias para desbloquear el neón rojo."; showPage("events") }
+            }, matchWrap())
+            val blueUnlocked = DailyMissionManager.isUnlocked(this, "neon_blue")
+            content.addView(actionButton((if (skin == "neon_blue") "✓ " else "") + "Neón azul " + if (blueUnlocked) "· Recompensa del evento" else "· Exclusivo del evento") {
+                if (blueUnlocked) selectDragonSkin("neon_blue") else { status.text = "El neón azul solo se consigue completando las misiones del evento neón."; showPage("events") }
+            }, matchWrap())
         }
         addSection(content, "NOMBRE")
         val input = EditText(this).apply {
@@ -235,6 +250,61 @@ class MainActivity : Activity() {
             setTextColor(muted)
             setPadding(dp(8), dp(6), dp(8), dp(10))
         }, matchWrap())
+    }
+
+    private fun buildEventsPage(content: LinearLayout) {
+        DailyMissionManager.refreshDay(this)
+        val missions = DailyMissionManager.missions(this)
+        addSection(content, "MISIONES DIARIAS")
+        content.addView(TextView(this).apply {
+            text = "Completa objetivos para conseguir aspectos del dragón. El progreso diario se reinicia cada día; los aspectos desbloqueados se conservan."
+            textSize = 12f
+            setTextColor(muted)
+            setPadding(dp(8), dp(3), dp(8), dp(8))
+        }, matchWrap())
+        missions.forEach { mission ->
+            content.addView(TextView(this).apply {
+                text = (if (mission.complete) "✓ " else "• ") + mission.title + "\n" + mission.current.coerceAtMost(mission.target) + "/" + mission.target
+                textSize = 14f
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(if (mission.complete) 0xFF8BE0A0.toInt() else Color.WHITE)
+                setPadding(dp(12), dp(10), dp(12), dp(10))
+                setBackgroundColor(panel)
+            }, matchWrap())
+        }
+        DailyMissionManager.evaluateRewards(this)
+        val red = DailyMissionManager.isUnlocked(this, "neon_red")
+        val blue = DailyMissionManager.isUnlocked(this, "neon_blue")
+        addSection(content, "RECOMPENSAS")
+        content.addView(TextView(this).apply {
+            text = (if (red) "✓" else "🔒") + " Dragón neón rojo — " + if (red) "Desbloqueado permanentemente" else "Completa 2 de las 3 misiones diarias."
+            textSize = 13f
+            setTextColor(Color.WHITE)
+            setPadding(dp(10), dp(10), dp(10), dp(10))
+            setBackgroundColor(panel)
+        }, matchWrap())
+        content.addView(TextView(this).apply {
+            text = (if (blue) "✓" else "🔒") + " Dragón neón azul — aspecto exclusivo del evento. " + if (blue) "¡Lo tienes!" else "Completa las 3 misiones mientras el evento esté activo."
+            textSize = 13f
+            setTextColor(Color.WHITE)
+            setPadding(dp(10), dp(10), dp(10), dp(10))
+            setBackgroundColor(panel)
+        }, matchWrap())
+        content.addView(actionButton("Actualizar progreso") { showPage("events") }, matchWrap())
+        content.addView(actionButton("Elegir aspecto del dragón") { selectedPet = "dragon"; saveSettings(); showPage("pets") }, matchWrap())
+    }
+
+    private fun selectDragonSkin(skin: String) {
+        if (skin == "neon_red" && !DailyMissionManager.isUnlocked(this, skin)) return
+        if (skin == "neon_blue" && !DailyMissionManager.isUnlocked(this, skin)) return
+        prefs.edit().putString("dragon_skin", skin).apply()
+        preview?.dragonSkin = skin
+        status.text = when (skin) {
+            "neon_blue" -> "Aspecto neón azul equipado."
+            "neon_red" -> "Aspecto neón rojo equipado."
+            else -> "Aspecto clásico equipado."
+        }
+        showPage("pets")
     }
 
     private fun buildVisitsPage(content: LinearLayout) {
@@ -604,6 +674,7 @@ class MainActivity : Activity() {
             .putBoolean("gravity_enabled", gravityEnabled).apply()
         preview?.petType = selectedPet
         preview?.speed = selectedSpeed
+        preview?.dragonSkin = prefs.getString("dragon_skin", "classic") ?: "classic"
     }
 
     private fun enablePetOverlay() {
