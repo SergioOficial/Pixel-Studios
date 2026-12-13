@@ -151,7 +151,7 @@ class MainActivity : Activity() {
             recreate()
         }, matchWrap())
         content.addView(TextView(this).apply {
-            text = "La gravedad viene apagada. Actívala cuando quieras para permitir caídas y pequeños rebotes. Los sonidos cambian según la especie y se silencian durante el sueño."
+            text = "La gravedad controla las caídas y los aterrizajes. Los saltos cortos funcionan también con la gravedad desactivada; el dragoncito puede volar por su cuenta. Los sonidos cambian según la especie y se silencian durante el sueño."
             textSize = 12f
             setTextColor(0xFFAAA0B8.toInt())
             setPadding(8, 4, 8, 10)
