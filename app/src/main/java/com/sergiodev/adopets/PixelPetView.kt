@@ -95,7 +95,8 @@ class PixelPetView(context: Context) : View(context) {
             else -> sin(frame / 23f) * .035f * unit
         }
         canvas.save()
-        canvas.scale(facing * depth, depth, width / 2f, height / 2f)
+        val horizontalScale = if (petType == "dragon") depth else facing * depth
+        canvas.scale(horizontalScale, depth, width / 2f, height / 2f)
         canvas.translate((width - 18f * unit) / 2f, (height - 18f * unit) / 2f + bob)
         when (petType) {
             "dog" -> drawDog(canvas, unit)
@@ -135,8 +136,12 @@ class PixelPetView(context: Context) : View(context) {
 
     private fun drawDog(canvas: Canvas, unit: Float) {
         when (mood) {
-            "walk" -> looping(canvas, "dog/perro1-vista-trasera-caminando.png", 4, 8, unit)
-            "run", "play" -> looping(canvas, "dog/perro1-corriendo-lateral.png", 4, 5, unit)
+            "walk" -> looping(canvas, "dog/perro1-corriendo-lateral.png", 4, 9, unit)
+            "run" -> looping(canvas, "dog/perro1-corriendo-lateral.png", 4, 5, unit)
+            "play" -> {
+                if (stateFrame < 28) once(canvas, "dog/perro1-corriendo-lateral.png", 4, 6, unit)
+                else still(canvas, "dog/perro1-quieto-sentado.png", unit)
+            }
             "jump" -> once(canvas, "dog/perro1-corriendo-lateral.png", 4, 7, unit)
             "sleep", "rest" -> still(canvas, "dog/perro1-quieto-sentado-tradicional.png", unit)
             "groom" -> still(canvas, "dog/perro1-frontal-sentado.png", unit, 1, 3)
@@ -146,14 +151,16 @@ class PixelPetView(context: Context) : View(context) {
 
     private fun drawDragon(canvas: Canvas, unit: Float) {
         when (mood) {
-            "walk", "run" -> looping(
+            "walk", "run", "fly" -> looping(
                 canvas,
                 if (facing < 0f) "dragon/dragon-lateral-izquierda.png" else "dragon/dragon-lateral-derecha.png",
-                4, if (mood == "run") 5 else 9, unit
+                4, when (mood) { "fly" -> 5; "run" -> 5; else -> 9 }, unit
             )
-            "fly" -> looping(canvas, "dragon/dragon-frontal-animaciones.png", 3, 8, unit)
             "jump" -> once(canvas, "dragon/dragon-frontal-animaciones.png", 3, 9, unit)
-            "play" -> once(canvas, "dragon/dragon-lateral-derecha.png", 4, 7, unit)
+            "play" -> {
+                if (stateFrame < 28) once(canvas, "dragon/dragon-lateral-derecha.png", 4, 7, unit)
+                else still(canvas, "dragon/dragon-frontal-animaciones.png", unit, 0, 3)
+            }
             "sleep", "rest" -> still(canvas, "dragon/dragon-frontal-animaciones.png", unit, 1, 3)
             "groom" -> still(canvas, "dragon/dragon-lateral-izquierda.png", unit, 1, 4)
             else -> still(canvas, "dragon/dragon-frontal-animaciones.png", unit, 0, 3)

@@ -15,7 +15,7 @@
   </a>
 </p>
 
-## ADO Pets 0.19.0
+## ADO Pets 0.19.1
 
 Elige una mascota, colócala sobre otras aplicaciones y deja que explore, juegue y descanse por su cuenta.
 
@@ -61,7 +61,7 @@ Solo aparecen estas tres mascotas subidas por ti. Se eliminaron las hojas antigu
 4. Confirma la instalación o actualización.
 
 ## Ficha técnica
-- **Versión:** 0.19.0
+- **Versión:** 0.19.1
 - **Paquete:** `com.sergiodev.adopets`
 - **Android mínimo:** 8.0 (API 26)
 - **Formato:** APK Android firmado
