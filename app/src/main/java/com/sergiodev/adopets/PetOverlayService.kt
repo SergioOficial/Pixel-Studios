@@ -528,7 +528,7 @@ class PetOverlayService : Service() {
         if (distance < 7f) {
             moving = false
             // El dragón conserva el estado de vuelo mientras cambia de punto.
-            if (petMood == "fly") return
+            if (petMood == "fly" || petMood == "climb") return
             if (petMood == "land") grounded = true
             petMood = "idle"
             petView?.mood = "idle"
