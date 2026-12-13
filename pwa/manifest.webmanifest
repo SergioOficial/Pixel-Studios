@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "ADO Pets",
+  "short_name": "ADO Pets",
+  "description": "Tus mascotas virtuales.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#100b20",
+  "theme_color": "#100b20",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
