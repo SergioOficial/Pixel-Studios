@@ -214,6 +214,7 @@ class PetOverlayService : Service() {
         val container = FrameLayout(this)
         val sprite = PixelPetView(this).apply {
             petType = pet
+            skin = prefs.getString("pet_skin", "natural") ?: "natural"
             this.speed = speed
             mood = petMood
             setOnTouchListener(PetTouchListener())
