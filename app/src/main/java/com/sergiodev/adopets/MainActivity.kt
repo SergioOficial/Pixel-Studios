@@ -41,7 +41,7 @@ class MainActivity : Activity() {
     private var currentPage = "home"
 
     private val purple = Color.rgb(174, 119, 255)
-    private val background = Color.rgb(24, 20, 38)
+    private val pageBackground = Color.rgb(24, 20, 38)
     private val panel = Color.rgb(42, 34, 61)
     private val muted = 0xFFBDB3CA.toInt()
 
@@ -59,7 +59,7 @@ class MainActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(12), dp(16), dp(8))
-            setBackgroundColor(background)
+            setBackgroundColor(pageBackground)
         }
         val topBar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
