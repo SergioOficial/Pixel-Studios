@@ -234,10 +234,10 @@ class PetOverlayService : Service() {
         if (overlayHidden) return
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         val prefs = getSharedPreferences("adopets_settings", MODE_PRIVATE)
-        val pet = prefs.getString("pet", "cat") ?: "cat"
+        val pet = (prefs.getString("pet", "cat") ?: "cat")
+            .takeIf { it in setOf("cat", "dog", "dachshund", "dragon") } ?: "cat"
         val size = prefs.getInt("size", 1).coerceIn(0, 2)
         val speed = prefs.getInt("speed", 1).coerceIn(0, 2)
-        val variant = prefs.getInt("pet_variant", 0).coerceIn(0, 2)
         val density = resources.displayMetrics.density
         val dimension = (listOf(88, 116, 148)[size] * density).toInt()
         val bubbleHeight = (58 * density).toInt()
@@ -247,7 +247,6 @@ class PetOverlayService : Service() {
         val container = FrameLayout(this)
         val sprite = PixelPetView(this).apply {
             petType = pet
-            this.variant = variant
             this.speed = speed
             mood = petMood
             setOnTouchListener(PetTouchListener())
@@ -489,7 +488,7 @@ class PetOverlayService : Service() {
         val speciesTone = when (pet) {
             "fox", "dragon", "raccoon" -> ToneGenerator.TONE_PROP_BEEP2
             "bunny", "panda" -> ToneGenerator.TONE_PROP_ACK
-            "dog" -> ToneGenerator.TONE_PROP_PROMPT
+            "dog", "dachshund" -> ToneGenerator.TONE_PROP_PROMPT
             else -> ToneGenerator.TONE_PROP_BEEP
         }
         runCatching { sound?.startTone(if (tone == ToneGenerator.TONE_PROP_PROMPT) speciesTone else tone, duration) }
