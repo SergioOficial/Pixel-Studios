@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pet_accessibility_description">Permite que ADO Pets reconozca localmente etiquetas y campos visibles para que la mascota pueda acercarse a ellos. No envía el contenido de pantalla.</string>
+</resources>
