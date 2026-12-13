@@ -19,9 +19,9 @@
 
 La versión web instalable está publicada en [GitHub Pages](https://sergiooficial.github.io/Pixel-Studios/). En iPhone se abre con Safari y se instala desde **Compartir → Añadir a pantalla de inicio**. No requiere Xcode ni firma de Apple. Esta versión web no sustituye las funciones nativas de Android ni ofrece mascota flotante sobre otras apps.
 
-## ADO Pets 0.20.5
+## ADO Pets 0.20.6
 
-El APK firmado de esta versión se publica en [Releases](https://github.com/SergioOficial/Pixel-Studios/releases/tag/v0.20.5) y el botón de descarga obtiene la última versión estable.
+El APK firmado de esta versión se publica en [Releases](https://github.com/SergioOficial/Pixel-Studios/releases/tag/v0.20.6) y el botón de descarga obtiene la última versión estable.
 
 Elige un gato, un perro, un dragón o un hámster, activa la mascota flotante y deja que explore la pantalla con movimientos y animaciones propios.
 
@@ -29,7 +29,7 @@ Elige un gato, un perro, un dragón o un hámster, activa la mascota flotante y 
 - **Gato:** movimientos, saltos, descanso y animaciones de reposo.
 - **Perro:** marcha lateral y vertical; cuando no hay un sprite específico para caminar hacia abajo, se adapta la animación vertical para mostrar la dirección correcta.
 - **Dragón:** sprites frontales, traseros y laterales para sus animaciones y desplazamientos.
-- **Hámster:** animaciones de reposo, carrera, salto, caída, sueño, emociones y poses especiales: camina, corre, salta, tropieza, juega con una caja, entrega una flor, se alegra, se enfada y descansa. Cuando pide una semilla de girasol o una galleta, al tocarlo aparece comiendo el alimento solicitado.
+- **Hámster:** carrera animada en el sitio, caminata con desplazamiento, salto con caída y aterrizaje, sueño, emociones y poses especiales. La tristeza y el enfado ya no aparecen sin motivo. Se puede volver a arrastrar por la pantalla; la gravedad se pausa mientras lo mueves. Cuando pide una semilla de girasol o una galleta, al tocarlo aparece comiendo el alimento solicitado.
 
 ### Movimiento y comportamiento
 - Movimiento autónomo por la pantalla.
@@ -72,7 +72,7 @@ Elige un gato, un perro, un dragón o un hámster, activa la mascota flotante y 
 4. Confirma la instalación o actualización.
 
 ## Ficha técnica
-- **Versión:** 0.20.5
+- **Versión:** 0.20.6
 - **Paquete:** `com.sergiodev.adopets`
 - **Android mínimo:** 8.0 (API 26)
 - **Formato:** APK Android firmado
