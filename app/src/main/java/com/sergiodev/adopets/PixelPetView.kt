@@ -26,6 +26,10 @@ class PixelPetView(context: Context) : View(context) {
         set(value) { field = value.coerceIn(0, 2); invalidate() }
     var mood: String = "idle"
         set(value) { field = value; invalidate() }
+    var facing: Float = 1f
+        set(value) { field = if (value < 0f) -1f else 1f; invalidate() }
+    var depth: Float = 1f
+        set(value) { field = value.coerceIn(.78f, 1.12f); invalidate() }
 
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private var frame = 0
@@ -64,19 +68,25 @@ class PixelPetView(context: Context) : View(context) {
         frame++
         val u = (width.coerceAtMost(height) / 20f).coerceAtLeast(1f)
         val sleeping = mood == "sleep"
-        val gait = if (mood == "walk" || mood == "play") sin(frame / 2.7f) else 0f
+        val airborne = mood == "jump" || mood == "fly"
+        val walking = mood == "walk" || mood == "play" || mood == "run"
+        val gait = if (walking || airborne) sin(frame / if (mood == "run") 1.8f else 2.7f) else 0f
         val bob = when (mood) {
             "sleep" -> sin(frame / 17f) * .10f * u
-            "play" -> abs(sin(frame / 3f)) * .55f * u
+            "play", "jump" -> abs(sin(frame / 3f)) * 1.05f * u
+            "fly" -> sin(frame / 2.2f) * .7f * u
             "walk" -> abs(gait) * .22f * u
+            "run" -> abs(gait) * .42f * u
             else -> sin(frame / 11f) * .08f * u
         }
         val ox = (width - 18f * u) / 2f
         val oy = (height - 18f * u) / 2f + bob
         c.save()
+        c.scale(facing * depth, depth, width / 2f, height / 2f)
         c.translate(ox, oy)
-        drawGroundShadow(c, u, sleeping)
+        drawGroundShadow(c, u, sleeping || airborne)
         if (sleeping) drawSleepHut(c, u)
+        drawWings(c, u)
         drawTail(c, u, sleeping)
         drawFarLegs(c, u, gait, sleeping)
         drawBody(c, u, sleeping)
@@ -108,6 +118,32 @@ class PixelPetView(context: Context) : View(context) {
         c.drawRoundRect(RectF(6.1f*u, 12.5f*u, 12.1f*u, 17.3f*u), 2.7f*u, 2.7f*u, p)
         p.color = 0xFFFFE6A8.toInt()
         c.drawCircle(13.7f*u, 12.1f*u, .45f*u, p)
+    }
+
+    private fun drawWings(c: Canvas, u: Float) {
+        if (petType != "dragon") return
+        val flap = if (mood == "fly") sin(frame / 1.65f) * 2.2f else sin(frame / 8f) * .35f
+        p.color = 0xFF4D9B82.toInt()
+        val farWing = Path().apply {
+            moveTo(8.8f*u, 8.2f*u)
+            cubicTo(5.2f*u, (7f-flap)*u, (2.3f-flap)*u, (1.2f+flap)*u, 3.2f*u, (9.8f-flap)*u)
+            lineTo(8.8f*u, 11.2f*u)
+            close()
+        }
+        val nearWing = Path().apply {
+            moveTo(10.8f*u, 8.4f*u)
+            cubicTo(14.2f*u, (6.4f+flap)*u, 17.8f*u, (1.1f+flap)*u, 17.1f*u, (10.1f+flap)*u)
+            lineTo(11.4f*u, 11.2f*u)
+            close()
+        }
+        c.drawPath(farWing, p)
+        p.color = 0xFF78C9A3.toInt()
+        c.drawPath(nearWing, p)
+        p.color = 0xFFB9F0C9.toInt()
+        p.style = Paint.Style.STROKE
+        p.strokeWidth = .12f*u
+        c.drawLine(10.8f*u, 8.5f*u, 16.7f*u, (2.2f+flap)*u, p)
+        p.style = Paint.Style.FILL
     }
 
     private fun drawTail(c: Canvas, u: Float, sleeping: Boolean) {
@@ -157,10 +193,25 @@ class PixelPetView(context: Context) : View(context) {
     }
 
     private fun drawFarLegs(c: Canvas, u: Float, gait: Float, sleeping: Boolean) {
-        p.color = shade(base(), .76f)
-        val swing = if (sleeping) 0f else gait * .55f*u
-        c.drawRoundRect(RectF(5.3f*u, 12.8f*u, 7.1f*u, 16.4f*u+swing), .8f*u, .8f*u, p)
-        c.drawRoundRect(RectF(11.3f*u, 12.5f*u, 13.1f*u, 16.2f*u-swing), .8f*u, .8f*u, p)
+        val swing = if (sleeping) 0f else gait * if (mood == "fly" || mood == "jump") .28f else 1.05f
+        val tucked = mood == "fly" || mood == "jump"
+        drawLeg(c, u, 5.2f, 12.1f, -swing, shade(base(), .68f), false, tucked)
+        drawLeg(c, u, 12.1f, 11.9f, swing, shade(base(), .68f), false, tucked)
+    }
+
+    private fun drawLeg(c: Canvas, u: Float, hipX: Float, hipY: Float, phase: Float, color: Int, near: Boolean, tucked: Boolean) {
+        val lift = if (tucked) -1.5f else maxOf(0f, -phase) * .72f
+        val reach = if (tucked) phase * .25f else phase
+        val kneeX = hipX + reach * .72f
+        val kneeY = hipY + (if (tucked) 1.7f else 2.35f + lift)
+        val pawX = kneeX + reach * .48f
+        val pawY = if (tucked) kneeY + 1.05f else 16.8f + lift
+        p.color = color
+        c.drawRoundRect(RectF((hipX - .72f)*u, hipY*u, (kneeX + .72f)*u, kneeY*u), .72f*u, .72f*u, p)
+        p.color = if (near) base() else shade(base(), .78f)
+        c.drawRoundRect(RectF((kneeX - .62f)*u, (kneeY - .1f)*u, (pawX + .62f)*u, pawY*u), .58f*u, .58f*u, p)
+        p.color = if (near) belly() else shade(belly(), .82f)
+        c.drawOval(RectF((pawX - .85f)*u, (pawY - .45f)*u, (pawX + .9f)*u, (pawY + .28f)*u), p)
     }
 
     private fun drawBody(c: Canvas, u: Float, sleeping: Boolean) {
@@ -191,19 +242,16 @@ class PixelPetView(context: Context) : View(context) {
     }
 
     private fun drawNearLegs(c: Canvas, u: Float, gait: Float, sleeping: Boolean) {
-        p.shader = LinearGradient(4*u, 12*u, 7*u, 17*u, light(), base(), Shader.TileMode.CLAMP)
-        val swing = if (sleeping) 0f else gait * .8f*u
         if (sleeping) {
-            c.drawRoundRect(RectF(4.3f*u, 14*u, 8.2f*u, 16.1f*u), 1*u, 1*u, p)
-            c.drawRoundRect(RectF(10.2f*u, 14*u, 14.2f*u, 16.1f*u), 1*u, 1*u, p)
-        } else {
-            c.drawRoundRect(RectF(4.3f*u, 12.4f*u+swing, 6.5f*u, 16.9f*u+swing), .9f*u, .9f*u, p)
-            c.drawRoundRect(RectF(10.1f*u, 12.4f*u-swing, 12.3f*u, 16.9f*u-swing), .9f*u, .9f*u, p)
-            p.color = belly()
-            c.drawOval(RectF(4.1f*u, 16*u+swing, 6.8f*u, 17.2f*u+swing), p)
-            c.drawOval(RectF(9.9f*u, 16*u-swing, 12.6f*u, 17.2f*u-swing), p)
+            p.color = base()
+            c.drawRoundRect(RectF(4.1f*u, 14.1f*u, 8.3f*u, 16.2f*u), 1*u, 1*u, p)
+            c.drawRoundRect(RectF(10.1f*u, 14.1f*u, 14.2f*u, 16.2f*u), 1*u, 1*u, p)
+            return
         }
-        p.shader = null
+        val swing = if (mood == "fly" || mood == "jump") .24f else gait
+        val tucked = mood == "fly" || mood == "jump"
+        drawLeg(c, u, 4.9f, 12.2f, swing, base(), true, tucked)
+        drawLeg(c, u, 11.7f, 12.0f, -swing, base(), true, tucked)
     }
 
     private fun drawHead(c: Canvas, u: Float, sleeping: Boolean) {
