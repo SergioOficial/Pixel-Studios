@@ -610,7 +610,8 @@ class PetOverlayService : Service() {
     }
 
     private fun jump(strength: Float = 570f) {
-        if (!grounded || petMood == "fly" || petMood == "sleep") return
+        if (!grounded || dragging || petMood == "fly" || petMood == "sleep") return
+        moving = false
         val params = root?.layoutParams as? WindowManager.LayoutParams
         jumpFloorY = if (getSharedPreferences("adopets_settings", MODE_PRIVATE).getBoolean("gravity_enabled", false)) {
             safeFloor()
