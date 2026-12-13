@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <b>Tres compañeros virtuales con movimiento autónomo y animaciones hechas con tus imágenes originales.</b><br>
+  <b>Tres mascotas virtuales que se mueven, descansan y conviven sobre tus aplicaciones.</b><br>
   <sub>Android · Mascotas 2.5D · Animaciones originales</sub>
 </p>
 
@@ -15,39 +15,43 @@
   </a>
 </p>
 
-## ADO Pets 0.19.1
+## ADO Pets 0.20.2
 
-Elige una mascota, colócala sobre otras aplicaciones y deja que explore, juegue y descanse por su cuenta.
+Elige un gato, un perro o un dragón, activa la mascota flotante y deja que explore la pantalla con movimientos y animaciones propios.
 
-### Mascotas disponibles
-- **Gato:** pose de pie para desplazarse, salto de dos fases, transición para acostarse, descanso tumbado y sueño con ojos cerrados.
-- **Perro:** cuatro cuadros de marcha trasera y cuatro de carrera lateral; poses frontales y sentado para reposo.
-- **Dragón:** secuencias laterales para desplazarse y secuencia frontal de alas para volar; poses estáticas para reposo.
-
-Solo aparecen estas tres mascotas subidas por ti. Se eliminaron las hojas antiguas y las mascotas provisionales.
+### Mascotas
+- **Gato:** movimientos, saltos, descanso y animaciones de reposo.
+- **Perro:** marcha lateral y vertical; cuando no hay un sprite específico para caminar hacia abajo, se adapta la animación vertical para mostrar la dirección correcta.
+- **Dragón:** nuevos sprites frontales, traseros y laterales para sus animaciones y desplazamientos.
 
 ### Movimiento y comportamiento
 - Movimiento autónomo por la pantalla.
-- Animaciones basadas en las imágenes originales de cada mascota.
-- Salto, carrera, marcha y descanso.
-- El dragón puede volar y aterrizar por su cuenta.
-- Perspectiva 2.5D: escala y tamaño cambian según la profundidad.
-- Velocidad ajustable y gravedad opcional.
+- Saltos, marcha, desplazamiento, vuelo y aterrizaje según la mascota.
+- Descanso y sueño; se conservan los controles y el horario automático.
+- Perspectiva 2.5D con cambios de escala según la profundidad.
+- Gravedad y velocidad configurables.
 
-### Cuidados
-- Comida, agua, juego, aseo y caricias.
-- Controles para dormir y despertar.
-- Horario automático de sueño 22:00–07:00, activado por defecto y configurable.
-- Efectos de sonido con control para silenciarlos.
+### Mascota flotante
+- Se muestra sobre otras aplicaciones después de conceder el permiso de superposición.
+- Se oculta al abrir ADO Pets y puede volver a mostrarse al salir si estaba activada.
+- Puede dirigirse a elementos detectables mediante el servicio opcional de Accesibilidad de Android.
 
-### Mascota flotante y visitas
-- Se muestra sobre otras aplicaciones cuando autorizas el permiso de superposición.
-- Se oculta al abrir ADO Pets y vuelve al salir si estaba activada.
-- Busca otros dispositivos ADO Pets en la misma red Wi-Fi para invitar mascotas a jugar o descansar juntas.
+### Reconocimiento local de pantalla
+- Función opcional que debe activarse manualmente desde los ajustes de Accesibilidad.
+- Utiliza etiquetas y elementos accesibles del contenido mostrado para orientar a la mascota.
+- El procesamiento se realiza localmente en el dispositivo; no se envían capturas ni textos de pantalla a GitHub.
+- No puede reconocer elementos que las aplicaciones no expongan mediante Accesibilidad.
+
+### Avisos de GitHub
+- Incluye una bandeja para consultar mensajes publicados desde el repositorio.
+- Los avisos se leen desde `notifications.json` en la rama principal de este proyecto.
+- La bandeja consulta el contenido al abrirse; no es un sistema de notificaciones push en tiempo real.
 
 ### Actualizaciones
-- Actualizador integrado para comprobar nuevas versiones y descargar el APK.
-- Android muestra su confirmación oficial antes de instalar una actualización.
+- Actualizador integrado para comprobar nuevas versiones y descargar el APK oficial.
+- Android muestra su confirmación antes de instalar una actualización.
+
+> Los sonidos naturales de las mascotas y el sonido de alas del dragón todavía están pendientes de incorporar con grabaciones adecuadas.
 
 ## Descargar e instalar
 
@@ -61,7 +65,7 @@ Solo aparecen estas tres mascotas subidas por ti. Se eliminaron las hojas antigu
 4. Confirma la instalación o actualización.
 
 ## Ficha técnica
-- **Versión:** 0.19.1
+- **Versión:** 0.20.2
 - **Paquete:** `com.sergiodev.adopets`
 - **Android mínimo:** 8.0 (API 26)
 - **Formato:** APK Android firmado
