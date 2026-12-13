@@ -17,7 +17,7 @@
 
 ## Versión web para iPhone (PWA)
 
-La versión web instalable está en `pwa/` y se publicará con GitHub Pages al integrar la rama de la PWA en `main`. En iPhone se abre con Safari y se instala desde **Compartir → Añadir a pantalla de inicio**. No requiere Xcode ni firma de Apple. Esta versión web no sustituye las funciones nativas de Android ni ofrece mascota flotante sobre otras apps.
+La versión web instalable está publicada en [GitHub Pages](https://sergiooficial.github.io/Pixel-Studios/). En iPhone se abre con Safari y se instala desde **Compartir → Añadir a pantalla de inicio**. No requiere Xcode ni firma de Apple. Esta versión web no sustituye las funciones nativas de Android ni ofrece mascota flotante sobre otras apps.
 
 ## ADO Pets 0.20.2
 
