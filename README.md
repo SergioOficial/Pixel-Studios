@@ -15,15 +15,15 @@
   </a>
 </p>
 
-## ADO Pets 0.14.0
+## ADO Pets 0.15.0
 
 Adopta un compañero que vive sobre tu pantalla, se mueve por su cuenta, juega, descansa y reacciona a tus cuidados.
 
 ### Elige tu mascota
 - **Siete especies:** gatito, zorrito, conejito, perrito, panda, mapache y dragoncito.
-- Tres variantes de apariencia para personalizar el pelaje y los colores.
+- El gatito usa el sprite CATSET exacto de ocho poses: pelaje naranja y blanco, silueta pixel art y proporciones originales.
 - Nombre personalizable.
-- Personajes de cuerpo completo con volumen 2.5D, luces, sombras, hocico, cola y cuatro patas.
+- El gato conserva el pixel art original y cambia de pose para caminar, correr, saltar, caer y dormir; las demás especies mantienen sus modelos 2.5D.
 - Orejas, colas y detalles visuales distintos según la especie.
 
 ### Personalidad y movimiento
@@ -32,7 +32,7 @@ Adopta un compañero que vive sobre tu pantalla, se mueve por su cuenta, juega, 
 - Saltos cortos con impulso y aterrizaje; funcionan incluso con la gravedad desactivada.
 - El dragoncito despliega alas, vuela libremente por la pantalla y vuelve a aterrizar.
 - Perspectiva de profundidad simulada: tamaño y escala cambian al acercarse o alejarse.
-- Animaciones de patas, cabeza, orejas, cola y parpadeo.
+- Animaciones específicas para cada especie; el CATSET alterna sus ocho poses según el comportamiento autónomo.
 - Energía que cambia con la actividad y se recupera al descansar.
 - Al dormir se acurruca, recoge las patas y se refugia en su casita.
 
@@ -71,7 +71,7 @@ Adopta un compañero que vive sobre tu pantalla, se mueve por su cuenta, juega, 
 4. Confirma la instalación o actualización.
 
 ## Información
-- **Versión:** 0.14.0
+- **Versión:** 0.15.0
 - **Paquete:** `com.sergiodev.adopets`
 - **Android mínimo:** 8.0 (API 26)
 - **Licencia:** MIT

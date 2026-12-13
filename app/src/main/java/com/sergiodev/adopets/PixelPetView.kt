@@ -1,6 +1,9 @@
 package com.sergiodev.adopets
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Rect
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
@@ -31,7 +34,8 @@ class PixelPetView(context: Context) : View(context) {
     var depth: Float = 1f
         set(value) { field = value.coerceIn(.78f, 1.12f); invalidate() }
 
-    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { isFilterBitmap = false }
+    private val catSetBitmap: Bitmap by lazy { BitmapFactory.decodeResource(resources, R.drawable.catset) }
     private var frame = 0
     private val outline = 0xFF624653.toInt()
 
@@ -84,6 +88,12 @@ class PixelPetView(context: Context) : View(context) {
         c.save()
         c.scale(facing * depth, depth, width / 2f, height / 2f)
         c.translate(ox, oy)
+        if (petType == "cat") {
+            drawCatSet(c, u)
+            c.restore()
+            postInvalidateDelayed(when (speed) { 0 -> 90L; 2 -> 30L; else -> 48L })
+            return
+        }
         drawGroundShadow(c, u, sleeping || airborne)
         if (sleeping) drawSleepHut(c, u)
         drawWings(c, u)
@@ -99,6 +109,34 @@ class PixelPetView(context: Context) : View(context) {
         drawCoatDetails(c, u)
         c.restore()
         postInvalidateDelayed(when (speed) { 0 -> 90L; 2 -> 30L; else -> 48L })
+    }
+
+
+    /**
+     * Gato CATSET original: hoja de ocho poses extraídas de la imagen proporcionada.
+     * Cada celda representa una pose real del mismo gato; se escala con nearest-neighbour
+     * para conservar los píxeles y no se vuelve a dibujar con el modelo genérico.
+     */
+    private fun drawCatSet(c: Canvas, u: Float) {
+        val index = when (mood) {
+            "sleep" -> if (frame % 100 < 78) 6 else 0
+            "jump" -> if (sin(frame / 2.6f) > 0f) 2 else 3
+            "fly" -> if (sin(frame / 2.4f) > 0f) 2 else 3
+            "walk" -> when ((frame / 7) % 3) { 0 -> 1; 1 -> 4; else -> 5 }
+            "run" -> if ((frame / 3) % 2 == 0) 4 else 5
+            "play" -> if ((frame / 6) % 2 == 0) 2 else 4
+            "groom" -> if ((frame / 12) % 2 == 0) 0 else 6
+            "land" -> 3
+            "wake" -> 4
+            else -> if (frame % 150 < 130) 1 else 7
+        }
+        val source = Rect((index % 4) * 48, (index / 4) * 48,
+            (index % 4 + 1) * 48, (index / 4 + 1) * 48)
+        val destination = RectF(0f, 0f, 18f * u, 18f * u)
+        p.alpha = 255
+        p.shader = null
+        p.style = Paint.Style.FILL
+        c.drawBitmap(catSetBitmap, source, destination, p)
     }
 
     private fun drawGroundShadow(c: Canvas, u: Float, sleeping: Boolean) {
