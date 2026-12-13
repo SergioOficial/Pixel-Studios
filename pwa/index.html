@@ -20,10 +20,10 @@
     button{font:inherit;border:0;cursor:pointer}.install{background:#a879ff;color:#160d25;font-weight:800;border-radius:14px;padding:12px 15px}
     .stage{margin:26px 0 20px;padding:28px 18px 22px;border:1px solid #ffffff18;border-radius:28px;background:linear-gradient(145deg,#ffffff0d,#ffffff04);text-align:center}
     .orb{width:min(66vw,250px);height:min(66vw,250px);margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#9c6ce72b,#9c6ce708 68%,transparent 70%);border:1px solid #b88aff35}
-    .orb img{width:78%;height:78%;object-fit:contain;filter:drop-shadow(0 12px 18px #0008);animation:bob 2.2s ease-in-out infinite}
+    .orb img{width:78%;height:78%;object-fit:contain;filter:drop-shadow(0 12px 18px #0008);animation:bob 2.2s ease-in-out infinite;cursor:pointer;touch-action:manipulation}
     @keyframes bob{50%{transform:translateY(-9px)}}h1{font-size:27px;margin:8px 0}.muted{color:var(--muted);font-size:14px}
     .section{font-size:11px;letter-spacing:2px;color:#c7b5df;font-weight:900;margin:24px 0 11px}
-    .choices,.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+    .choices,.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
     .choice,.action{padding:14px 8px;border-radius:15px;background:#ffffff0c;color:#eee;border:1px solid #ffffff12;font-weight:700}
     .choice[aria-pressed=true],.action[aria-pressed=true]{background:#a879ff25;border-color:#a879ff;color:#d7c0ff}
     .choice span{display:block;font-size:24px;margin-bottom:6px}.action{font-size:13px}
@@ -44,6 +44,7 @@
     <button class="choice" data-pet="cat" aria-pressed="true"><span>🐈</span>Gato</button>
     <button class="choice" data-pet="dog" aria-pressed="false"><span>🐕</span>Perro</button>
     <button class="choice" data-pet="dragon" aria-pressed="false"><span>🐉</span>Dragón</button>
+    <button class="choice" data-pet="hamster" aria-pressed="false"><span>🐹</span>Hámster</button>
   </div>
   <div class="section">¿QUÉ QUIERE HACER?</div>
   <div class="actions">
@@ -58,20 +59,28 @@
 const pets={
  cat:{name:"Gato",subtitle:"Curioso y juguetón",image:"./assets/pets/cat/gato-parado-mirando-alfrente-1.png"},
  dog:{name:"Perro",subtitle:"Leal y lleno de energía",image:"./assets/pets/dog/perro1-frontal-sentado.png"},
- dragon:{name:"Dragón",subtitle:"Pequeño guardián volador",image:"./assets/pets/dragon/dragon-frontal-animaciones.png"}
+ dragon:{name:"Dragón",subtitle:"Pequeño guardián volador",image:"./assets/pets/dragon/dragon-frontal-animaciones.png"},
+ hamster:{name:"Hámster",subtitle:"Pequeño, curioso y goloso",image:"./assets/pets/hamster/hamster-idle.png"}
 };
-let selected="cat",mood="explore";
+let selected="cat",mood="explore",hamsterFood="sunflower",hamsterEating=false;
 const image=document.querySelector("#petImage"),name=document.querySelector("#petName"),status=document.querySelector("#petStatus");
 function render(){
- const p=pets[selected];image.src=p.image;name.textContent=p.name;
- const states={explore:"Explorando",rest:"Descansando",play:"Quiere jugar"};
- status.textContent=p.subtitle+" · "+states[mood];
+ const p=pets[selected];
+ if(selected!=="hamster"){image.src=p.image;name.textContent=p.name;status.textContent=p.subtitle+" · "+({explore:"Explorando",rest:"Descansando",play:"Quiere jugar"}[mood]);}
+ else if(!hamsterEating){image.src=p.image;name.textContent=p.name;status.textContent=hamsterFood==="sunflower"?"¿Me das una semilla de girasol? Tócame para comerla.":"Tengo antojo de una galletita… Tócame para comerla.";}
  document.querySelectorAll("[data-pet]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.pet===selected)));
  document.querySelectorAll("[data-mood]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mood===mood)));
  image.style.animationPlayState=mood==="rest"?"paused":"running";
 }
 document.querySelectorAll("[data-pet]").forEach(b=>b.addEventListener("click",()=>{selected=b.dataset.pet;render()}));
 document.querySelectorAll("[data-mood]").forEach(b=>b.addEventListener("click",()=>{mood=b.dataset.mood;render()}));
+image.addEventListener("click",()=>{
+ if(selected!=="hamster"||hamsterEating)return;
+ hamsterEating=true;
+ image.src=hamsterFood==="sunflower"?"./assets/pets/hamster/hamster-eat-sunflower.png":"./assets/pets/hamster/hamster-eat-cookie.png";
+ status.textContent=hamsterFood==="sunflower"?"¡Ñam! Estoy comiendo mi semilla de girasol.":"¡Ñam ñam! Estoy comiendo mi galleta.";
+ window.setTimeout(()=>{hamsterEating=false;hamsterFood=hamsterFood==="sunflower"?"cookie":"sunflower";render()},2600);
+});
 let installPrompt;
 const installButton=document.querySelector("#install");
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;installButton.hidden=false});
