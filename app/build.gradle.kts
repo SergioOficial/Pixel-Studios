@@ -11,8 +11,8 @@ android {
         applicationId = "com.sergiodev.adopets"
         minSdk = 26
         targetSdk = 35
-        versionCode = 18
-        versionName = "0.18.0"
+        versionCode = 20
+        versionName = "0.19.1"
     }
 
     signingConfigs {

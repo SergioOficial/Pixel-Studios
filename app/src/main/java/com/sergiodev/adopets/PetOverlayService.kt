@@ -111,7 +111,7 @@ class PetOverlayService : Service() {
             } else if (!bubbleVisible && now >= nextDecisionAt && petMood != "land") {
                 makeAutonomousDecision(now)
             }
-            if (moving && petMood != "sleep" && !bubbleVisible) moveTowardTarget()
+            if (moving && petMood != "sleep" && petMood != "groom") moveTowardTarget()
             if (petMood == "climb" && now >= climbUntil) { petMood = "idle"; petView?.mood = petMood; nextDecisionAt = now + 3_000L }
             applyGravity()
             handler.postDelayed(this, 32L)
@@ -319,7 +319,7 @@ class PetOverlayService : Service() {
                 petMood = "fly"
                 petView?.mood = "fly"
                 energy = (energy - 12).coerceAtLeast(0)
-                flightUntil = now + Random.nextLong(5_000L, 9_000L)
+                flightUntil = now + Random.nextLong(3_500L, 5_500L)
                 chooseFlightDestination()
                 nextDecisionAt = flightUntil
             }
@@ -397,6 +397,8 @@ class PetOverlayService : Service() {
         val distance = hypot(dx, dy)
         if (distance < 7f) {
             moving = false
+            // El dragón conserva el estado de vuelo mientras cambia de punto.
+            if (petMood == "fly") return
             if (petMood == "land") grounded = true
             petMood = "idle"
             petView?.mood = "idle"
@@ -449,20 +451,20 @@ class PetOverlayService : Service() {
         params.y = (params.y + verticalVelocity * dt).toInt()
         if (params.y >= floor) {
             params.y = floor
-            if (!grounded && verticalVelocity > 260f * density) {
-                verticalVelocity = -verticalVelocity * 0.22f
+            val wasAirborne = !grounded
+            verticalVelocity = 0f
+            grounded = true
+            if (wasAirborne) {
                 val now = android.os.SystemClock.uptimeMillis()
                 if (now - lastLandingSoundAt > 1_000L) {
                     playSound(ToneGenerator.TONE_PROP_ACK, 75)
                     lastLandingSoundAt = now
                 }
-            } else {
-                verticalVelocity = 0f
-                grounded = true
-                if (petMood == "jump") {
-                    petMood = "idle"
-                    petView?.mood = "idle"
-                }
+            }
+            if (petMood == "jump") {
+                petMood = "idle"
+                petView?.mood = "idle"
+                nextDecisionAt = android.os.SystemClock.uptimeMillis() + 1_200L
             }
         } else {
             grounded = false
@@ -498,7 +500,7 @@ class PetOverlayService : Service() {
         when (kind) {
             "food" -> { energy = (energy + 24).coerceAtMost(100); petMood = "happy"; bubble?.text = "¡Qué rico! Gracias por la comida 🥕" }
             "water" -> { energy = (energy + 12).coerceAtMost(100); petMood = "happy"; bubble?.text = "¡Agüita fresca! 💧" }
-            "play" -> { energy = (energy - 12).coerceAtLeast(0); petMood = "play"; bubble?.text = "¡A jugar! 🎾"; chooseDestination() }
+            "play" -> { energy = (energy - 12).coerceAtLeast(0); moving = false; petMood = "play"; bubble?.text = "¡A jugar! 🎾" }
             "groom" -> { petMood = "groom"; bubble?.text = "Mmm… ¡qué bien se siente estar limpio! 🫧" }
             else -> { energy = (energy + 4).coerceAtMost(100); petMood = "happy"; bubble?.text = "¡Me encantan tus caricias! 💜" }
         }
@@ -532,6 +534,8 @@ class PetOverlayService : Service() {
                     touchY = event.rawY
                     dragged = false
                     moving = false
+                    petMood = "idle"
+                    petView?.mood = "idle"
                     return true
                 }
                 MotionEvent.ACTION_MOVE -> {
@@ -540,6 +544,7 @@ class PetOverlayService : Service() {
                     if (abs(dx) > 7 || abs(dy) > 7) dragged = true
                     params.x = downX + dx.toInt()
                     params.y = (downY + dy.toInt()).coerceIn(0, safeFloor())
+                    if (abs(dx) > 2f) petView?.facing = if (dx < 0f) -1f else 1f
                     verticalVelocity = 0f
                     grounded = params.y >= safeFloor() - 2
                     windowManager?.updateViewLayout(overlay, params)
@@ -549,12 +554,10 @@ class PetOverlayService : Service() {
                     if (!dragged) {
                         lastTouchAt = android.os.SystemClock.uptimeMillis()
                         if (petMood != "sleep") playSound(ToneGenerator.TONE_PROP_BEEP, 100)
-                        val canHop = grounded
                         energy = (energy + 4).coerceAtMost(100)
-                        if (canHop) jump(430f) else {
-                            petMood = "happy"
-                            petView?.mood = "happy"
-                        }
+                        moving = false
+                        petMood = "happy"
+                        petView?.mood = "happy"
                         bubble?.text = "¡Prrrr! Me encanta que me acaricies 💜"
                         showBubbleFor(3_500L)
                         nextDecisionAt = lastTouchAt + 5_000L
