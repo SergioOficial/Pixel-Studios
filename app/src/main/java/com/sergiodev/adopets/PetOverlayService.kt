@@ -18,6 +18,8 @@ import android.os.IBinder
 import android.os.Looper
 import android.media.AudioManager
 import android.media.ToneGenerator
+import android.media.SoundPool
+import android.media.AudioAttributes
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -56,6 +58,9 @@ class PetOverlayService : Service() {
     private var verticalVelocity = 0f
     private var grounded = false
     private var sound: ToneGenerator? = null
+    private var soundPool: SoundPool? = null
+    private var catMeowSoundId = 0
+    private var catMeowLoaded = false
     private var lastLandingSoundAt = 0L
     private var houseLabel: TextView? = null
     private var scheduledSleep = false
@@ -175,6 +180,17 @@ class PetOverlayService : Service() {
         else @Suppress("DEPRECATION") registerReceiver(visitReceiver, filter)
         visitReceiverRegistered = true
         sound = runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, 38) }.getOrNull()
+        soundPool = runCatching {
+            SoundPool.Builder().setMaxStreams(3).setAudioAttributes(
+                AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+            ).build().apply {
+                setOnLoadCompleteListener { _, sampleId, status ->
+                    if (sampleId == catMeowSoundId && status == 0) catMeowLoaded = true
+                }
+                catMeowSoundId = load(assets.openFd("audio/cat.wav"), 1)
+            }
+        }.getOrNull()
         showPet()
         handler.postDelayed(thinkLoop, 90_000L)
         handler.postDelayed(brainLoop, 500L)
@@ -456,8 +472,10 @@ class PetOverlayService : Service() {
     }
 
     private fun playPetSound() {
+        if (petMood == "sleep" || !getSharedPreferences("adopets_settings", MODE_PRIVATE).getBoolean("sound_enabled", true)) return
         when (getSharedPreferences("adopets_settings", MODE_PRIVATE).getString("pet", "cat")) {
-            "cat" -> playSound(ToneGenerator.TONE_PROP_BEEP, 150)
+            "cat" -> if (catMeowLoaded) runCatching { soundPool?.play(catMeowSoundId, .9f, .9f, 1, 0, 1f) }
+                    else playSound(ToneGenerator.TONE_PROP_BEEP, 150)
             "fox" -> playSound(ToneGenerator.TONE_PROP_ACK, 110)
             else -> playSound(ToneGenerator.TONE_PROP_PROMPT, 90)
         }
@@ -527,6 +545,8 @@ class PetOverlayService : Service() {
         root?.let { runCatching { windowManager?.removeView(it) } }
         runCatching { sound?.release() }
         sound = null
+        runCatching { soundPool?.release() }
+        soundPool = null
         root = null
         petView = null
         bubble = null
