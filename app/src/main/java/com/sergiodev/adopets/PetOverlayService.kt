@@ -409,11 +409,17 @@ class PetOverlayService : Service() {
                 nextDecisionAt = now + 2_500L
             }
             petTypeIsDragon() && Random.nextInt(100) < 48 -> {
-                petMood = "fly"
-                petView?.mood = "fly"
+                val neonSkin = getSharedPreferences("adopets_settings", MODE_PRIVATE).getString("dragon_skin", "classic")
+                petMood = if (neonSkin == "neon_blue" || neonSkin == "neon_red") "climb" else "fly"
+                petView?.mood = petMood
                 energy = (energy - 12).coerceAtLeast(0)
                 flightUntil = now + Random.nextLong(3_500L, 5_500L)
                 chooseFlightDestination()
+                if (petMood == "climb") {
+                    handler.postDelayed({
+                        if (petMood == "climb") { petMood = "fly"; petView?.mood = "fly" }
+                    }, 650L)
+                }
                 nextDecisionAt = flightUntil
             }
             Random.nextInt(100) < 22 -> {
