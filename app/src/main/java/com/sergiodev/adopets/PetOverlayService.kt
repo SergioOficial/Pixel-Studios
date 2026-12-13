@@ -449,20 +449,20 @@ class PetOverlayService : Service() {
         params.y = (params.y + verticalVelocity * dt).toInt()
         if (params.y >= floor) {
             params.y = floor
-            if (!grounded && verticalVelocity > 260f * density) {
-                verticalVelocity = -verticalVelocity * 0.22f
+            val wasAirborne = !grounded
+            verticalVelocity = 0f
+            grounded = true
+            if (wasAirborne) {
                 val now = android.os.SystemClock.uptimeMillis()
                 if (now - lastLandingSoundAt > 1_000L) {
                     playSound(ToneGenerator.TONE_PROP_ACK, 75)
                     lastLandingSoundAt = now
                 }
-            } else {
-                verticalVelocity = 0f
-                grounded = true
-                if (petMood == "jump") {
-                    petMood = "idle"
-                    petView?.mood = "idle"
-                }
+            }
+            if (petMood == "jump") {
+                petMood = "idle"
+                petView?.mood = "idle"
+                nextDecisionAt = android.os.SystemClock.uptimeMillis() + 1_200L
             }
         } else {
             grounded = false
@@ -549,12 +549,10 @@ class PetOverlayService : Service() {
                     if (!dragged) {
                         lastTouchAt = android.os.SystemClock.uptimeMillis()
                         if (petMood != "sleep") playSound(ToneGenerator.TONE_PROP_BEEP, 100)
-                        val canHop = grounded
                         energy = (energy + 4).coerceAtMost(100)
-                        if (canHop) jump(430f) else {
-                            petMood = "happy"
-                            petView?.mood = "happy"
-                        }
+                        moving = false
+                        petMood = "happy"
+                        petView?.mood = "happy"
                         bubble?.text = "¡Prrrr! Me encanta que me acaricies 💜"
                         showBubbleFor(3_500L)
                         nextDecisionAt = lastTouchAt + 5_000L

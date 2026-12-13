@@ -15,14 +15,14 @@
   </a>
 </p>
 
-## ADO Pets 0.18.0
+## ADO Pets 0.19.0
 
 Elige una mascota, colócala sobre otras aplicaciones y deja que explore, juegue y descanse por su cuenta.
 
 ### Mascotas disponibles
-- **Gato:** poses propias para levantarse, caminar, saltar, acostarse y dormir.
-- **Perro:** secuencias propias para correr, caminar, mirar al frente y descansar.
-- **Dragón:** secuencias frontal, trasera y laterales para volar, caminar, saltar y descansar.
+- **Gato:** pose de pie para desplazarse, salto de dos fases, transición para acostarse, descanso tumbado y sueño con ojos cerrados.
+- **Perro:** cuatro cuadros de marcha trasera y cuatro de carrera lateral; poses frontales y sentado para reposo.
+- **Dragón:** secuencias laterales para desplazarse y secuencia frontal de alas para volar; poses estáticas para reposo.
 
 Solo aparecen estas tres mascotas subidas por ti. Se eliminaron las hojas antiguas y las mascotas provisionales.
 
@@ -61,7 +61,7 @@ Solo aparecen estas tres mascotas subidas por ti. Se eliminaron las hojas antigu
 4. Confirma la instalación o actualización.
 
 ## Ficha técnica
-- **Versión:** 0.18.0
+- **Versión:** 0.19.0
 - **Paquete:** `com.sergiodev.adopets`
 - **Android mínimo:** 8.0 (API 26)
 - **Formato:** APK Android firmado
