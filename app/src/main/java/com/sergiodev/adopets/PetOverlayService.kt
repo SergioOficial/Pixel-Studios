@@ -122,12 +122,30 @@ class PetOverlayService : Service() {
         override fun run() {
             val now = android.os.SystemClock.uptimeMillis()
             if (petMood == "fly" && now >= flightUntil) {
-                petMood = "land"
-                petView?.mood = "land"
-                nextDecisionAt = now + 1_500L
-                targetY = safeFloor().toFloat()
-                targetX = (root?.layoutParams as? WindowManager.LayoutParams)?.x?.toFloat() ?: targetX
-                moving = true
+                val blueNeon = petTypeIsDragon() &&
+                    getSharedPreferences("adopets_settings", MODE_PRIVATE).getString("dragon_skin", "classic") == "neon_blue"
+                if (blueNeon) {
+                    petMood = "dive"
+                    petView?.mood = "dive"
+                    moving = false
+                    handler.postDelayed({
+                        if (petMood == "dive") {
+                            petMood = "land"
+                            petView?.mood = "land"
+                            targetY = safeFloor().toFloat()
+                            targetX = (root?.layoutParams as? WindowManager.LayoutParams)?.x?.toFloat() ?: targetX
+                            moving = true
+                            nextDecisionAt = android.os.SystemClock.uptimeMillis() + 1_500L
+                        }
+                    }, 700L)
+                } else {
+                    petMood = "land"
+                    petView?.mood = "land"
+                    nextDecisionAt = now + 1_500L
+                    targetY = safeFloor().toFloat()
+                    targetX = (root?.layoutParams as? WindowManager.LayoutParams)?.x?.toFloat() ?: targetX
+                    moving = true
+                }
             }
             if (petMood == "fly" && !moving && now < flightUntil) chooseFlightDestination()
             if (petMood == "sleep") {
