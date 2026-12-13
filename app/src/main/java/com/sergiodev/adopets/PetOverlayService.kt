@@ -61,6 +61,7 @@ class PetOverlayService : Service() {
     private var scheduledSleep = false
     private var appVisible = false
     private var petName = "Michi"
+    private var lastCareTick = 0L
 
     private data class PetRequest(val text: String, val completed: String, val mood: String)
     private val requests = listOf(
@@ -84,6 +85,13 @@ class PetOverlayService : Service() {
         override fun run() {
             val now = android.os.SystemClock.uptimeMillis()
             val prefs = getSharedPreferences("adopets_settings", MODE_PRIVATE)
+            if (now - lastCareTick >= 60_000L) {
+                val hunger = (prefs.getInt("hunger", 62) - 1).coerceAtLeast(0)
+                val fun = (prefs.getInt("fun", 55) - 1).coerceAtLeast(0)
+                val clean = (prefs.getInt("clean", 85) - 1).coerceAtLeast(0)
+                prefs.edit().putInt("hunger", hunger).putInt("fun", fun).putInt("clean", clean).putInt("energy", energy).apply()
+                lastCareTick = now
+            }
             val manualSleep = prefs.getBoolean("manual_sleep", false)
             val scheduledNow = prefs.getBoolean("sleep_schedule_enabled", true) && isWithinSleepWindow()
             if (manualSleep || scheduledNow) {
@@ -179,6 +187,7 @@ class PetOverlayService : Service() {
         val pet = prefs.getString("pet", "cat") ?: "cat"
         val size = prefs.getInt("size", 1).coerceIn(0, 2)
         val speed = prefs.getInt("speed", 1).coerceIn(0, 2)
+        energy = prefs.getInt("energy", 78).coerceIn(0, 100)
         petName = prefs.getString("pet_name", "Michi") ?: "Michi"
         val density = resources.displayMetrics.density
         val dimension = (listOf(88, 116, 148)[size] * density).toInt()
@@ -276,6 +285,15 @@ class PetOverlayService : Service() {
                 moving = false
                 petView?.mood = "groom"
                 nextDecisionAt = now + Random.nextLong(3_000L, 6_000L)
+            }
+            Random.nextInt(100) < 16 -> {
+                petMood = "climb"
+                petView?.mood = "climb"
+                val maxX = (resources.displayMetrics.widthPixels - overlayWidth).coerceAtLeast(0)
+                targetX = if (Random.nextBoolean()) 0f else maxX.toFloat()
+                targetY = Random.nextInt((24 * resources.displayMetrics.density).toInt(), (safeBottom() - overlayHeight).coerceAtLeast(1)).toFloat()
+                moving = true
+                nextDecisionAt = now + Random.nextLong(4_000L, 7_000L)
             }
             Random.nextInt(100) < 28 -> {
                 petMood = "play"
