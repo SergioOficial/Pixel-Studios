@@ -284,7 +284,7 @@ class MainActivity : Activity() {
             setBackgroundColor(panel)
         }, matchWrap())
         content.addView(TextView(this).apply {
-            text = (if (blue) "✓" else "🔒") + " Dragón neón azul — aspecto exclusivo del evento. " + if (blue) "¡Lo tienes!" else "Completa las 3 misiones mientras el evento esté activo."
+            text = (if (blue) "✓" else "🔒") + " Dragón neón azul — aspecto exclusivo del evento. " + if (blue) "¡Lo tienes!" else "Completa las 3 misiones diarias y alimenta al hámster durante el evento."
             textSize = 13f
             setTextColor(Color.WHITE)
             setPadding(dp(10), dp(10), dp(10), dp(10))
