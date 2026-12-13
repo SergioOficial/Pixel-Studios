@@ -443,8 +443,9 @@ class PetOverlayService : Service() {
         if (petMood == "sleep" || !prefs.getBoolean("sound_enabled", true)) return
         val pet = prefs.getString("pet", "cat") ?: "cat"
         val speciesTone = when (pet) {
-            "fox" -> ToneGenerator.TONE_PROP_BEEP2
-            "bunny" -> ToneGenerator.TONE_PROP_ACK
+            "fox", "dragon", "raccoon" -> ToneGenerator.TONE_PROP_BEEP2
+            "bunny", "panda" -> ToneGenerator.TONE_PROP_ACK
+            "dog" -> ToneGenerator.TONE_PROP_PROMPT
             else -> ToneGenerator.TONE_PROP_BEEP
         }
         runCatching { sound?.startTone(if (tone == ToneGenerator.TONE_PROP_PROMPT) speciesTone else tone, duration) }
