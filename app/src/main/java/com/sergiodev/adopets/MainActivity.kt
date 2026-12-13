@@ -23,7 +23,6 @@ class MainActivity : Activity() {
     private lateinit var prefs: SharedPreferences
     private lateinit var nameInput: EditText
     private var selectedPet = "cat"
-    private var selectedVariant = 0
     private var selectedSize = 1
     private var selectedSpeed = 1
     private var soundEnabled = true
@@ -36,8 +35,8 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         nsd = getSystemService(NSD_SERVICE) as NsdManager
         prefs = getSharedPreferences("adopets_settings", MODE_PRIVATE)
-        selectedPet = prefs.getString("pet", "cat") ?: "cat"
-        selectedVariant = prefs.getInt("pet_variant", 0).coerceIn(0, 2)
+        selectedPet = (prefs.getString("pet", "cat") ?: "cat").takeIf { it in setOf("cat", "dog", "dachshund", "dragon") } ?: "cat"
+        prefs.edit().putString("pet", selectedPet).apply()
         selectedSize = prefs.getInt("size", 1).coerceIn(0, 2)
         selectedSpeed = prefs.getInt("speed", 1).coerceIn(0, 2)
         soundEnabled = prefs.getBoolean("sound_enabled", true)
@@ -65,7 +64,6 @@ class MainActivity : Activity() {
         }, matchWrap())
         preview = PixelPetView(this).apply {
             petType = selectedPet
-            variant = selectedVariant
             speed = selectedSpeed
             mood = "walk"
         }
@@ -98,28 +96,15 @@ class MainActivity : Activity() {
         }, matchWrap())
 
         listOf(
-            "Gatito" to "cat", "Zorrito" to "fox", "Conejito" to "bunny",
-            "Perrito" to "dog", "Panda" to "panda", "Mapache" to "raccoon",
-            "Dragoncito" to "dragon"
-        ).chunked(3).forEach { group ->
+            "Gatito" to "cat", "Perrito" to "dog",
+            "Salchicha" to "dachshund", "Dragoncito" to "dragon"
+        ).chunked(2).forEach { group ->
             val petRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
             group.forEach { (label, type) ->
                 petRow.addView(choiceButton(label, type) { choosePet(type) }, weighted())
             }
             content.addView(petRow, matchWrap())
         }
-        addSection(content, "DISEÑOS")
-        val variants = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        listOf("Clásico", "Alternativo", "Especial").forEachIndexed { index, label ->
-            variants.addView(actionButton(label) {
-                selectedVariant = index
-                preview.variant = index
-                prefs.edit().putInt("pet_variant", index).apply()
-                status.text = "Diseño $label seleccionado."
-            }, weighted())
-        }
-        content.addView(variants, matchWrap())
-
         addSection(content, "TAMAÑO Y MOVIMIENTO")
         val sizes = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         listOf("Pequeño", "Mediano", "Grande").forEachIndexed { index, label ->
@@ -252,7 +237,7 @@ class MainActivity : Activity() {
         selectedPet = type
         preview.petType = type
         saveSettings()
-        status.text = "Mascota seleccionada: " + mapOf("cat" to "Gatito", "fox" to "Zorrito", "bunny" to "Conejito", "dog" to "Perrito", "panda" to "Panda", "raccoon" to "Mapache", "dragon" to "Dragoncito")[type].orEmpty()
+        status.text = "Mascota seleccionada: " + mapOf("cat" to "Gatito", "dog" to "Perrito", "dachshund" to "Salchicha", "dragon" to "Dragoncito")[type].orEmpty()
     }
 
     private fun care(kind: String) {
@@ -281,7 +266,7 @@ class MainActivity : Activity() {
     }
 
     private fun saveSettings() {
-        prefs.edit().putString("pet", selectedPet).putInt("pet_variant", selectedVariant)
+        prefs.edit().putString("pet", selectedPet)
             .putInt("size", selectedSize).putInt("speed", selectedSpeed)
             .putBoolean("sound_enabled", soundEnabled).putBoolean("gravity_enabled", gravityEnabled).apply()
     }
