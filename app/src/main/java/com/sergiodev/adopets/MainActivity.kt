@@ -26,6 +26,7 @@ class MainActivity : Activity() {
     private var selectedSize = 1
     private var selectedSpeed = 1
     private var soundEnabled = true
+    private var sleepScheduleEnabled = true
 
     private val purple = Color.rgb(174, 119, 255)
     private val panel = Color.rgb(42, 34, 61)
@@ -38,6 +39,7 @@ class MainActivity : Activity() {
         selectedSize = prefs.getInt("size", 1).coerceIn(0, 2)
         selectedSpeed = prefs.getInt("speed", 1).coerceIn(0, 2)
         soundEnabled = prefs.getBoolean("sound_enabled", true)
+        sleepScheduleEnabled = prefs.getBoolean("sleep_schedule_enabled", true)
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -107,6 +109,40 @@ class MainActivity : Activity() {
             setPadding(8, 4, 8, 10)
         }
         content.addView(physicsNote, matchWrap())
+        addSection(content, "HORARIO DE SUEÑO")
+        val sleepScheduleButton = actionButton(
+            if (sleepScheduleEnabled) "Horario de sueño: ACTIVADO · 22:00–07:00 🌙"
+            else "Horario de sueño: DESACTIVADO"
+        ) {
+            sleepScheduleEnabled = !sleepScheduleEnabled
+            prefs.edit().putBoolean("sleep_schedule_enabled", sleepScheduleEnabled).apply()
+            val action = if (sleepScheduleEnabled) PetOverlayService.ACTION_REFRESH_SLEEP else PetOverlayService.ACTION_DISABLE_SLEEP
+            if (Settings.canDrawOverlays(this)) {
+                startForegroundService(Intent(this, PetOverlayService::class.java).setAction(action))
+            }
+            status.text = if (sleepScheduleEnabled) "Horario activado: tu mascota dormirá de 22:00 a 07:00." else "Horario desactivado: tu mascota ya no dormirá automáticamente por la hora."
+            recreate()
+        }
+        content.addView(sleepScheduleButton, matchWrap())
+        content.addView(actionButton("Dormir ahora 😴") {
+            if (Settings.canDrawOverlays(this)) {
+                startForegroundService(Intent(this, PetOverlayService::class.java).setAction(PetOverlayService.ACTION_SLEEP_NOW))
+                status.text = "Tu mascota se ha ido a dormir. Puedes despertarla manualmente."
+            } else status.text = "Activa primero la mascota flotante."
+        }, matchWrap())
+        content.addView(actionButton("Despertar mascota ☀️") {
+            if (Settings.canDrawOverlays(this)) {
+                startForegroundService(Intent(this, PetOverlayService::class.java).setAction(PetOverlayService.ACTION_WAKE_NOW))
+                status.text = "¡Tu mascota ha despertado!"
+            } else status.text = "Activa primero la mascota flotante."
+        }, matchWrap())
+        val sleepNote = TextView(this).apply {
+            text = "Por defecto está activado: duerme de 22:00 a 07:00 según la hora del teléfono. Puedes apagar el horario sin quitar la opción de dormir manualmente."
+            textSize = 12f
+            setTextColor(0xFFAAA0B8.toInt())
+            setPadding(8, 4, 8, 10)
+        }
+        content.addView(sleepNote, matchWrap())
         addSection(content, "TU MASCOTA EN ANDROID")
         content.addView(actionButton("Mostrar mascota sobre otras apps") { enablePetOverlay() }, matchWrap())
         content.addView(actionButton("Ocultar mascota flotante") {
