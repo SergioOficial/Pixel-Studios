@@ -2,7 +2,7 @@
 
 ## Archivo
 - Nombre del APK: `ADO-Pets.apk`
-- Versión: 0.17.0
+- Versión: 0.18.0
 - Package name: `com.sergiodev.adopets`
 - Version code: 17
 - Sistema: Android
@@ -30,15 +30,15 @@
 Mascotas pixel art que viven y se mueven sobre tu pantalla.
 
 ## Descripción larga
-ADO Pets lleva mascotas virtuales a la pantalla de tu Android. Puedes elegir entre un gato CATSET, un perro pixel art, un perro salchicha o un dragón. Cada compañero utiliza sus propias imágenes originales y cambia de pose mientras camina, corre, salta, juega y descansa. El dragón también puede volar y aterrizar por su cuenta.
+ADO Pets lleva mascotas virtuales a la pantalla de tu Android. Puedes elegir entre un gato, un perro o un dragón. Cada compañero utiliza sus propias imágenes originales y cambia de pose mientras camina, corre, salta, juega y descansa. El dragón también puede volar y aterrizar por su cuenta.
 
 Personaliza el nombre, el tamaño y la velocidad de tu mascota. Activa o desactiva la gravedad y los sonidos, dale comida y agua, juega con ella, acaríciala y configura su horario de sueño. La mascota puede flotar sobre otras aplicaciones y encontrarse con otras mascotas ADO Pets conectadas a la misma red Wi-Fi.
 
 ADO Pets incluye un actualizador integrado para comprobar nuevas versiones. Android siempre muestra su confirmación oficial antes de instalar una actualización.
 
-## Novedades — 0.17.0
-- Catálogo limitado al gato CATSET, el perro pixel art, el perro salchicha y el dragón.
-- Integración de las tres imágenes originales añadidas al repositorio.
+## Novedades — 0.18.0
+- Catálogo limitado al gato, perro y dragón.
+- Integración de todas las poses originales añadidas al repositorio.
 - Eliminación de mascotas y dibujos genéricos anteriores.
 - Se mantiene la animación original de vuelo del dragón.
 - Preparación de materiales gráficos y ficha para Uptodown.
