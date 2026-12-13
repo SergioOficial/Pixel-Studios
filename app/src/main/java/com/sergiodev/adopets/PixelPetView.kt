@@ -36,6 +36,22 @@ class PixelPetView(context: Context) : View(context) {
 
     private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { isFilterBitmap = false }
     private val catSetBitmap: Bitmap by lazy { context.assets.open("catset.png").use { BitmapFactory.decodeStream(it) } }
+    private val dragonSheetBitmap: Bitmap by lazy {
+        val decoded = context.assets.open("images/dragon-sheet.jpg").use {
+            BitmapFactory.decodeStream(it)
+        }
+        val keyed = decoded.copy(Bitmap.Config.ARGB_8888, true)
+        val pixels = IntArray(keyed.width * keyed.height)
+        keyed.getPixels(pixels, 0, keyed.width, 0, 0, keyed.width, keyed.height)
+        for (i in pixels.indices) {
+            val color = pixels[i]
+            if (Color.red(color) >= 247 && Color.green(color) >= 247 && Color.blue(color) >= 247) {
+                pixels[i] = Color.TRANSPARENT
+            }
+        }
+        keyed.setPixels(pixels, 0, keyed.width, 0, 0, keyed.width, keyed.height)
+        keyed
+    }
     private var frame = 0
     private val outline = 0xFF624653.toInt()
 
@@ -94,6 +110,12 @@ class PixelPetView(context: Context) : View(context) {
             postInvalidateDelayed(when (speed) { 0 -> 90L; 2 -> 30L; else -> 48L })
             return
         }
+        if (petType == "dragon") {
+            drawDragonSprite(c, u)
+            c.restore()
+            postInvalidateDelayed(when (speed) { 0 -> 90L; 2 -> 30L; else -> 48L })
+            return
+        }
         drawGroundShadow(c, u, sleeping || airborne)
         if (sleeping) drawSleepHut(c, u)
         drawWings(c, u)
@@ -137,6 +159,34 @@ class PixelPetView(context: Context) : View(context) {
         p.shader = null
         p.style = Paint.Style.FILL
         c.drawBitmap(catSetBitmap, source, destination, p)
+    }
+
+
+    /**
+     * Dragón original del sprite sheet subido al repositorio.
+     * La hoja 4x4 conserva sus poses y se elimina únicamente el fondo blanco del JPG.
+     */
+    private fun drawDragonSprite(c: Canvas, u: Float) {
+        val sequence = when (mood) {
+            "fly" -> intArrayOf(8, 9, 10, 11, 12, 13, 14, 15)
+            "jump" -> intArrayOf(4, 5, 6, 7)
+            "walk" -> intArrayOf(0, 1, 2, 3)
+            "run", "play" -> intArrayOf(4, 5, 6, 7)
+            "sleep" -> intArrayOf(12, 12, 13, 13)
+            "land" -> intArrayOf(7, 6, 5, 4)
+            else -> intArrayOf(0, 1, 2, 3, 8, 9, 10, 11)
+        }
+        val frameDelay = if (mood == "fly" || mood == "run") 4 else 7
+        val index = sequence[(frame / frameDelay) % sequence.size]
+        val cell = 64
+        val source = Rect((index % 4) * cell, (index / 4) * cell,
+            (index % 4 + 1) * cell, (index / 4 + 1) * cell)
+        val destination = RectF(-1f * u, -1f * u, 19f * u, 19f * u)
+        p.alpha = 255
+        p.color = Color.WHITE
+        p.shader = null
+        p.style = Paint.Style.FILL
+        c.drawBitmap(dragonSheetBitmap, source, destination, p)
     }
 
     private fun drawGroundShadow(c: Canvas, u: Float, sleeping: Boolean) {
