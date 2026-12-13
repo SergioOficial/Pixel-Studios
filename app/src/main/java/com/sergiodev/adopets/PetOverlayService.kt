@@ -96,12 +96,13 @@ class PetOverlayService : Service() {
                 else -> PetRequest("¡Buenos días! ¿Me acaricias?", "Miaaau… buenos días.", "idle")
             }
             hour in 12..15 -> PetRequest("¿Hacemos una pausa para jugar?", "¡Eso me ha gustado!", "play")
-            pet == "hamster" -> PetRequest("¿Me das una galletita?", "¡Ñam ñam! ¡Me encantan!", "eat_cookie")
             hour >= 21 || hour < 6 -> when (pet) {
+                "hamster" -> PetRequest("Tengo sueñito… ¿me dejas dormir?", "Zzz… qué a gusto.", "sleep")
                 "dog" -> PetRequest("Ya es tarde… me entra sueño.", "Buenas noches.", "sleep")
                 "dragon" -> PetRequest("Voy a plegar mis alas y descansar.", "Hasta mañana.", "sleep")
                 else -> PetRequest("Es hora de acurrucarme.", "Dulces sueños.", "sleep")
             }
+            pet == "hamster" -> PetRequest("¿Me das una galletita?", "¡Ñam ñam! ¡Me encantan!", "eat_cookie")
             else -> when (pet) {
                 "dog" -> PetRequest("¿Me lanzas algo para buscar?", "¡Lo encontré! ¡Guau!", "play")
                 "dragon" -> PetRequest("¿Quieres verme dar una vuelta por el aire?", "¡Mira cómo vuelo!", "play")
@@ -262,7 +263,7 @@ class PetOverlayService : Service() {
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         val prefs = getSharedPreferences("adopets_settings", MODE_PRIVATE)
         val pet = (prefs.getString("pet", "cat") ?: "cat")
-            .takeIf { it in setOf("cat", "dog", "dragon") } ?: "cat"
+            .takeIf { it in setOf("cat", "dog", "dragon", "hamster") } ?: "cat"
         val size = prefs.getInt("size", 1).coerceIn(0, 2)
         val speed = prefs.getInt("speed", 1).coerceIn(0, 2)
         val density = resources.displayMetrics.density
