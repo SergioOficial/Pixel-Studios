@@ -1,12 +1,12 @@
 # ADO Pets 🐾
 
 <p align="center">
-  <img src="assets/ado-pets-banner.svg" alt="ADO Pets — tus mascotas en todas tus pantallas" width="100%">
+  <img src="assets/ado-pets-banner.svg" alt="ADO Pets — tus mascotas virtuales" width="100%">
 </p>
 
 <p align="center">
-  <b>Pequeños compañeros virtuales para Android.</b><br>
-  <sub>Android · Kotlin · Mascotas animadas 2.5D</sub>
+  <b>Pequeños compañeros virtuales que cobran vida en tu pantalla.</b><br>
+  <sub>Android · Mascotas animadas 2.5D · Sonido y movimiento autónomo</sub>
 </p>
 
 <p align="center">
@@ -15,52 +15,52 @@
   </a>
 </p>
 
-## ADO Pets 0.10.0
+## ADO Pets 0.11.0
 
-- Gatito, zorrito y conejito rediseñados con volumen 2.5D, luces, sombras y formas redondeadas.
-- Animaciones más vivas: parpadeo, cola, orejas, patas y pequeños movimientos de cabeza.
-- Las mascotas eligen por sí mismas a dónde ir y caminan con movimiento fluido por la pantalla.
-- Toman decisiones autónomas: pasear, jugar, acicalarse y dormir.
-- Tienen energía: la actividad la reduce y el descanso la recupera.
-- Al dormir se acurrucan, recogen las patas, bajan las orejas y cierran los ojos.
-- La mascota deja de caminar mientras duerme y despierta por sí sola.
-- Física sencilla de gravedad: caen, aterrizan con un rebote suave y pueden dar pequeños saltos.
-- Efectos de sonido para saltos, aterrizajes, caricias y cambios de estado, con interruptor para silenciarlos.
-- Las peticiones aparecen en una burbuja separada que no tapa su cara.
-- Toca una petición para darle comida, jugar, acariciar, dormir, ver un truco, acompañar o pasear.
-- Elige entre gatito, zorrito y conejito.
-- Personaliza tamaño y velocidad.
-- Coloca la mascota sobre otras aplicaciones y arrástrala por la pantalla.
+Tus mascotas tienen personalidad y realizan actividades por su cuenta. Pueden pasear, jugar, descansar y reaccionar a lo que sucede en la pantalla.
+
+### Mascotas y animaciones
+- Gatito, zorrito y conejito con apariencia 2.5D.
+- Movimientos naturales: caminar, saltar, parpadear y mover la cola, orejas y patas.
+- Comportamientos autónomos: eligen cuándo pasear, jugar, acicalarse o dormir.
+- Al dormir se acurrucan, recogen las patas y cierran los ojos.
+- Sistema de energía: la actividad consume energía y el descanso la recupera.
+
+### Mundo interactivo
+- Gravedad sencilla, caídas, aterrizajes con rebote suave y pequeños saltos.
+- Efectos de sonido para saltos, aterrizajes, caricias y cambios de estado.
+- Control para activar o silenciar los sonidos.
+- Arrastra a tu mascota y colócala sobre otras aplicaciones.
+- Ajusta el tamaño y la velocidad.
+- Interactúa con sus peticiones: dale comida, juega, acaríciala, acompáñala o invítala a pasear.
+
+### Horario de sueño
+- Horario nocturno activado de forma predeterminada: **22:00–07:00**, según la hora local del teléfono.
+- Puedes activar o desactivar el horario desde los ajustes.
+- Si desactivas el horario mientras la mascota duerme por él, se despierta.
+- También puedes usar **Dormir ahora** y **Despertar** cuando quieras.
+- El cansancio autónomo sigue funcionando aunque desactives el horario.
+
+### Conexión y actualizaciones
 - Descubre otros dispositivos ADO Pets conectados a la misma red Wi-Fi e invita a sus mascotas.
-- Actualizador integrado: descarga el APK y abre el instalador oficial de Android.
+- Actualizador integrado para consultar nuevas versiones, descargar el APK y abrir el instalador de Android.
 
-## Descargar
+## Descargar e instalar
 
-Descarga directa: [**ADO-Pets.apk**](https://github.com/SergioOficial/Pixel-Studios/releases/latest/download/ADO-Pets.apk).
+<a href="https://github.com/SergioOficial/Pixel-Studios/releases/latest/download/ADO-Pets.apk">
+  <img src="https://img.shields.io/badge/⬇%20Descargar%20ADO%20Pets-APK%20directo-8B35FF?style=for-the-badge" alt="Descarga directa">
+</a>
 
-El APK se publica firmado y GitHub Actions verifica su firma con `apksigner`. Android siempre solicita confirmación antes de instalar una actualización; las apps normales no pueden instalarse silenciosamente.
+1. Descarga **ADO-Pets.apk** desde el botón.
+2. Abre el archivo descargado.
+3. Si Android lo solicita, permite la instalación desde esa fuente.
+4. Confirma la instalación o actualización.
 
-## Compilar
+Android muestra una confirmación antes de instalar aplicaciones descargadas.
 
-Requisitos: JDK 17 y Gradle 8.9.
-
-```bash
-gradle --no-daemon assembleDebug
-```
-
-## Firma automática
-
-GitHub Actions utiliza estos secretos:
-
-- `PIXEL_KEYSTORE_BASE64`
-- `PIXEL_KEYSTORE_PASSWORD`
-- `PIXEL_KEY_ALIAS`
-- `PIXEL_KEY_PASSWORD`
-
-## Datos
-
+## Información
+- **Versión:** 0.11.0
 - **Paquete:** `com.sergiodev.adopets`
-- **Versión:** `0.10.0`
 - **Android mínimo:** 8.0 (API 26)
 - **Licencia:** MIT
 
