@@ -1,13 +1,21 @@
 package com.sergiodev.adopets
 
+import android.Manifest
 import android.app.Activity
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Intent
 import android.content.SharedPreferences
+import android.content.pm.PackageManager
 import android.net.nsd.NsdManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.graphics.Color
+import android.graphics.Typeface
 import android.view.Gravity
 import android.widget.Button
 import android.widget.EditText
@@ -19,206 +27,430 @@ class MainActivity : Activity() {
     private var nsd: NsdManager? = null
     private var discovery: NsdManager.DiscoveryListener? = null
     private lateinit var status: TextView
-    private lateinit var preview: PixelPetView
+    private lateinit var pageHost: LinearLayout
     private lateinit var prefs: SharedPreferences
-    private lateinit var nameInput: EditText
+    private var preview: PixelPetView? = null
+    private var nameInput: EditText? = null
     private var selectedPet = "cat"
     private var selectedSize = 1
     private var selectedSpeed = 1
-    private var soundEnabled = true
+    private var soundEnabled = false
     private var gravityEnabled = false
     private var sleepScheduleEnabled = true
+    private var pendingOverlayPermission = false
+    private var currentPage = "home"
+
     private val purple = Color.rgb(174, 119, 255)
+    private val pageBackground = Color.rgb(24, 20, 38)
     private val panel = Color.rgb(42, 34, 61)
+    private val muted = 0xFFBDB3CA.toInt()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         nsd = getSystemService(NSD_SERVICE) as NsdManager
         prefs = getSharedPreferences("adopets_settings", MODE_PRIVATE)
         selectedPet = (prefs.getString("pet", "cat") ?: "cat").takeIf { it in setOf("cat", "dog", "dragon") } ?: "cat"
-        prefs.edit().putString("pet", selectedPet).apply()
         selectedSize = prefs.getInt("size", 1).coerceIn(0, 2)
         selectedSpeed = prefs.getInt("speed", 1).coerceIn(0, 2)
-        soundEnabled = prefs.getBoolean("sound_enabled", true)
+        soundEnabled = prefs.getBoolean("sound_enabled", false)
         gravityEnabled = prefs.getBoolean("gravity_enabled", false)
         sleepScheduleEnabled = prefs.getBoolean("sleep_schedule_enabled", true)
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(22, 28, 22, 28)
-            setBackgroundColor(Color.rgb(24, 20, 38))
+            setPadding(dp(16), dp(12), dp(16), dp(8))
+            setBackgroundColor(pageBackground)
         }
-        val scroll = ScrollView(this)
-        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
-        content.addView(TextView(this).apply {
+        val topBar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        topBar.addView(TextView(this).apply {
             text = "ADO Pets"
-            textSize = 30f
+            textSize = 25f
+            typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
             setTextColor(Color.WHITE)
+        }, LinearLayout.LayoutParams(0, dp(48), 1f))
+        topBar.addView(actionButton("⚙", "Ajustes") { showPage("settings") }, LinearLayout.LayoutParams(dp(48), dp(44)))
+        topBar.addView(actionButton("🔔", "Notificaciones") { openNotificationSettings() }, LinearLayout.LayoutParams(dp(48), dp(44)))
+        root.addView(topBar)
+
+        status = TextView(this).apply {
+            text = "Tu compañero está listo."
+            textSize = 12f
+            setTextColor(0xFFE0D7EA.toInt())
+            setPadding(dp(10), dp(8), dp(10), dp(8))
+            setBackgroundColor(panel)
+        }
+        root.addView(status, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(5); bottomMargin = dp(7) })
+
+        pageHost = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        root.addView(pageHost, LinearLayout.LayoutParams(-1, 0, 1f))
+
+        val bottom = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
+            setPadding(0, dp(5), 0, 0)
+        }
+        listOf("Loopy" to "home", "Mascotas" to "pets", "Visitas" to "visits", "Créditos" to "credits").forEach { (label, page) ->
+            bottom.addView(actionButton(label, label) { showPage(page) }, LinearLayout.LayoutParams(0, dp(48), 1f))
+        }
+        root.addView(bottom)
+        setContentView(root)
+
+        showPage("home")
+        PetVisitManager.start(this) { message -> runOnUiThread { status.text = message } }
+        AppUpdater.check(this, status)
+        requestNotificationPermissionOrPostNotice()
+        handlePermissionIntent(intent)
+    }
+
+    private fun showPage(page: String) {
+        currentPage = page
+        pageHost.removeAllViews()
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(2), dp(4), dp(2), dp(10))
+        }
+        when (page) {
+            "pets" -> buildPetsPage(content)
+            "visits" -> buildVisitsPage(content)
+            "credits" -> buildCreditsPage(content)
+            "settings" -> buildSettingsPage(content)
+            else -> buildHomePage(content)
+        }
+        val scroll = ScrollView(this).apply { isFillViewport = true }
+        scroll.addView(content)
+        pageHost.addView(scroll, LinearLayout.LayoutParams(-1, -1))
+    }
+
+    private fun buildHomePage(content: LinearLayout) {
+        content.addView(TextView(this).apply {
+            text = "Tu pequeño mundo"
+            textSize = 21f
+            setTextColor(Color.WHITE)
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            setPadding(0, dp(8), 0, 0)
         }, matchWrap())
         content.addView(TextView(this).apply {
-            text = "Un compañero con cuerpo, personalidad y vida propia"
-            textSize = 14f
-            setTextColor(0xFFBDB3CA.toInt())
+            text = "Una mascota con personalidad y vida propia."
+            textSize = 13f
+            setTextColor(muted)
             gravity = Gravity.CENTER
         }, matchWrap())
         preview = PixelPetView(this).apply {
             petType = selectedPet
             speed = selectedSpeed
-            mood = "walk"
+            mood = "idle"
         }
         content.addView(preview, LinearLayout.LayoutParams(-1, dp(210)))
-        status = TextView(this).apply {
-            text = "Tu mascota está en casa."
-            textSize = 14f
-            setTextColor(0xFFE0D7EA.toInt())
-            gravity = Gravity.CENTER
-            setPadding(8, 12, 8, 16)
-        }
-        content.addView(status, matchWrap())
-
-        addSection(content, "NOMBRE Y APARIENCIA")
-        nameInput = EditText(this).apply {
-            setSingleLine(true)
-            textSize = 15f
+        val petName = prefs.getString("pet_name", defaultPetName()) ?: defaultPetName()
+        content.addView(TextView(this).apply {
+            text = petName
+            textSize = 19f
             setTextColor(Color.WHITE)
-            setHintTextColor(0xFFAAA0B8.toInt())
-            hint = "Nombre de tu mascota"
-            setText(prefs.getString("pet_name", "Michi"))
-            setPadding(dp(14), dp(8), dp(14), dp(8))
-            setBackgroundColor(panel)
-        }
-        content.addView(nameInput, matchWrap())
-        content.addView(actionButton("Guardar nombre") {
-            val name = nameInput.text.toString().trim().take(18).ifBlank { "Michi" }
-            prefs.edit().putString("pet_name", name).apply()
-            status.text = "Tu mascota ahora se llama $name."
+            gravity = Gravity.CENTER
+            typeface = Typeface.DEFAULT_BOLD
         }, matchWrap())
-
-        listOf(
-            "Gatito" to "cat", "Perrito" to "dog",
-            "Dragoncito" to "dragon"
-        ).chunked(2).forEach { group ->
-            val petRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-            group.forEach { (label, type) ->
-                petRow.addView(choiceButton(label, type) { choosePet(type) }, weighted())
-            }
-            content.addView(petRow, matchWrap())
-        }
-        addSection(content, "TAMAÑO Y MOVIMIENTO")
-        val sizes = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        listOf("Pequeño", "Mediano", "Grande").forEachIndexed { index, label ->
-            sizes.addView(actionButton(label) { selectedSize = index; saveSettings(); status.text = "Tamaño: $label" }, weighted())
-        }
-        content.addView(sizes, matchWrap())
-        val speeds = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        listOf("Tranquila", "Normal", "Rápida").forEachIndexed { index, label ->
-            speeds.addView(actionButton(label) {
-                selectedSpeed = index
-                preview.speed = index
-                saveSettings()
-                status.text = "Movimiento: $label"
-            }, weighted())
-        }
-        content.addView(speeds, matchWrap())
-
-        addSection(content, "FÍSICA Y SONIDOS")
-        content.addView(actionButton(if (gravityEnabled) "Gravedad: ACTIVADA" else "Gravedad: DESACTIVADA") {
-            gravityEnabled = !gravityEnabled
-            prefs.edit().putBoolean("gravity_enabled", gravityEnabled).apply()
-            status.text = if (gravityEnabled) "Gravedad activada." else "Gravedad desactivada."
-            recreate()
-        }, matchWrap())
-        content.addView(actionButton(if (soundEnabled) "Sonidos: ACTIVADOS 🔊" else "Sonidos: DESACTIVADOS 🔇") {
-            soundEnabled = !soundEnabled
-            prefs.edit().putBoolean("sound_enabled", soundEnabled).apply()
-            status.text = if (soundEnabled) "Sonidos activados." else "Sonidos desactivados."
-            recreate()
-        }, matchWrap())
-        content.addView(TextView(this).apply {
-            text = "La gravedad controla las caídas y los aterrizajes. Los saltos cortos funcionan también con la gravedad desactivada; el dragoncito puede volar por su cuenta. Los sonidos cambian según la especie y se silencian durante el sueño."
-            textSize = 12f
-            setTextColor(0xFFAAA0B8.toInt())
-            setPadding(8, 4, 8, 10)
-        }, matchWrap())
-
-        addSection(content, "CUIDADOS")
-        content.addView(actionButton("Dar comida 🍓") { care("food") }, matchWrap())
-        content.addView(actionButton("Dar agua 💧") { care("water") }, matchWrap())
-        content.addView(actionButton("Jugar 🎾") { care("play") }, matchWrap())
-        content.addView(actionButton("Asear y cepillar 🫧") { care("groom") }, matchWrap())
-        content.addView(actionButton("Acariciar 💜") { care("pet") }, matchWrap())
-        content.addView(actionButton("Dormir ahora 😴") { sendPetAction(PetOverlayService.ACTION_SLEEP_NOW) }, matchWrap())
-        content.addView(actionButton("Despertar ☀️") { sendPetAction(PetOverlayService.ACTION_WAKE_NOW) }, matchWrap())
-
-        addSection(content, "HORARIO DE SUEÑO")
-        content.addView(actionButton(
-            if (sleepScheduleEnabled) "Horario: ACTIVADO · 22:00–07:00 🌙" else "Horario: DESACTIVADO"
-        ) {
-            sleepScheduleEnabled = !sleepScheduleEnabled
-            prefs.edit().putBoolean("sleep_schedule_enabled", sleepScheduleEnabled).apply()
-            sendPetAction(if (sleepScheduleEnabled) PetOverlayService.ACTION_REFRESH_SLEEP else PetOverlayService.ACTION_DISABLE_SLEEP)
-            status.text = if (sleepScheduleEnabled) "Horario activado: 22:00–07:00." else "Horario desactivado."
-            recreate()
-        }, matchWrap())
-        content.addView(TextView(this).apply {
-            text = "Por la noche tu mascota se refugia en su casita, se acurruca y permanece quieta y en silencio hasta las 07:00. El horario usa la hora local del teléfono."
-            textSize = 12f
-            setTextColor(0xFFAAA0B8.toInt())
-            setPadding(8, 4, 8, 10)
-        }, matchWrap())
-
-        addSection(content, "MASCOTA FLOTANTE")
-        content.addView(actionButton("Mostrar mascota sobre otras apps") { enablePetOverlay() }, matchWrap())
-        content.addView(actionButton("Ocultar mascota flotante") {
+        val row1 = horizontalRow()
+        row1.addView(actionButton("Mostrar mascota") { enablePetOverlay() }, weighted())
+        row1.addView(actionButton("Ocultar mascota") {
             prefs.edit().putBoolean("overlay_enabled", false).apply()
             stopService(Intent(this, PetOverlayService::class.java))
             status.text = "Mascota flotante desactivada."
+        }, weighted())
+        content.addView(row1, matchWrap())
+        addSection(content, "CUIDAR Y JUGAR")
+        val care1 = horizontalRow()
+        care1.addView(actionButton("Comida") { care("food") }, weighted())
+        care1.addView(actionButton("Agua") { care("water") }, weighted())
+        care1.addView(actionButton("Jugar") { care("play") }, weighted())
+        content.addView(care1, matchWrap())
+        val care2 = horizontalRow()
+        care2.addView(actionButton("Acariciar") { care("pet") }, weighted())
+        care2.addView(actionButton("Asear") { care("groom") }, weighted())
+        care2.addView(actionButton("Dormir") { sendPetAction(PetOverlayService.ACTION_SLEEP_NOW) }, weighted())
+        content.addView(care2, matchWrap())
+        content.addView(actionButton("Despertar mascota") { sendPetAction(PetOverlayService.ACTION_WAKE_NOW) }, matchWrap())
+    }
+
+    private fun buildPetsPage(content: LinearLayout) {
+        addSection(content, "ELIGE TU MASCOTA")
+        listOf("Gatito" to "cat", "Perrito" to "dog", "Dragón" to "dragon").forEach { (label, type) ->
+            content.addView(actionButton(if (selectedPet == type) "✓ $label" else label) { choosePet(type) }, matchWrap())
+        }
+        addSection(content, "NOMBRE")
+        val input = EditText(this).apply {
+            setSingleLine(true)
+            textSize = 15f
+            setTextColor(Color.WHITE)
+            setHintTextColor(muted)
+            hint = "Nombre de tu mascota"
+            setText(prefs.getString("pet_name", defaultPetName()))
+            setPadding(dp(14), dp(8), dp(14), dp(8))
+            setBackgroundColor(panel)
+        }
+        nameInput = input
+        content.addView(input, matchWrap())
+        content.addView(actionButton("Guardar nombre") {
+            val name = input.text.toString().trim().take(18).ifBlank { defaultPetName() }
+            prefs.edit().putString("pet_name", name).apply()
+            status.text = "Tu mascota ahora se llama $name."
+        }, matchWrap())
+        addSection(content, "TAMAÑO")
+        val sizes = horizontalRow()
+        listOf("Pequeño", "Mediano", "Grande").forEachIndexed { index, label ->
+            sizes.addView(actionButton(if (selectedSize == index) "✓ $label" else label) {
+                selectedSize = index; saveSettings(); status.text = "Tamaño: $label."
+            }, weighted())
+        }
+        content.addView(sizes, matchWrap())
+        addSection(content, "VELOCIDAD")
+        val speeds = horizontalRow()
+        listOf("Tranquila", "Normal", "Rápida").forEachIndexed { index, label ->
+            speeds.addView(actionButton(if (selectedSpeed == index) "✓ $label" else label) {
+                selectedSpeed = index; preview?.speed = index; saveSettings(); status.text = "Movimiento: $label."
+            }, weighted())
+        }
+        content.addView(speeds, matchWrap())
+        addSection(content, "PERSONALIDAD Y SONIDO")
+        content.addView(actionButton(if (soundEnabled) "Sonidos de mascotas: ACTIVADOS" else "Sonidos de mascotas: DESACTIVADOS") {
+            soundEnabled = !soundEnabled
+            saveSettings()
+            status.text = if (soundEnabled) "Sonidos activados: miau, guau y gruñido." else "Sonidos desactivados."
+            showPage("pets")
+        }, matchWrap())
+        content.addView(actionButton(if (gravityEnabled) "Gravedad: ACTIVADA" else "Gravedad: DESACTIVADA") {
+            gravityEnabled = !gravityEnabled
+            saveSettings()
+            status.text = if (gravityEnabled) "Gravedad activada." else "Gravedad desactivada."
+            showPage("pets")
         }, matchWrap())
         content.addView(TextView(this).apply {
-            text = "La mascota se oculta mientras usas ADO Pets y vuelve a aparecer al salir si la dejaste activada. Mantiene una zona libre en la parte inferior para no estorbar al teclado."
+            text = "Los sonidos vienen apagados al instalar. Si los activas, cada especie tiene su propia voz."
             textSize = 12f
-            setTextColor(0xFFAAA0B8.toInt())
-            setPadding(8, 4, 8, 10)
+            setTextColor(muted)
+            setPadding(dp(8), dp(6), dp(8), dp(10))
         }, matchWrap())
+    }
 
-        addSection(content, "VISITAS POR WI-FI")
+    private fun buildVisitsPage(content: LinearLayout) {
+        addSection(content, "MASCOTAS CERCA DE TI")
+        content.addView(TextView(this).apply {
+            text = "Busca otros dispositivos ADO Pets conectados a la misma red Wi-Fi. Puedes invitar a sus mascotas y jugar juntas."
+            textSize = 13f
+            setTextColor(muted)
+            setPadding(dp(8), dp(4), dp(8), dp(10))
+        }, matchWrap())
         content.addView(actionButton("Buscar mascotas cercanas") { discoverPets() }, matchWrap())
         content.addView(actionButton("Detener búsqueda") {
             discovery?.let { runCatching { nsd?.stopServiceDiscovery(it) } }
             discovery = null
             status.text = "Búsqueda detenida."
         }, matchWrap())
-        content.addView(actionButton("Jugar juntos 🎾") { PetVisitManager.setAction("PLAY"); status.text = "Las mascotas están jugando." }, matchWrap())
-        content.addView(actionButton("Dormir juntos 😴") { PetVisitManager.setAction("SLEEP"); status.text = "Las mascotas están descansando juntas." }, matchWrap())
-        content.addView(actionButton("Saludarse 💕") { PetVisitManager.setAction("GREET"); status.text = "Las mascotas se están saludando." }, matchWrap())
+        addSection(content, "DURANTE UNA VISITA")
+        content.addView(actionButton("Jugar juntos") { PetVisitManager.setAction("PLAY"); status.text = "Las mascotas están jugando." }, matchWrap())
+        content.addView(actionButton("Descansar juntos") { PetVisitManager.setAction("SLEEP"); status.text = "Las mascotas están descansando." }, matchWrap())
+        content.addView(actionButton("Saludarse") { PetVisitManager.setAction("GREET"); status.text = "Las mascotas se están saludando." }, matchWrap())
         content.addView(actionButton("Terminar visita") { PetVisitManager.endVisit(); status.text = "La visita terminó." }, matchWrap())
-        content.addView(TextView(this).apply {
-            text = "Los dos teléfonos deben estar conectados a la misma red Wi-Fi. Las invitaciones se aceptan o rechazan desde la notificación."
-            textSize = 12f
-            setTextColor(0xFFAAA0B8.toInt())
-            gravity = Gravity.CENTER
-            setPadding(12, 12, 12, 12)
-        }, matchWrap())
+        addSection(content, "AMIGAS QUE TE HAN VISITADO")
+        val friends = PetVisitManager.friends(this)
+        if (friends.isEmpty()) {
+            content.addView(TextView(this).apply {
+                text = "Todavía no hay amistades guardadas. Cuando aceptes una visita, la mascota aparecerá aquí."
+                textSize = 13f
+                setTextColor(muted)
+                setPadding(dp(8), dp(8), dp(8), dp(12))
+            }, matchWrap())
+        } else {
+            friends.forEach { friend ->
+                content.addView(TextView(this).apply {
+                    text = "♥  $friend"
+                    textSize = 14f
+                    setTextColor(Color.WHITE)
+                    setPadding(dp(12), dp(12), dp(12), dp(12))
+                    setBackgroundColor(panel)
+                }, matchWrap())
+            }
+        }
+    }
 
+    private fun buildCreditsPage(content: LinearLayout) {
+        addSection(content, "CRÉDITOS")
+        content.addView(TextView(this).apply {
+            text = "ADO Pets"
+            textSize = 27f
+            setTextColor(Color.WHITE)
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            setPadding(0, dp(20), 0, dp(8))
+        }, matchWrap())
+        content.addView(TextView(this).apply {
+            text = "Una pequeña compañía que vive en tu pantalla."
+            textSize = 14f
+            setTextColor(muted)
+            gravity = Gravity.CENTER
+        }, matchWrap())
+        addCredit(content, "Creación y desarrollo", "𐔌Sergio-Dev")
+        addCredit(content, "Concepto y diseño", "ADO Pets")
+        addCredit(content, "Ilustraciones", "Arte original de las mascotas aportado para este proyecto")
+        addCredit(content, "Tecnología", "Android · Kotlin")
+        addCredit(content, "Código fuente", "SergioOficial / Pixel-Studios")
+        content.addView(TextView(this).apply {
+            text = "Gracias por cuidar, visitar y hacer amistad con las mascotas."
+            textSize = 13f
+            setTextColor(purple)
+            gravity = Gravity.CENTER
+            setPadding(dp(8), dp(22), dp(8), dp(16))
+        }, matchWrap())
+    }
+
+    private fun buildSettingsPage(content: LinearLayout) {
+        addSection(content, "AJUSTES DE ADO PETS")
+        content.addView(actionButton(if (sleepScheduleEnabled) "Horario de sueño: 22:00–07:00 ACTIVADO" else "Horario de sueño: DESACTIVADO") {
+            sleepScheduleEnabled = !sleepScheduleEnabled
+            prefs.edit().putBoolean("sleep_schedule_enabled", sleepScheduleEnabled).apply()
+            sendPetAction(if (sleepScheduleEnabled) PetOverlayService.ACTION_REFRESH_SLEEP else PetOverlayService.ACTION_DISABLE_SLEEP)
+            status.text = if (sleepScheduleEnabled) "Horario de sueño activado." else "Horario de sueño desactivado."
+            showPage("settings")
+        }, matchWrap())
+        content.addView(TextView(this).apply {
+            text = "El horario viene activado. Puedes apagarlo cuando quieras."
+            textSize = 12f
+            setTextColor(muted)
+        }, matchWrap())
+        addSection(content, "PERMISOS DEL SISTEMA")
+        content.addView(actionButton("Permitir mostrar sobre otras aplicaciones") { openOverlayPermission() }, matchWrap())
+        content.addView(actionButton("Permitir instalar actualizaciones") { openInstallPermission() }, matchWrap())
+        content.addView(actionButton("Ajustes de notificaciones") { openNotificationSettings() }, matchWrap())
+        content.addView(actionButton("Comprobar permisos") {
+            status.text = "Sobre otras apps: " + if (Settings.canDrawOverlays(this)) "permitido" else "pendiente"
+            if (Build.VERSION.SDK_INT >= 26) status.append(" · Instalar APK: " + if (packageManager.canRequestPackageInstalls()) "permitido" else "pendiente")
+        }, matchWrap())
+        addSection(content, "MASCOTA FLOTANTE")
+        content.addView(actionButton("Activar mascota flotante") { enablePetOverlay() }, matchWrap())
+        content.addView(actionButton("Desactivar mascota flotante") {
+            prefs.edit().putBoolean("overlay_enabled", false).apply()
+            stopService(Intent(this, PetOverlayService::class.java))
+            status.text = "Mascota flotante desactivada."
+        }, matchWrap())
         addSection(content, "ACTUALIZACIONES")
-        content.addView(actionButton("Buscar / descargar e instalar") {
+        content.addView(actionButton("Buscar y descargar actualización") {
             AppUpdater.check(this, status, silentIfCurrent = false)
         }, matchWrap())
+        content.addView(TextView(this).apply {
+            text = "ADO Pets buscará el APK oficial y abrirá el instalador de Android cuando haya una versión nueva."
+            textSize = 12f
+            setTextColor(muted)
+            setPadding(dp(8), dp(5), dp(8), dp(12))
+        }, matchWrap())
+    }
 
-        scroll.addView(content)
-        root.addView(scroll)
-        setContentView(root)
-        PetVisitManager.start(this) { message -> if (::status.isInitialized) status.text = message }
-        AppUpdater.check(this, status)
+    private fun addCredit(parent: LinearLayout, heading: String, detail: String) {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(10), dp(14), dp(10))
+            setBackgroundColor(panel)
+        }
+        card.addView(TextView(this).apply { text = heading; textSize = 12f; setTextColor(purple) })
+        card.addView(TextView(this).apply { text = detail; textSize = 14f; setTextColor(Color.WHITE) })
+        parent.addView(card, matchWrap())
+    }
+
+    private fun requestNotificationPermissionOrPostNotice() {
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 401)
+        } else {
+            postFirstPermissionNotification()
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 401 && grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) postFirstPermissionNotification()
+    }
+
+    private fun postFirstPermissionNotification() {
+        if (prefs.getBoolean("permission_notice_shown", false)) return
+        val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+        val channel = "adopets_permissions"
+        if (Build.VERSION.SDK_INT >= 26) manager.createNotificationChannel(
+            NotificationChannel(channel, "Configuración de ADO Pets", NotificationManager.IMPORTANCE_DEFAULT)
+        )
+        fun pending(intent: Intent, code: Int) = PendingIntent.getActivity(
+            this, code, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val overlayIntent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
+        val installIntent = if (Build.VERSION.SDK_INT >= 26)
+            Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
+        else Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
+        val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, channel) else Notification.Builder(this)
+        val notification = builder
+            .setSmallIcon(android.R.drawable.ic_menu_info_details)
+            .setContentTitle("Termina de configurar ADO Pets")
+            .setContentText("Activa los permisos para mostrar tu mascota e instalar sus actualizaciones.")
+            .setAutoCancel(true)
+            .addAction(android.R.drawable.ic_menu_view, "Ver sobre otras apps", pending(overlayIntent, 402))
+            .addAction(android.R.drawable.stat_sys_download_done, "Instalar APK", pending(installIntent, 403))
+            .build()
+        manager.notify(404, notification)
+        prefs.edit().putBoolean("permission_notice_shown", true).apply()
+    }
+
+    private fun handlePermissionIntent(intent: Intent?) {
+        when (intent?.getStringExtra("open_permission")) {
+            "overlay" -> openOverlayPermission()
+            "install" -> openInstallPermission()
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handlePermissionIntent(intent)
+    }
+
+    private fun openOverlayPermission() {
+        if (Settings.canDrawOverlays(this)) {
+            status.text = "El permiso para mostrar sobre otras aplicaciones ya está activado."
+            return
+        }
+        pendingOverlayPermission = true
+        startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+    }
+
+    private fun openInstallPermission() {
+        if (Build.VERSION.SDK_INT >= 26 && packageManager.canRequestPackageInstalls()) {
+            status.text = "El permiso para instalar actualizaciones ya está activado."
+            return
+        }
+        if (Build.VERSION.SDK_INT >= 26) {
+            startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
+        } else {
+            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+        }
+    }
+
+    private fun openNotificationSettings() {
+        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+        runCatching { startActivity(intent) }.onFailure {
+            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+        }
     }
 
     override fun onResume() {
         super.onResume()
         prefs.edit().putBoolean("app_foreground", true).apply()
+        if (pendingOverlayPermission && Settings.canDrawOverlays(this)) {
+            pendingOverlayPermission = false
+            prefs.edit().putBoolean("overlay_enabled", true).apply()
+            status.text = "Permiso concedido. La mascota aparecerá al salir de ADO Pets."
+        }
         if (prefs.getBoolean("overlay_enabled", false) && Settings.canDrawOverlays(this)) {
-            val intent = Intent(this, PetOverlayService::class.java).setAction(PetOverlayService.ACTION_HIDE_OVERLAY)
-            if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(intent) else startService(intent)
+            val serviceIntent = Intent(this, PetOverlayService::class.java).setAction(PetOverlayService.ACTION_HIDE_OVERLAY)
+            if (Build.VERSION.SDK_INT >= 26) startForegroundService(serviceIntent) else startService(serviceIntent)
         } else {
             stopService(Intent(this, PetOverlayService::class.java))
         }
@@ -228,30 +460,37 @@ class MainActivity : Activity() {
         super.onPause()
         prefs.edit().putBoolean("app_foreground", false).apply()
         if (prefs.getBoolean("overlay_enabled", false) && Settings.canDrawOverlays(this)) {
-            val intent = Intent(this, PetOverlayService::class.java).setAction(PetOverlayService.ACTION_SHOW_OVERLAY)
-            if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(intent) else startService(intent)
+            val serviceIntent = Intent(this, PetOverlayService::class.java).setAction(PetOverlayService.ACTION_SHOW_OVERLAY)
+            if (Build.VERSION.SDK_INT >= 26) startForegroundService(serviceIntent) else startService(serviceIntent)
         }
     }
 
     private fun choosePet(type: String) {
         selectedPet = type
-        preview.petType = type
         saveSettings()
-        status.text = "Mascota seleccionada: " + mapOf("cat" to "Gatito", "dog" to "Perrito", "dragon" to "Dragoncito")[type].orEmpty()
+        status.text = "Mascota seleccionada: " + mapOf("cat" to "Gatito", "dog" to "Perrito", "dragon" to "Dragón")[type].orEmpty()
+        showPage("pets")
+    }
+
+    private fun defaultPetName() = when (selectedPet) {
+        "dog" -> "Toby"
+        "dragon" -> "Draco"
+        else -> "Michi"
     }
 
     private fun care(kind: String) {
         if (!prefs.getBoolean("overlay_enabled", false)) {
-            status.text = "Activa primero la mascota flotante para atenderla."
+            status.text = "Activa primero la mascota flotante."
             return
         }
-        val intent = Intent(this, PetOverlayService::class.java).setAction(PetOverlayService.ACTION_CARE).putExtra("care", kind)
-        runCatching { if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(intent) else startService(intent) }
+        val serviceIntent = Intent(this, PetOverlayService::class.java)
+            .setAction(PetOverlayService.ACTION_CARE).putExtra("care", kind)
+        runCatching { if (Build.VERSION.SDK_INT >= 26) startForegroundService(serviceIntent) else startService(serviceIntent) }
         status.text = when (kind) {
             "food" -> "Le has dado comida."
             "water" -> "Le has dado agua."
             "play" -> "¡Hora de jugar!"
-            "groom" -> "Tu mascota está limpia y arreglada."
+            "groom" -> "Tu mascota está aseándose."
             else -> "Tu mascota recibió una caricia."
         }
     }
@@ -261,25 +500,30 @@ class MainActivity : Activity() {
             status.text = "Activa primero la mascota flotante."
             return
         }
-        val intent = Intent(this, PetOverlayService::class.java).setAction(action)
-        if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(intent) else startService(intent)
+        val serviceIntent = Intent(this, PetOverlayService::class.java).setAction(action)
+        if (Build.VERSION.SDK_INT >= 26) startForegroundService(serviceIntent) else startService(serviceIntent)
     }
 
     private fun saveSettings() {
         prefs.edit().putString("pet", selectedPet)
             .putInt("size", selectedSize).putInt("speed", selectedSpeed)
-            .putBoolean("sound_enabled", soundEnabled).putBoolean("gravity_enabled", gravityEnabled).apply()
+            .putBoolean("sound_enabled", soundEnabled)
+            .putBoolean("gravity_enabled", gravityEnabled).apply()
+        preview?.petType = selectedPet
+        preview?.speed = selectedSpeed
     }
 
     private fun enablePetOverlay() {
         if (!Settings.canDrawOverlays(this)) {
-            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
-            status.text = "Autoriza ADO Pets y vuelve a pulsar el botón."
+            openOverlayPermission()
+            status.text = "Autoriza ADO Pets; al volver se activará automáticamente."
             return
         }
         saveSettings()
         prefs.edit().putBoolean("overlay_enabled", true).apply()
-        status.text = "¡Tu mascota aparecerá al salir de ADO Pets!"
+        val serviceIntent = Intent(this, PetOverlayService::class.java).setAction(PetOverlayService.ACTION_HIDE_OVERLAY)
+        if (Build.VERSION.SDK_INT >= 26) startForegroundService(serviceIntent) else startService(serviceIntent)
+        status.text = "¡Mascota flotante activada! Aparecerá al salir de la aplicación."
     }
 
     private fun discoverPets() {
@@ -288,10 +532,10 @@ class MainActivity : Activity() {
             runOnUiThread {
                 android.app.AlertDialog.Builder(this)
                     .setTitle("¡Mascota encontrada!")
-                    .setMessage(device.name + " está cerca. ¿Quieres invitarla a tu pantalla para jugar?")
+                    .setMessage(device.name + " tiene una mascota (" + device.pet + "). ¿Quieres invitarla?")
                     .setPositiveButton("Enviar invitación") { _, _ ->
                         PetVisitManager.invite(device)
-                        status.text = "Invitación enviada a " + device.name + ". Esperando respuesta…"
+                        status.text = "Invitación enviada. Esperando respuesta…"
                     }
                     .setNegativeButton("Ahora no", null)
                     .show()
@@ -299,26 +543,34 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun addSection(parent: LinearLayout, text: String) {
+    private fun addSection(parent: LinearLayout, title: String) {
         parent.addView(TextView(this).apply {
-            this.text = text
+            text = title
             textSize = 12f
+            typeface = Typeface.DEFAULT_BOLD
             setTextColor(purple)
-            setPadding(4, 18, 4, 8)
+            setPadding(dp(4), dp(15), dp(4), dp(7))
         }, matchWrap())
     }
-    private fun choiceButton(label: String, type: String, action: () -> Unit) =
-        actionButton(label, action).apply { setTextColor(if (selectedPet == type) Color.WHITE else 0xFFD8CDE5.toInt()) }
-    private fun actionButton(label: String, action: () -> Unit) = Button(this).apply {
+
+    private fun horizontalRow() = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER
+    }
+
+    private fun actionButton(label: String, description: String = label, action: () -> Unit) = Button(this).apply {
         text = label
+        contentDescription = description
         textSize = 12f
         isAllCaps = false
         setTextColor(Color.WHITE)
         setBackgroundColor(panel)
+        setPadding(dp(5), dp(4), dp(5), dp(4))
         setOnClickListener { action() }
     }
-    private fun weighted() = LinearLayout.LayoutParams(0, dp(52), 1f).apply { setMargins(3, 3, 3, 3) }
-    private fun matchWrap() = LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 3, 0, 3) }
+
+    private fun weighted() = LinearLayout.LayoutParams(0, dp(48), 1f).apply { setMargins(dp(2), dp(2), dp(2), dp(2)) }
+    private fun matchWrap() = LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, dp(3), 0, dp(3)) }
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     override fun onDestroy() {

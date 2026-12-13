@@ -16,8 +16,9 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
-import android.media.AudioManager
-import android.media.ToneGenerator
+import android.media.AudioAttributes
+import android.media.AudioFormat
+import android.media.AudioTrack
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -26,6 +27,8 @@ import android.widget.FrameLayout
 import android.widget.TextView
 import kotlin.math.abs
 import kotlin.math.hypot
+import kotlin.math.sin
+import kotlin.math.PI
 import kotlin.random.Random
 import java.time.Duration
 import java.time.LocalDate
@@ -51,6 +54,7 @@ class PetOverlayService : Service() {
     private var bubbleVisible = false
     private var requestIndex = 0
     private var currentRequest = 0
+    private var activeRequest = PetRequest("¿Jugamos un rato?", "¡Qué bien lo pasamos!", "play")
     private var visitReceiverRegistered = false
     private var petMood = "idle"
     private var overlayWidth = 0
@@ -65,7 +69,7 @@ class PetOverlayService : Service() {
     private var lastTouchAt = 0L
     private var verticalVelocity = 0f
     private var grounded = false
-    private var sound: ToneGenerator? = null
+    private var voiceTrack: AudioTrack? = null
     private var lastLandingSoundAt = 0L
     private var climbUntil = 0L
     private var flightUntil = 0L
@@ -73,15 +77,34 @@ class PetOverlayService : Service() {
     private var overlayHidden = false
 
     private data class PetRequest(val text: String, val completed: String, val mood: String)
-    private val requests = listOf(
-        PetRequest("Tengo hambre… ¿me das comida? 🍓", "¡Qué rico! Pancita feliz 💗", "idle"),
-        PetRequest("¿Jugamos un ratito? 🎾", "¡Yupi! ¡Ganaste tú esta vez! ✨", "play"),
-        PetRequest("Necesito una caricia 🥺", "Prrrr… ¡me encanta! 💞", "idle"),
-        PetRequest("Tengo sueñito… ¿dormimos? 😴", "Zzz… dulces sueños 💤", "sleep"),
-        PetRequest("¡Quiero enseñarte un truco! ⭐", "¡Ta-dá! ¡Lo conseguí! 🌟", "play"),
-        PetRequest("¿Te quedas conmigo un ratito? 💕", "Me haces muy feliz 🥰", "idle"),
-        PetRequest("¡Vamos a pasear por la pantalla! 🐾", "¡Qué paseo tan divertido! 🌈", "walk")
-    )
+
+    private fun requestForMoment(): PetRequest {
+        val pet = getSharedPreferences("adopets_settings", MODE_PRIVATE).getString("pet", "cat") ?: "cat"
+        val hour = LocalTime.now().hour
+        return when {
+            energy < 25 -> when (pet) {
+                "dog" -> PetRequest("Estoy cansadito… ¿descansamos?", "Me quedaré dormido un ratito.", "sleep")
+                "dragon" -> PetRequest("Mis alas necesitan descansar.", "A recargar energía.", "sleep")
+                else -> PetRequest("Tengo sueñito…", "Miau… a dormir.", "sleep")
+            }
+            hour in 6..10 -> when (pet) {
+                "dog" -> PetRequest("¡Buenos días! ¿Salimos?", "¡Guau! ¡Qué buen día!", "walk")
+                "dragon" -> PetRequest("El cielo está perfecto para volar.", "¡A volar!", "walk")
+                else -> PetRequest("¡Buenos días! ¿Me acaricias?", "Miaaau… buenos días.", "idle")
+            }
+            hour in 12..15 -> PetRequest("¿Hacemos una pausa para jugar?", "¡Eso me ha gustado!", "play")
+            hour >= 21 || hour < 6 -> when (pet) {
+                "dog" -> PetRequest("Ya es tarde… me entra sueño.", "Buenas noches.", "sleep")
+                "dragon" -> PetRequest("Voy a plegar mis alas y descansar.", "Hasta mañana.", "sleep")
+                else -> PetRequest("Es hora de acurrucarme.", "Dulces sueños.", "sleep")
+            }
+            else -> when (pet) {
+                "dog" -> PetRequest("¿Me lanzas algo para buscar?", "¡Lo encontré! ¡Guau!", "play")
+                "dragon" -> PetRequest("¿Quieres verme dar una vuelta por el aire?", "¡Mira cómo vuelo!", "play")
+                else -> PetRequest("¿Me das un mimo?", "Mrr… así está mejor.", "idle")
+            }
+        }
+    }
 
     private val thinkLoop = object : Runnable {
         override fun run() {
@@ -159,7 +182,7 @@ class PetOverlayService : Service() {
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(visitReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
         else @Suppress("DEPRECATION") registerReceiver(visitReceiver, filter)
         visitReceiverRegistered = true
-        sound = runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, 38) }.getOrNull()
+        voiceTrack = null
         overlayHidden = getSharedPreferences("adopets_settings", MODE_PRIVATE).getBoolean("app_foreground", false)
         if (!overlayHidden) showPet()
         handler.postDelayed(thinkLoop, 90_000L)
@@ -216,7 +239,7 @@ class PetOverlayService : Service() {
         moving = false
         energy = (energy + 28).coerceAtMost(100)
         sleepUntil = 0L
-        playSound(ToneGenerator.TONE_PROP_ACK, 120)
+        playSound(0, 120)
         chooseDestination()
         nextDecisionAt = android.os.SystemClock.uptimeMillis() + 5_000L
     }
@@ -240,8 +263,9 @@ class PetOverlayService : Service() {
         val speed = prefs.getInt("speed", 1).coerceIn(0, 2)
         val density = resources.displayMetrics.density
         val dimension = (listOf(88, 116, 148)[size] * density).toInt()
-        val bubbleHeight = (58 * density).toInt()
-        overlayWidth = dimension
+        val bubbleHeight = (48 * density).toInt()
+        val bubbleWidth = maxOf(dimension, (listOf(148, 164, 180)[size] * density).toInt())
+        overlayWidth = bubbleWidth
         overlayHeight = dimension + bubbleHeight
 
         val container = FrameLayout(this)
@@ -253,12 +277,13 @@ class PetOverlayService : Service() {
         }
         val thought = TextView(this).apply {
             text = "¡Hola! Toca aquí para atenderme 💭"
-            textSize = 12f
+            textSize = listOf(10f, 11f, 12f)[size]
+            maxWidth = bubbleWidth - (8 * density).toInt()
             setTextColor(Color.rgb(54, 39, 67))
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             gravity = Gravity.CENTER
             maxLines = 2
-            setPadding((11 * density).toInt(), (7 * density).toInt(), (11 * density).toInt(), (7 * density).toInt())
+            setPadding((8 * density).toInt(), (5 * density).toInt(), (8 * density).toInt(), (5 * density).toInt())
             background = GradientDrawable().apply {
                 setColor(Color.WHITE)
                 cornerRadius = 18 * density
@@ -292,13 +317,14 @@ class PetOverlayService : Service() {
     }
 
     private fun showThought() {
-        currentRequest = requestIndex++ % requests.size
-        bubble?.text = "💭 " + requests[currentRequest].text + "\nTócame para cumplirlo"
+        currentRequest = requestIndex++
+        activeRequest = requestForMoment()
+        bubble?.text = activeRequest.text + "\nTócame si quieres"
         showBubbleFor(10_000L)
     }
 
     private fun fulfilRequest() {
-        val request = requests[currentRequest]
+        val request = activeRequest
         when (request.mood) {
             "sleep" -> startSleeping(25_000L)
             "walk" -> { petMood = "walk"; chooseDestination() }
@@ -417,7 +443,8 @@ class PetOverlayService : Service() {
             val safeTop = (resources.displayMetrics.heightPixels * .06f).toInt()
             params.y = (params.y + dy / distance * step).toInt().coerceIn(safeTop, safeFloor())
         }
-        petView?.facing = if (dx < 0f) -1f else 1f
+        if (abs(dx) > 1f) petView?.facing = if (dx < 0f) -1f else 1f
+        petView?.motionVertical = abs(dy) > abs(dx) * 1.15f
         val depthRange = (resources.displayMetrics.heightPixels - overlayHeight).coerceAtLeast(1).toFloat()
         petView?.depth = .80f + .30f * (params.y / depthRange).coerceIn(0f, 1f)
         windowManager?.updateViewLayout(view, params)
@@ -457,7 +484,7 @@ class PetOverlayService : Service() {
             if (wasAirborne) {
                 val now = android.os.SystemClock.uptimeMillis()
                 if (now - lastLandingSoundAt > 1_000L) {
-                    playSound(ToneGenerator.TONE_PROP_ACK, 75)
+                    playSound(0, 75)
                     lastLandingSoundAt = now
                 }
             }
@@ -480,19 +507,67 @@ class PetOverlayService : Service() {
         petView?.mood = "jump"
         verticalVelocity = -strength * resources.displayMetrics.density
         grounded = false
-        playSound(ToneGenerator.TONE_PROP_BEEP, 95)
+        playSound(0, 95)
     }
 
+    @Suppress("UNUSED_PARAMETER")
     private fun playSound(tone: Int, duration: Int = 120) {
         val prefs = getSharedPreferences("adopets_settings", MODE_PRIVATE)
-        if (petMood == "sleep" || !prefs.getBoolean("sound_enabled", true)) return
+        if (petMood == "sleep" || !prefs.getBoolean("sound_enabled", false)) return
         val pet = prefs.getString("pet", "cat") ?: "cat"
-        val speciesTone = when (pet) {
-            "dragon" -> ToneGenerator.TONE_PROP_BEEP2
-            "dog" -> ToneGenerator.TONE_PROP_PROMPT
-            else -> ToneGenerator.TONE_PROP_BEEP
+        val sampleRate = 22_050
+        val durationMs = when (pet) { "dog" -> 470; "dragon" -> 980; else -> 690 }
+        val samples = ShortArray(sampleRate * durationMs / 1_000)
+        var phase = 0.0
+        for (i in samples.indices) {
+            val t = i.toFloat() / sampleRate
+            val progress = t / (durationMs / 1_000f)
+            val frequency = when (pet) {
+                "dog" -> 145f + 22f * sin(2.0 * PI * 7.0 * t).toFloat()
+                "dragon" -> 76f + 15f * sin(2.0 * PI * 3.4 * t).toFloat()
+                else -> 690f - 270f * progress + 24f * sin(2.0 * PI * 4.5 * t).toFloat()
+            }
+            phase += 2.0 * PI * frequency / sampleRate
+            val base = sin(phase)
+            val harmonic = when (pet) {
+                "dog" -> 0.55 * sin(phase * 2.1) + 0.22 * sin(phase * 3.2)
+                "dragon" -> 0.62 * sin(phase * 1.48) + 0.35 * sin(phase * 2.03)
+                else -> 0.32 * sin(phase * 2.0) + 0.12 * sin(phase * 3.0)
+            }
+            val envelope = when (pet) {
+                "dog" -> {
+                    val pulse = (t * 1_000f) % 300f
+                    if (pulse < 125f) (pulse / 28f).coerceAtMost(1f) * (1f - pulse / 150f) else 0f
+                }
+                "dragon" -> (0.72f + 0.20f * sin(2.0 * PI * 5.0 * t).toFloat()).coerceIn(0f, 1f)
+                else -> (minOf(1f, t / .055f) * minOf(1f, (durationMs / 1_000f - t) / .17f)).coerceAtLeast(0f)
+            }
+            val amplitude = (base + harmonic) * envelope * if (pet == "dragon") .42 else .58
+            samples[i] = (amplitude * 9_000).toInt().coerceIn(-32_000, 32_000).toShort()
         }
-        runCatching { sound?.startTone(if (tone == ToneGenerator.TONE_PROP_PROMPT) speciesTone else tone, duration) }
+        runCatching {
+            voiceTrack?.let { it.stop(); it.release() }
+            val track = AudioTrack.Builder()
+                .setAudioAttributes(AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+                .setAudioFormat(AudioFormat.Builder()
+                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                    .setSampleRate(sampleRate)
+                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
+                .setBufferSizeInBytes(samples.size * 2)
+                .setTransferMode(AudioTrack.MODE_STATIC)
+                .build()
+            track.write(samples, 0, samples.size, AudioTrack.WRITE_BLOCKING)
+            voiceTrack = track
+            track.play()
+            handler.postDelayed({
+                if (voiceTrack === track) {
+                    runCatching { track.stop(); track.release() }
+                    voiceTrack = null
+                }
+            }, durationMs + 180L)
+        }
     }
 
     private fun handleCare(kind: String) {
@@ -506,7 +581,7 @@ class PetOverlayService : Service() {
         }
         petView?.mood = petMood
         showBubbleFor(3_500L)
-        playSound(ToneGenerator.TONE_PROP_BEEP, 100)
+        playSound(0, 100)
         nextDecisionAt = android.os.SystemClock.uptimeMillis() + 4_000L
     }
 
@@ -553,7 +628,7 @@ class PetOverlayService : Service() {
                 MotionEvent.ACTION_UP -> {
                     if (!dragged) {
                         lastTouchAt = android.os.SystemClock.uptimeMillis()
-                        if (petMood != "sleep") playSound(ToneGenerator.TONE_PROP_BEEP, 100)
+                        if (petMood != "sleep") playSound(0, 100)
                         energy = (energy + 4).coerceAtMost(100)
                         moving = false
                         petMood = "happy"
@@ -573,8 +648,8 @@ class PetOverlayService : Service() {
         handler.removeCallbacksAndMessages(null)
         if (visitReceiverRegistered) runCatching { unregisterReceiver(visitReceiver) }
         root?.let { runCatching { windowManager?.removeView(it) } }
-        runCatching { sound?.release() }
-        sound = null
+        runCatching { voiceTrack?.stop(); voiceTrack?.release() }
+        voiceTrack = null
         root = null
         petView = null
         bubble = null

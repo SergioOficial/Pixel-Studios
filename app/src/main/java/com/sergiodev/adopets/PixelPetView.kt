@@ -13,8 +13,8 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * Usa las poses originales tal como fueron dibujadas.
- * Las secuencias cortas avanzan una sola vez y conservan su pose final.
+ * Reproduce las poses originales. Las animaciones de acción son finitas;
+ * las de desplazamiento usan únicamente láminas de movimiento.
  */
 class PixelPetView(context: Context) : View(context) {
     var petType: String = "cat"
@@ -27,6 +27,8 @@ class PixelPetView(context: Context) : View(context) {
         set(value) { field = if (value < 0f) -1f else 1f; invalidate() }
     var depth: Float = 1f
         set(value) { field = value.coerceIn(.78f, 1.12f); invalidate() }
+    var motionVertical: Boolean = false
+        set(value) { if (field != value) { field = value; stateFrame = 0; invalidate() } }
 
     private val paint = Paint().apply {
         isAntiAlias = false
@@ -66,17 +68,15 @@ class PixelPetView(context: Context) : View(context) {
         drawFrame(canvas, bitmap, frameRect(bitmap, index, count), unit)
     }
 
-    private fun looping(canvas: Canvas, name: String, count: Int, divisor: Int, unit: Float, reverse: Boolean = false) {
+    private fun looping(canvas: Canvas, name: String, count: Int, divisor: Int, unit: Float) {
         val bitmap = image(name)
-        var index = (stateFrame / divisor) % count
-        if (reverse) index = count - 1 - index
+        val index = (stateFrame / divisor) % count
         drawFrame(canvas, bitmap, frameRect(bitmap, index, count), unit)
     }
 
-    private fun once(canvas: Canvas, name: String, count: Int, divisor: Int, unit: Float, reverse: Boolean = false) {
+    private fun once(canvas: Canvas, name: String, count: Int, divisor: Int, unit: Float) {
         val bitmap = image(name)
-        var index = (stateFrame / divisor).coerceAtMost(count - 1)
-        if (reverse) index = count - 1 - index
+        val index = (stateFrame / divisor).coerceAtMost(count - 1)
         drawFrame(canvas, bitmap, frameRect(bitmap, index, count), unit)
     }
 
@@ -88,13 +88,14 @@ class PixelPetView(context: Context) : View(context) {
         val bob = when (mood) {
             "sleep" -> sin(frame / 19f) * .035f * unit
             "jump" -> abs(sin(stateFrame / 8f)) * .30f * unit
-            "play" -> abs(sin(frame / 4f)) * .22f * unit
-            "fly" -> sin(frame / 4f) * .42f * unit
-            "walk" -> abs(sin(frame / 4f)) * .12f * unit
-            "run" -> abs(sin(frame / 2.8f)) * .24f * unit
-            else -> sin(frame / 23f) * .035f * unit
+            "play" -> abs(sin(frame / 4f)) * .16f * unit
+            "fly" -> sin(frame / 4f) * .34f * unit
+            "walk" -> abs(sin(frame / 4f)) * .10f * unit
+            "run" -> abs(sin(frame / 2.8f)) * .20f * unit
+            else -> sin(frame / 23f) * .025f * unit
         }
         canvas.save()
+        // Las láminas laterales del dragón ya tienen la cabeza orientada correctamente.
         val horizontalScale = if (petType == "dragon") depth else facing * depth
         canvas.scale(horizontalScale, depth, width / 2f, height / 2f)
         canvas.translate((width - 18f * unit) / 2f, (height - 18f * unit) / 2f + bob)
@@ -104,7 +105,7 @@ class PixelPetView(context: Context) : View(context) {
             else -> drawCat(canvas, unit)
         }
         canvas.restore()
-        postInvalidateDelayed(when (speed) { 0 -> 90L; 2 -> 30L; else -> 48L })
+        postInvalidateDelayed(when (speed) { 0 -> 72L; 2 -> 28L; else -> 42L })
     }
 
     private fun drawCat(canvas: Canvas, unit: Float) {
@@ -116,17 +117,12 @@ class PixelPetView(context: Context) : View(context) {
             }
             "rest" -> still(canvas, "cat/acostado-modo-relajarse-en-espera.png", unit)
             "wake" -> still(canvas, "cat/gato-acostado.png", unit)
-            "walk", "run" -> {
-                // No hay una lámina de pasos del gato: se conserva su pose de pie
-                // y el desplazamiento real lo realiza el servicio, sin fingir una caída.
-                still(canvas, "cat/gato-parado-mirando-alfrente-1.png", unit)
-            }
+            "walk", "run" -> still(canvas, "cat/gato-parado-mirando-alfrente-1.png", unit)
             "play" -> {
                 if (stateFrame < 16) once(canvas, "cat/gato-saltando-y-callendo.png", 2, 8, unit)
                 else still(canvas, "cat/gato-parado-mirando-alfrente-1.png", unit)
             }
             else -> {
-                // La segunda imagen es un parpadeo ocasional, no un ciclo constante.
                 val blink = frame % 190 in 0..5
                 still(canvas, if (blink) "cat/gato-parado-mirando-alfrente-2.png"
                     else "cat/gato-parado-mirando-alfrente-1.png", unit)
@@ -135,34 +131,46 @@ class PixelPetView(context: Context) : View(context) {
     }
 
     private fun drawDog(canvas: Canvas, unit: Float) {
+        val traditionalSit = "dog/perro1-quieto-sentado-tradicional.png"
         when (mood) {
-            "walk" -> looping(canvas, "dog/perro1-corriendo-lateral.png", 4, 9, unit)
+            "walk" -> {
+                // Vista trasera para avanzar hacia arriba/abajo; lateral para desplazamiento horizontal.
+                if (motionVertical) looping(canvas, "dog/perro1-vista-trasera-caminando.png", 4, 8, unit)
+                else looping(canvas, "dog/perro1-corriendo-lateral.png", 4, 8, unit)
+            }
             "run" -> looping(canvas, "dog/perro1-corriendo-lateral.png", 4, 5, unit)
             "play" -> {
-                if (stateFrame < 28) once(canvas, "dog/perro1-corriendo-lateral.png", 4, 6, unit)
-                else still(canvas, "dog/perro1-quieto-sentado.png", unit)
+                if (stateFrame < 24) once(canvas, "dog/perro1-corriendo-lateral.png", 4, 6, unit)
+                else still(canvas, traditionalSit, unit)
             }
-            "jump" -> once(canvas, "dog/perro1-corriendo-lateral.png", 4, 7, unit)
-            "sleep", "rest" -> still(canvas, "dog/perro1-quieto-sentado-tradicional.png", unit)
-            "groom" -> still(canvas, "dog/perro1-frontal-sentado.png", unit, 1, 3)
-            else -> still(canvas, "dog/perro1-quieto-sentado.png", unit)
+            "jump" -> once(canvas, "dog/perro1-corriendo-lateral.png", 4, 6, unit)
+            "sleep", "rest", "groom", "wake" -> still(canvas, traditionalSit, unit)
+            // Una sola pose estable: no alternar entre el sentado frontal y el sentado tradicional.
+            else -> still(canvas, traditionalSit, unit)
         }
     }
 
     private fun drawDragon(canvas: Canvas, unit: Float) {
         when (mood) {
-            "walk", "run", "fly" -> looping(
-                canvas,
-                if (facing < 0f) "dragon/dragon-lateral-izquierda.png" else "dragon/dragon-lateral-derecha.png",
-                4, when (mood) { "fly" -> 5; "run" -> 5; else -> 9 }, unit
-            )
+            "walk", "run", "fly" -> {
+                val directionalSheet = if (facing < 0f) {
+                    "dragon/dragon-vuela-hacia-izquierda.png"
+                } else {
+                    "dragon/dragon-vuela-hacia-derecha.png"
+                }
+                looping(canvas, directionalSheet, 4, when (mood) {
+                    "fly" -> 5
+                    "run" -> 5
+                    else -> 8
+                }, unit)
+            }
             "jump" -> once(canvas, "dragon/dragon-frontal-animaciones.png", 3, 9, unit)
             "play" -> {
-                if (stateFrame < 28) once(canvas, "dragon/dragon-lateral-derecha.png", 4, 7, unit)
+                if (stateFrame < 28) once(canvas, "dragon/dragon-vuela-hacia-derecha.png", 4, 7, unit)
                 else still(canvas, "dragon/dragon-frontal-animaciones.png", unit, 0, 3)
             }
             "sleep", "rest" -> still(canvas, "dragon/dragon-frontal-animaciones.png", unit, 1, 3)
-            "groom" -> still(canvas, "dragon/dragon-lateral-izquierda.png", unit, 1, 4)
+            "groom" -> still(canvas, "dragon/dragon-espalda-animaciones.png", unit, 0, 3)
             else -> still(canvas, "dragon/dragon-frontal-animaciones.png", unit, 0, 3)
         }
     }
