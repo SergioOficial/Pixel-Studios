@@ -78,11 +78,11 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'release:')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.20.4
+          tag_name: v0.20.5
           target_commitish: ${{ github.sha }}
-          name: ADO Pets 0.20.4
+          name: ADO Pets 0.20.5
           body: |
-            ## ADO Pets 0.20.4 — Dragones neón y hámster mejorado
+            ## ADO Pets 0.20.5 — Actualización compatible desde la app
 
             - Dos aspectos nuevos del dragón: neón rojo y neón azul, con cada PNG separado y animaciones de vuelo, subida, picada, aterrizaje y estornudo.
             - Neón rojo desbloqueable con misiones diarias; neón azul exclusivo del evento.
@@ -90,7 +90,7 @@ jobs:
             - Al pedir semillas de girasol o galletas, tocarlo reproduce la animación de comida.
             - Progreso de misiones diarias y recompensas persistentes.
 
-            APK Android firmado incluido. La etiqueta v0.20.4 se crea automáticamente por GitHub Actions.
+            APK Android firmado incluido. La etiqueta v0.20.5 se crea automáticamente por GitHub Actions. El actualizador integrado detecta este lanzamiento estable y ofrece descargar el APK firmado.
           draft: false
           prerelease: false
           make_latest: true
