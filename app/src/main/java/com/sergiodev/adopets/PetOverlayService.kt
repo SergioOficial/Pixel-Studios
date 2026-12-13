@@ -68,6 +68,8 @@ class PetOverlayService : Service() {
     private var sound: ToneGenerator? = null
     private var lastLandingSoundAt = 0L
     private var climbUntil = 0L
+    private var flightUntil = 0L
+    private var jumpFloorY = 0
     private var overlayHidden = false
 
     private data class PetRequest(val text: String, val completed: String, val mood: String)
@@ -91,13 +93,22 @@ class PetOverlayService : Service() {
     private val brainLoop = object : Runnable {
         override fun run() {
             val now = android.os.SystemClock.uptimeMillis()
+            if (petMood == "fly" && now >= flightUntil) {
+                petMood = "land"
+                petView?.mood = "land"
+                nextDecisionAt = now + 1_500L
+                targetY = safeFloor().toFloat()
+                targetX = (root?.layoutParams as? WindowManager.LayoutParams)?.x?.toFloat() ?: targetX
+                moving = true
+            }
+            if (petMood == "fly" && !moving && now < flightUntil) chooseFlightDestination()
             if (petMood == "sleep") {
                 if ((scheduledSleep && !isSleepScheduleEnabled()) || now >= sleepUntil) {
                     wakePet()
                 }
             } else if (isSleepScheduleEnabled() && isInsideSleepWindow()) {
                 if (!bubbleVisible) startScheduledSleep()
-            } else if (!bubbleVisible && now >= nextDecisionAt) {
+            } else if (!bubbleVisible && now >= nextDecisionAt && petMood != "land") {
                 makeAutonomousDecision(now)
             }
             if (moving && petMood != "sleep" && !bubbleVisible) moveTowardTarget()
@@ -305,6 +316,14 @@ class PetOverlayService : Service() {
         energy = (energy - Random.nextInt(1, 4)).coerceAtLeast(0)
         when {
             energy <= 18 -> startSleeping(Random.nextLong(28_000L, 46_000L))
+            petTypeIsDragon() && Random.nextInt(100) < 48 -> {
+                petMood = "fly"
+                petView?.mood = "fly"
+                energy = (energy - 12).coerceAtLeast(0)
+                flightUntil = now + Random.nextLong(5_000L, 9_000L)
+                chooseFlightDestination()
+                nextDecisionAt = flightUntil
+            }
             Random.nextInt(100) < 22 -> {
                 petMood = "groom"
                 moving = false
@@ -339,6 +358,19 @@ class PetOverlayService : Service() {
         nextDecisionAt = sleepUntil
     }
 
+    private fun petTypeIsDragon(): Boolean =
+        (getSharedPreferences("adopets_settings", MODE_PRIVATE).getString("pet", "cat") ?: "cat") == "dragon"
+
+    private fun chooseFlightDestination() {
+        root ?: return
+        val maxX = (resources.displayMetrics.widthPixels - overlayWidth).coerceAtLeast(0)
+        targetX = Random.nextInt(0, maxX + 1).toFloat()
+        val top = (resources.displayMetrics.heightPixels * .07f).toInt()
+        val bottom = (resources.displayMetrics.heightPixels * .48f).toInt().coerceAtMost(safeFloor())
+        targetY = Random.nextInt(top.coerceAtMost(bottom), bottom + 1).toFloat()
+        moving = true
+    }
+
     private fun safeBottom(): Int = (240 * resources.displayMetrics.density).toInt()
 
     private fun safeFloor(): Int =
@@ -351,8 +383,8 @@ class PetOverlayService : Service() {
         targetY = if (getSharedPreferences("adopets_settings", MODE_PRIVATE).getBoolean("gravity_enabled", false)) {
             safeFloor().toFloat()
         } else {
-            val top = (resources.displayMetrics.heightPixels * .10f).toInt()
-            val bottom = (resources.displayMetrics.heightPixels * .38f).toInt().coerceAtMost(safeFloor())
+            val top = (resources.displayMetrics.heightPixels * .08f).toInt()
+            val bottom = (resources.displayMetrics.heightPixels * .78f).toInt().coerceAtMost(safeFloor())
             Random.nextInt(top.coerceAtMost(bottom), bottom + 1).toFloat()
         }
         moving = true
@@ -366,6 +398,7 @@ class PetOverlayService : Service() {
         val distance = hypot(dx, dy)
         if (distance < 7f) {
             moving = false
+            if (petMood == "land") grounded = true
             petMood = "idle"
             petView?.mood = "idle"
             return
@@ -378,22 +411,30 @@ class PetOverlayService : Service() {
         } * density
         val step = baseSpeed.coerceAtMost(distance)
         params.x = (params.x + dx / distance * step).toInt().coerceIn(0, (resources.displayMetrics.widthPixels - overlayWidth).coerceAtLeast(0))
-        if (!getSharedPreferences("adopets_settings", MODE_PRIVATE).getBoolean("gravity_enabled", false)) {
-            val safeTop = (resources.displayMetrics.heightPixels * .08f).toInt()
-            val safeBottom = (resources.displayMetrics.heightPixels * .38f).toInt().coerceAtMost(safeFloor())
-            params.y = (params.y + dy / distance * step).toInt().coerceIn(safeTop, safeBottom)
+        val gravityEnabled = getSharedPreferences("adopets_settings", MODE_PRIVATE).getBoolean("gravity_enabled", false)
+        if (!gravityEnabled || petMood == "fly" || petMood == "land") {
+            val safeTop = (resources.displayMetrics.heightPixels * .06f).toInt()
+            params.y = (params.y + dy / distance * step).toInt().coerceIn(safeTop, safeFloor())
         }
+        petView?.facing = if (dx < 0f) -1f else 1f
+        val depthRange = (resources.displayMetrics.heightPixels - overlayHeight).coerceAtLeast(1).toFloat()
+        petView?.depth = .80f + .30f * (params.y / depthRange).coerceIn(0f, 1f)
         windowManager?.updateViewLayout(view, params)
     }
 
     private fun applyGravity() {
         val view = root ?: return
         val params = view.layoutParams as? WindowManager.LayoutParams ?: return
-        if (!getSharedPreferences("adopets_settings", MODE_PRIVATE).getBoolean("gravity_enabled", false)) {
+        if (petMood == "fly" || petMood == "land") {
             grounded = false
             return
         }
-        val floor = safeFloor()
+        val gravityEnabled = getSharedPreferences("adopets_settings", MODE_PRIVATE).getBoolean("gravity_enabled", false)
+        if (!gravityEnabled && petMood != "jump") {
+            grounded = true
+            return
+        }
+        val floor = if (!gravityEnabled && petMood == "jump") jumpFloorY else safeFloor()
         if (petMood == "sleep") {
             if (params.y != floor) {
                 params.y = floor
@@ -419,6 +460,10 @@ class PetOverlayService : Service() {
             } else {
                 verticalVelocity = 0f
                 grounded = true
+                if (petMood == "jump") {
+                    petMood = "idle"
+                    petView?.mood = "idle"
+                }
             }
         } else {
             grounded = false
@@ -427,12 +472,11 @@ class PetOverlayService : Service() {
     }
 
     private fun jump(strength: Float = 570f) {
-        if (!getSharedPreferences("adopets_settings", MODE_PRIVATE).getBoolean("gravity_enabled", false)) {
-            petMood = "play"
-            petView?.mood = petMood
-            nextDecisionAt = android.os.SystemClock.uptimeMillis() + 1_500L
-            return
-        }
+        if (!grounded || petMood == "fly" || petMood == "sleep") return
+        val params = root?.layoutParams as? WindowManager.LayoutParams
+        jumpFloorY = if (getSharedPreferences("adopets_settings", MODE_PRIVATE).getBoolean("gravity_enabled", false)) safeFloor() else (params?.y ?: 0)
+        petMood = "jump"
+        petView?.mood = "jump"
         verticalVelocity = -strength * resources.displayMetrics.density
         grounded = false
         playSound(ToneGenerator.TONE_PROP_BEEP, 95)
@@ -507,10 +551,12 @@ class PetOverlayService : Service() {
                     if (!dragged) {
                         lastTouchAt = android.os.SystemClock.uptimeMillis()
                         if (petMood != "sleep") playSound(ToneGenerator.TONE_PROP_BEEP, 100)
-                        if (grounded && getSharedPreferences("adopets_settings", MODE_PRIVATE).getBoolean("gravity_enabled", false)) jump(430f)
-                        petMood = "happy"
+                        val canHop = grounded
                         energy = (energy + 4).coerceAtMost(100)
-                        petView?.mood = "happy"
+                        if (canHop) jump(430f) else {
+                            petMood = "happy"
+                            petView?.mood = "happy"
+                        }
                         bubble?.text = "¡Prrrr! Me encanta que me acaricies 💜"
                         showBubbleFor(3_500L)
                         nextDecisionAt = lastTouchAt + 5_000L
