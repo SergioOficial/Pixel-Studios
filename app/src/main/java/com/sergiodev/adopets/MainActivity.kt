@@ -97,11 +97,17 @@ class MainActivity : Activity() {
             status.text = "Tu mascota ahora se llama $name."
         }, matchWrap())
 
-        val pets = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-        pets.addView(choiceButton("Gatito", "cat") { choosePet("cat") }, weighted())
-        pets.addView(choiceButton("Zorrito", "fox") { choosePet("fox") }, weighted())
-        pets.addView(choiceButton("Conejito", "bunny") { choosePet("bunny") }, weighted())
-        content.addView(pets, matchWrap())
+        listOf(
+            "Gatito" to "cat", "Zorrito" to "fox", "Conejito" to "bunny",
+            "Perrito" to "dog", "Panda" to "panda", "Mapache" to "raccoon",
+            "Dragoncito" to "dragon"
+        ).chunked(3).forEach { group ->
+            val petRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+            group.forEach { (label, type) ->
+                petRow.addView(choiceButton(label, type) { choosePet(type) }, weighted())
+            }
+            content.addView(petRow, matchWrap())
+        }
         addSection(content, "DISEÑOS")
         val variants = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         listOf("Clásico", "Alternativo", "Especial").forEachIndexed { index, label ->
@@ -246,7 +252,7 @@ class MainActivity : Activity() {
         selectedPet = type
         preview.petType = type
         saveSettings()
-        status.text = "Mascota seleccionada: " + when (type) { "fox" -> "Zorrito"; "bunny" -> "Conejito"; else -> "Gatito" }
+        status.text = "Mascota seleccionada: " + mapOf("cat" to "Gatito", "fox" to "Zorrito", "bunny" to "Conejito", "dog" to "Perrito", "panda" to "Panda", "raccoon" to "Mapache", "dragon" to "Dragoncito")[type].orEmpty()
     }
 
     private fun care(kind: String) {
