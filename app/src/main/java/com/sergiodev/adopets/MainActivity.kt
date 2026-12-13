@@ -227,8 +227,7 @@ class MainActivity : Activity() {
         content.addView(row2, matchWrap())
         val row3 = horizontalRow()
         row3.addView(actionButton("Dormir") {
-            PetNeedsManager.act(this, "sleep")
-            sendPetAction(PetOverlayService.ACTION_SLEEP_NOW)
+            if (prefs.getBoolean("overlay_enabled", false)) sendPetAction(PetOverlayService.ACTION_SLEEP_NOW) else PetNeedsManager.act(this, "sleep")
             showPage("care")
         }, weighted())
         row3.addView(actionButton("Acariciar") { care("pet"); showPage("care") }, weighted())
@@ -730,9 +729,9 @@ class MainActivity : Activity() {
     }
 
     private fun care(kind: String) {
-        PetNeedsManager.act(this, kind)
         if (!prefs.getBoolean("overlay_enabled", false)) {
-            status.text = "Activa primero la mascota flotante."
+            PetNeedsManager.act(this, kind)
+            status.text = "Necesidad actualizada. Activa la mascota flotante para ver su reacción."
             return
         }
         val serviceIntent = Intent(this, PetOverlayService::class.java)
