@@ -1,0 +1,53 @@
+name: ADO Pets iOS
+
+on:
+  push:
+    branches: [main, "feat/ado-pets-ios"]
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: adopets-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-ios:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+      - name: Build iOS Simulator app
+        run: |
+          xcodebuild \
+            -project ios/AdoPets.xcodeproj \
+            -scheme AdoPets \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/ios \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+      - name: Package simulator app
+        run: |
+          APP="build/ios/Build/Products/Debug-iphonesimulator/ADO Pets.app"
+          test -d "$APP"
+          cd build/ios/Build/Products/Debug-iphonesimulator
+          /usr/bin/zip -qry "$GITHUB_WORKSPACE/ADO-Pets-iOS-Simulator.zip" "ADO Pets.app"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ADO-Pets-iOS-Simulator
+          path: ADO-Pets-iOS-Simulator.zip
+          if-no-files-found: error
+          retention-days: 30

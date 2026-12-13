@@ -1,0 +1,40 @@
+name: AdoPets
+options:
+  bundleIdPrefix: com.sergiodev
+  deploymentTarget:
+    iOS: "16.2"
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.2"
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGN_STYLE: Automatic
+targets:
+  AdoPets:
+    type: application
+    platform: iOS
+    sources:
+      - path: AdoPets
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sergiodev.adopets.ios
+        PRODUCT_NAME: "ADO Pets"
+        INFOPLIST_KEY_CFBundleDisplayName: "ADO Pets"
+        INFOPLIST_KEY_LSApplicationCategoryType: "public.app-category.lifestyle"
+        INFOPLIST_KEY_NSSupportsLiveActivities: YES
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_EMIT_LOC_STRINGS: YES
+  ADOPetsWidgetExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Widgets
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sergiodev.adopets.ios.widget
+        PRODUCT_NAME: ADOPetsWidgetExtension
+        INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        GENERATE_INFOPLIST_FILE: YES
+        SKIP_INSTALL: YES

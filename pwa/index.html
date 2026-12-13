@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#100b20">
+  <meta name="description" content="ADO Pets: tus mascotas virtuales en iPhone y otros dispositivos.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ADO Pets">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <title>ADO Pets</title>
+  <style>
+    :root{color-scheme:dark;--bg:#100b20;--panel:#1c1430;--purple:#a879ff;--muted:#b8adc9}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#342052 0,var(--bg) 55%);color:#fff;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 18px env(safe-area-inset-bottom)}
+    main{max-width:620px;margin:auto;padding:22px 0 36px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{font-weight:900;letter-spacing:3px;color:#c6a6ff;font-size:13px}.sub{color:var(--muted);font-size:13px;margin-top:5px}
+    button{font:inherit;border:0;cursor:pointer}.install{background:#a879ff;color:#160d25;font-weight:800;border-radius:14px;padding:12px 15px}
+    .stage{margin:26px 0 20px;padding:28px 18px 22px;border:1px solid #ffffff18;border-radius:28px;background:linear-gradient(145deg,#ffffff0d,#ffffff04);text-align:center}
+    .orb{width:min(66vw,250px);height:min(66vw,250px);margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#9c6ce72b,#9c6ce708 68%,transparent 70%);border:1px solid #b88aff35}
+    .orb img{width:78%;height:78%;object-fit:contain;filter:drop-shadow(0 12px 18px #0008);animation:bob 2.2s ease-in-out infinite}
+    @keyframes bob{50%{transform:translateY(-9px)}}h1{font-size:27px;margin:8px 0}.muted{color:var(--muted);font-size:14px}
+    .section{font-size:11px;letter-spacing:2px;color:#c7b5df;font-weight:900;margin:24px 0 11px}
+    .choices,.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+    .choice,.action{padding:14px 8px;border-radius:15px;background:#ffffff0c;color:#eee;border:1px solid #ffffff12;font-weight:700}
+    .choice[aria-pressed=true],.action[aria-pressed=true]{background:#a879ff25;border-color:#a879ff;color:#d7c0ff}
+    .choice span{display:block;font-size:24px;margin-bottom:6px}.action{font-size:13px}
+    .notice{margin-top:20px;padding:15px;border-radius:16px;background:#ffffff09;color:var(--muted);font-size:13px;line-height:1.5}
+    footer{text-align:center;color:#81758f;font-size:12px;margin-top:25px}
+    @media(prefers-reduced-motion:reduce){.orb img{animation:none}}
+  </style>
+</head>
+<body>
+<main>
+  <header class="top"><div><div class="brand">ADO PETS</div><div class="sub">Tus pequeños compañeros</div></div><button class="install" id="install" hidden>Instalar</button></header>
+  <section class="stage" aria-live="polite">
+    <div class="orb"><img id="petImage" alt="Mascota virtual" src="../app/src/main/assets/pets/cat/gato-parado-mirando-alfrente-1.png"></div>
+    <h1 id="petName">Gato</h1><div class="muted" id="petStatus">Curioso y juguetón · Explorando</div>
+  </section>
+  <div class="section">ELIGE TU MASCOTA</div>
+  <div class="choices">
+    <button class="choice" data-pet="cat" aria-pressed="true"><span>🐈</span>Gato</button>
+    <button class="choice" data-pet="dog" aria-pressed="false"><span>🐕</span>Perro</button>
+    <button class="choice" data-pet="dragon" aria-pressed="false"><span>🐉</span>Dragón</button>
+  </div>
+  <div class="section">¿QUÉ QUIERE HACER?</div>
+  <div class="actions">
+    <button class="action" data-mood="explore" aria-pressed="true">Explorar</button>
+    <button class="action" data-mood="rest" aria-pressed="false">Descansar</button>
+    <button class="action" data-mood="play" aria-pressed="false">Jugar</button>
+  </div>
+  <div class="notice" id="installHelp">En iPhone: abre esta página en Safari, pulsa Compartir y selecciona «Añadir a pantalla de inicio». No necesitas Xcode, certificados ni una cuenta de desarrollador de Apple.</div>
+  <footer>ADO Pets · Versión web · Android permanece independiente</footer>
+</main>
+<script>
+const pets={
+ cat:{name:"Gato",subtitle:"Curioso y juguetón",image:"../app/src/main/assets/pets/cat/gato-parado-mirando-alfrente-1.png"},
+ dog:{name:"Perro",subtitle:"Leal y lleno de energía",image:"../app/src/main/assets/pets/dog/perro1-frontal-sentado.png"},
+ dragon:{name:"Dragón",subtitle:"Pequeño guardián volador",image:"../app/src/main/assets/pets/dragon/dragon-frontal-animaciones.png"}
+};
+let selected="cat",mood="explore";
+const image=document.querySelector("#petImage"),name=document.querySelector("#petName"),status=document.querySelector("#petStatus");
+function render(){
+ const p=pets[selected];image.src=p.image;name.textContent=p.name;
+ const states={explore:"Explorando",rest:"Descansando",play:"Quiere jugar"};
+ status.textContent=p.subtitle+" · "+states[mood];
+ document.querySelectorAll("[data-pet]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.pet===selected)));
+ document.querySelectorAll("[data-mood]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mood===mood)));
+ image.style.animationPlayState=mood==="rest"?"paused":"running";
+}
+document.querySelectorAll("[data-pet]").forEach(b=>b.addEventListener("click",()=>{selected=b.dataset.pet;render()}));
+document.querySelectorAll("[data-mood]").forEach(b=>b.addEventListener("click",()=>{mood=b.dataset.mood;render()}));
+let installPrompt;
+const installButton=document.querySelector("#install");
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;installButton.hidden=false});
+installButton.addEventListener("click",async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installButton.hidden=true});
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
