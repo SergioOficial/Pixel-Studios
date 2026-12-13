@@ -233,7 +233,11 @@ class PixelPetView(context: Context) : View(context) {
             when (mood) {
                 "fly", "walk", "run" -> looping(canvas, base + "dragon neón azul animación paseo tranquilo planeando en 4.png", 4, if (mood == "fly") 5 else 8, unit)
                 "jump", "climb" -> once(canvas, base + "dragón Neon azul animación de subida en 3.png", 3, 7, unit)
-                "fall", "dive" -> pose("dragón neón azul caída en picada .png")
+                "dive" -> {
+                    if (stateFrame < 12) pose("dragón neón azul prepararnos caída en picada 1.png")
+                    else pose("dragón neón azul caída en picada .png")
+                }
+                "fall" -> pose("dragón neón azul caída en picada .png")
                 "land" -> pose("dragon neón azul levantado de la picada.png")
                 "play", "happy" -> pose("dragón neón azul vuelo feliz.png")
                 "sleep", "rest", "groom" -> pose("dragon neón azul animación simple 1.png")
@@ -243,7 +247,8 @@ class PixelPetView(context: Context) : View(context) {
         } else {
             when (mood) {
                 "fly", "walk", "run" -> looping(canvas, base + "dragón neón Rojo planes feliz rotativo mismo isquierda que derecha .png", 4, if (mood == "fly") 5 else 8, unit)
-                "jump", "climb" -> pose("dragón neón Rojo subida contenta.png")
+                "jump" -> pose("dragón neón Rojo subida contenta.png")
+                "climb" -> looping(canvas, base + "dragón neón Rojo vuelo y subivida.png", 2, 8, unit)
                 "fall", "dive" -> pose("dragón neón Rojo subida o bajada viendo la espalda se rota.png")
                 "sneeze" -> {
                     if (stateFrame < 24) once(canvas, base + "dragón neón Rojo comienza estornudo animación en 3.png", 3, 8, unit)
