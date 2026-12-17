@@ -11,7 +11,10 @@
 
 <p align="center">
   <a href="https://github.com/SergioOficial/Pixel-Studios/releases/latest/download/ADO-Pets.apk">
-    <img src="https://img.shields.io/badge/Descargar-ADO--Pets.apk-8B35FF?style=for-the-badge&logo=android&logoColor=white" alt="Descargar ADO Pets">
+    <img src="https://img.shields.io/badge/Descargar-ADO--Pets.apk-8B35FF?style=for-the-badge&logo=android&logoColor=white" alt="Descargar ADO Pets Android">
+  </a>
+  <a href="https://github.com/SergioOficial/Pixel-Studios/releases/latest/download/ADO-Pets-Windows-x64.zip">
+    <img src="https://img.shields.io/badge/Descargar-Windows%20EXE-2563EB?style=for-the-badge&logo=windows&logoColor=white" alt="Descargar ADO Pets Windows">
   </a>
 </p>
 
@@ -21,7 +24,7 @@ ADO Pets también se compila como aplicación de escritorio para Windows x64. El
 
 - **Instalador:** `ADO-Pets-Setup-0.20.7-x64.exe`
 - **Portable:** `ADO-Pets-Portable-0.20.7-x64.exe`
-- **Descargas:** abre [Actions → ADO Pets Windows EXE](https://github.com/SergioOficial/Pixel-Studios/actions/workflows/windows-desktop.yml) y descarga el artefacto `ADO-Pets-Windows-x64` de la ejecución completada más reciente.
+- **Descarga directa:** [ADO-Pets-Windows-x64.zip](https://github.com/SergioOficial/Pixel-Studios/releases/latest/download/ADO-Pets-Windows-x64.zip). El ZIP contiene el instalador y la versión portable.
 - **Nota:** esta edición de escritorio empaqueta la experiencia visual de la PWA y sus cuatro mascotas. Las funciones exclusivas de Android —mascota superpuesta sobre otras aplicaciones y servicio de Accesibilidad— no están disponibles en Windows.
 
 ## Versión web para iPhone (PWA)
