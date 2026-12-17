@@ -62,18 +62,22 @@ jobs:
           $files = Get-ChildItem desktop-dist -Filter *.exe
           if ($files.Count -lt 2) { throw "Expected installer and portable EXE; found $($files.Count)" }
           $files | ForEach-Object { Write-Host "$($_.Name) $($_.Length) bytes" }
+      - name: Create Windows download ZIP
+        shell: pwsh
+        run: |
+          Compress-Archive -Path desktop-dist/*.exe -DestinationPath ADO-Pets-Windows-x64.zip -Force
+          if (!(Test-Path "ADO-Pets-Windows-x64.zip")) { throw "Windows ZIP was not created" }
       - name: Upload Windows EXE artifacts
         uses: actions/upload-artifact@v4
         with:
           name: ADO-Pets-Windows-x64
-          path: desktop-dist/*.exe
+          path: ADO-Pets-Windows-x64.zip
           if-no-files-found: error
           retention-days: 90
-      - name: Publish Windows EXEs to GitHub Release
-        if: startsWith(github.ref, 'refs/tags/desktop-v')
+      - name: Publish Windows ZIP to latest ADO Pets release
+        if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
-          name: ADO Pets Windows ${{ github.ref_name }}
-          generate_release_notes: true
-          files: desktop-dist/*.exe
+          tag_name: v0.20.7
+          files: ADO-Pets-Windows-x64.zip
           fail_on_unmatched_files: true
