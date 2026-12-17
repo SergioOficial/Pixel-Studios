@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Cuatro mascotas virtuales que se mueven, descansan y conviven sobre tus aplicaciones.</b><br>
-  <sub>Android · iOS · PWA · Mascotas 2.5D</sub>
+  <sub>Windows · Android · iOS · PWA · Mascotas 2.5D</sub>
 </p>
 
 <p align="center">
@@ -14,6 +14,15 @@
     <img src="https://img.shields.io/badge/Descargar-ADO--Pets.apk-8B35FF?style=for-the-badge&logo=android&logoColor=white" alt="Descargar ADO Pets">
   </a>
 </p>
+
+## Versión para Windows (EXE)
+
+ADO Pets también se compila como aplicación de escritorio para Windows x64. El instalador crea accesos directos y permite elegir la carpeta de instalación; también se genera una versión portable que se ejecuta sin instalador.
+
+- **Instalador:** `ADO Pets 0.20.7 x64.exe`
+- **Portable:** `ADO Pets 0.20.7 x64.exe` (archivo portable disponible como segundo artefacto de la compilación).
+- **Descargas:** abre [Actions → ADO Pets Windows EXE](https://github.com/SergioOficial/Pixel-Studios/actions/workflows/windows-desktop.yml) y descarga el artefacto `ADO-Pets-Windows-x64` de la ejecución completada más reciente.
+- **Nota:** esta edición de escritorio empaqueta la experiencia visual de la PWA y sus cuatro mascotas. Las funciones exclusivas de Android —mascota superpuesta sobre otras aplicaciones y servicio de Accesibilidad— no están disponibles en Windows.
 
 ## Versión web para iPhone (PWA)
 
@@ -60,7 +69,7 @@ Elige un gato, un perro, un dragón o un hámster, activa la mascota flotante y 
 
 > Los sonidos naturales de las mascotas y el sonido de alas del dragón todavía están pendientes de incorporar con grabaciones adecuadas.
 
-## Descargar e instalar
+## Descargar e instalar en Android
 
 <a href="https://github.com/SergioOficial/Pixel-Studios/releases/latest/download/ADO-Pets.apk">
   <img src="https://img.shields.io/badge/Descargar%20ADO%20Pets-APK%20directo-8B35FF?style=for-the-badge" alt="Descarga directa">
@@ -73,9 +82,9 @@ Elige un gato, un perro, un dragón o un hámster, activa la mascota flotante y 
 
 ## Ficha técnica
 - **Versión:** 0.20.7
-- **Paquete:** `com.sergiodev.adopets`
+- **Paquete Android:** `com.sergiodev.adopets`
+- **Windows:** x64, instalador NSIS y ejecutable portable
 - **Android mínimo:** 8.0 (API 26)
-- **Formato:** APK Android firmado
 - **Licencia:** MIT
 
 ---
