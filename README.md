@@ -19,8 +19,8 @@
 
 ADO Pets también se compila como aplicación de escritorio para Windows x64. El instalador crea accesos directos y permite elegir la carpeta de instalación; también se genera una versión portable que se ejecuta sin instalador.
 
-- **Instalador:** `ADO Pets 0.20.7 x64.exe`
-- **Portable:** `ADO Pets 0.20.7 x64.exe` (archivo portable disponible como segundo artefacto de la compilación).
+- **Instalador:** `ADO-Pets-Setup-0.20.7-x64.exe`
+- **Portable:** `ADO-Pets-Portable-0.20.7-x64.exe`
 - **Descargas:** abre [Actions → ADO Pets Windows EXE](https://github.com/SergioOficial/Pixel-Studios/actions/workflows/windows-desktop.yml) y descarga el artefacto `ADO-Pets-Windows-x64` de la ejecución completada más reciente.
 - **Nota:** esta edición de escritorio empaqueta la experiencia visual de la PWA y sus cuatro mascotas. Las funciones exclusivas de Android —mascota superpuesta sobre otras aplicaciones y servicio de Accesibilidad— no están disponibles en Windows.
 
