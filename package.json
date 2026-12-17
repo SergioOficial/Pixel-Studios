@@ -31,12 +31,15 @@
       ]
     },
     "nsis": {
+      "artifactName": "ADO-Pets-Setup-${version}-${arch}.${ext}",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "ADO Pets"
     },
-    "artifactName": "${productName}-${version}-${arch}.${ext}"
+    "portable": {
+      "artifactName": "ADO-Pets-Portable-${version}-${arch}.${ext}"
+    }
   }
 }
